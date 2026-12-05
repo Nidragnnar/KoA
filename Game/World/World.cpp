@@ -310,6 +310,20 @@ bool World::carregarDeTexto(const GameData& dados, const std::string& texto, con
                 reg.emplace<Luz>(e, glm::vec3{l[0].get<float>(), l[1].get<float>(), l[2].get<float>()}, l[3].get<float>(),
                                  glm::vec2{0.0f, -12.0f});
             }
+            // 1.22: quadros de animação ("animado": [base, quadros, fps]), como as tochas
+            if (en.contains("animado")) {
+                const auto& a = en["animado"];
+                reg.emplace<Animado>(e, a[0].get<std::string>(), a[1].get<int>(), a[2].get<float>());
+            }
+            // 1.22: rente ao chão (o píer); "anda": [largura, altura] em tiles a partir do tile, que ficam passáveis (até na água)
+            if (en.value("chao", false)) {
+                reg.get<Posicao>(e).v = glm::vec2(t * LADO);
+                reg.emplace<NoChao>(e);
+                if (en.contains("anda"))
+                    for (int y = t.y; y < t.y + en["anda"][1].get<int>(); ++y)
+                        for (int x = t.x; x < t.x + en["anda"][0].get<int>(); ++x)
+                            if (mapa.dentro(x, y)) mapa.em(x, y).solido = false;
+            }
         }
         // Fase 13: a faixa da Muralha Leste (e o chão logo atrás dela) fica sem árvores nem pedras
         if (const BuildingData* m = muralha()) limpar(m->tile - glm::ivec2(1, 0), {2, 7});

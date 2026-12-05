@@ -97,6 +97,8 @@ struct Interativo {
 
 // Enfeite que só existe enquanto a região está transformada (some e volta com ela)
 struct EnfeiteRegiao {};
+// 1.22: peça rente ao chão (o píer): desenhada junto com o chão, a partir do canto de cima do tile
+struct NoChao {};
 
 // Fase 15: um canteiro da horta do herdeiro (o solo; a planta é outra entidade com PlantaCanteiro)
 struct Canteiro {

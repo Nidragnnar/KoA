@@ -29,9 +29,9 @@ TTTTTTTT.T,T...........TR....T,,.....BR.C....T.B...RTTBT.TTTTTTT
 TTTTTT...,,...T.....BT...T.BB.,,,....T..........TTRTTRTTTRTBRTTT
 TTTT.....,.....T.TT...........T,,B...........B..TTBRTBTRBR.TT.TT
 TTTTT...,,,...TTTTTTTT.......T.,,...R.......TTTTTRTTBRTCRTTTTTTT
-TTTTT..,.,..T.CTTTTTTTT.T....T,,,..T.T...TBT..TTTTRT.TTTRTT.TTTT
-TTTTT........TTTTTTTTTTTBTTTTTT,TTTTTTTTTTT.B.TTTTTBBTTTTTTT.TTT
-TTTTTTTTTT.~~~~~~~~~TTTTTTTTT~TT,T~~~~TTTTTTTTTTTTTTTTTTTTTTTTTT
+TTTTT..,.,..T.CTTTTTTTT.T.....,,,..T.T...TBT..TTTTRT.TTTRTT.TTTT
+TTTTT........TTTTTTTTTTTBTTTT.,,,,.TTTTTTTT.B.TTTTTBBTTTTTTT.TTT
+TTTTTTTTTT.~~~~~~~~~TTTTTTTTT.,,,,.~~~TTTTTTTTTTTTTTTTTTTTTTTTTT
 TTTTTTTT~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~TTTTTTTT.~~~~~~~~~~BTTT
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

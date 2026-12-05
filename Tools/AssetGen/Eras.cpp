@@ -53,7 +53,7 @@ Tipo tipoDe(const std::string& n) {
     if (n.starts_with("terreno_3_")) return Tipo::Agua;
     if (n.starts_with("terreno_")) return Tipo::Pedra;
     if (n.starts_with("arvore_") || n.starts_with("arbusto_")) return Tipo::Arvore;
-    if (n.starts_with("tocha_")) return Tipo::Tocha;
+    if (n.starts_with("tocha_") || n.starts_with("braseiro_")) return Tipo::Tocha;
     if (n.starts_with("rocha_") || n.starts_with("tumulo_") || n == "poco") return Tipo::Pedra;
     return Tipo::Predio;
 }
@@ -63,7 +63,8 @@ bool evolui(const std::string& n) {
     static const char* prefixos[] = {"terreno_", "arvore_", "arbusto_", "toco", "rocha_", "tumulo_", "tocha_", "cerca_", "castelo_ruina",
                                      "poco", "barraco", "casa_n", "moradia_n", "taverna_n", "mercado_n", "capela_n", "forja_n", "posto_n",
                                      "torre_n", "campo_n", "memorial_n", "jardim_n", "estatua_n", "muralha_", "portao_", "guilda_n",
-                                     "galinheiro_n", "curral_n", "castelo_n"};
+                                     "galinheiro_n", "curral_n", "castelo_n", "banca", "banco", "carroca", "mural", "braseiro_",  // 1.22
+                                     "pier", "barril", "caixote", "lenha"};
     for (const char* p : prefixos)
         if (n.starts_with(p)) return true;
     return false;

@@ -197,6 +197,9 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
     // Fase 15: a terra dos canteiros é chão (fica por baixo de quem pisa nela)
     for (auto [e, p, v, c] : w.reg.view<const Posicao, const Visual, const Canteiro>().each())
         r.sprite(rec_.regiao(v.sprite), glm::floor(p.v + glm::vec2(-8.0f, -13.5f)));
+    // 1.22: peças rentes ao chão (o píer), a partir do canto do tile
+    for (auto [e, p, v] : w.reg.view<const Posicao, const Visual, const NoChao>().each())
+        if (!escondido(e, p.v)) r.sprite(comEstilo(estilo, v.sprite, w.eraEm(p.v)), glm::floor(p.v));
 
     // 2) Sombras no chão
     const ke::SpriteRegion& sombra = rec_.regiao("sombra");
@@ -211,7 +214,7 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
     const glm::vec2 margemMin = canto - glm::vec2(96, 32), margemMax = canto + cam.vista + glm::vec2(96, 140);
     auto visivel = [&](glm::vec2 p) { return p.x > margemMin.x && p.x < margemMax.x && p.y > margemMin.y && p.y < margemMax.y; };
     for (auto [e, p, v] : w.reg.view<const Posicao, const Visual>().each()) {
-        if (v.sprite.empty() || !visivel(p.v) || escondido(e, p.v) || w.reg.all_of<Canteiro>(e)) continue;
+        if (v.sprite.empty() || !visivel(p.v) || escondido(e, p.v) || w.reg.any_of<Canteiro, NoChao>(e)) continue;
         if (v.sprite.starts_with("estandarte_")) {  // fase 16: os estandartes levam o brasão da linhagem
             const glm::vec2 base = p.v + glm::vec2(0.0f, 2.0f);
             lista.push_back({p.v.y, nullptr, {}, false, 0.0f, [&r, &w, base, tempo, this] { desenharEstandarte(r, rec_, w.dadosCastelo(), w.brasao, base, tempo); }});

@@ -210,10 +210,20 @@ void Roteiro::noMundo(WorldScene& cena) {
             verificar(w.reino.construcao("casa_herdeiro")->level == 2, "casa continua no nível 2 após carregar");
             verificar(contarEsgotados(w) == esgotadosSalvos_, std::format("{} árvores/rochas esgotadas restauradas", esgotadosSalvos_));
             verificar(w.relogio.dia == 2, std::format("dia restaurado do save (dia {})", w.relogio.dia));
-            const auto& rel = w.reg.get<Relacionamento>(w.morador("bram"));
-            verificar(rel.conheceu && rel.afinidade == 25, std::format("amizade com Bram restaurada ({} pontos)", rel.afinidade));
-            capturar("10_carregado");
-            proxima();
+            if (quadro_ == 40) {
+                const auto& rel = w.reg.get<Relacionamento>(w.morador("bram"));
+                verificar(rel.conheceu && rel.afinidade == 25, std::format("amizade com Bram restaurada ({} pontos)", rel.afinidade));
+                capturar("10_carregado");
+                // 1.22: da margem, o herdeiro desce andando pelo píer (as tábuas sobre o lago se andam)
+                w.jogador.pos = {32.0f * 16, 33.0f * 16 + 6};
+                in.simularSegurar(SDL_SCANCODE_S, true);
+            }
+            if (quadro_ == 80) {
+                in.simularSegurar(SDL_SCANCODE_S, false);
+                verificar(w.jogador.pos.y > 35.0f * 16, std::format("andou pelo píer até a água (y = {:.0f})", w.jogador.pos.y / 16));
+                capturar("10b_pier");
+                proxima();
+            }
             return;
         }
         case 1: {  // troca de atividade: às 13:00 o Bram volta do poço para a forja, andando

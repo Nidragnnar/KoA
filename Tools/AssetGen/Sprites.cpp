@@ -2798,6 +2798,230 @@ void estilos(Lista& l) {
     l.emplace_back("coroa_cristal", cristalCoroa());
 }
 
+// ---------- 1.22: Valdren, etapa 3 (casas dos moradores, praça, castelo e o píer) ----------
+
+// Casa de cada morador: o barraco de sobreviventes com o ofício de quem mora nele (mesmo tamanho e base do barraco)
+// 0 Bram (ferreiro), 1 Edda (taverneira), 2 Maelis (guardiã dos túmulos), 3 Oswin (velho guarda), 4 Tilda (camponesa)
+Img casaMorador(int quem) {
+    std::mt19937 r(3050 + quem);
+    Img t(48, 44);
+    t.elipse(24, 42, 22, 2, hex("#000000", 90));
+    const Cor parede[] = {hex("#3a3330"), hex("#4a3a2a"), hex("#36323a"), hex("#423a30"), hex("#4a4030")};
+    tabuasVerticais(t, 4, 24, 40, 18, parede[quem], r);
+    t.rect(4, 40, 40, 2, hex("#2a221c"));
+    // Telhado: ardósia (Bram), palha (Edda e Tilda), tábua escura com pano roxo (Maelis), tábua com remendo (Oswin)
+    const Cor telhado[] = {hex("#3a3a42"), hex("#6a5a34"), hex("#2e2a32"), hex("#4a3c30"), hex("#76663c")};
+    for (int y = 0; y < 16; ++y) {
+        const int rec = (16 - y) / 2;
+        for (int x = rec; x < 48 - rec; ++x) {
+            Cor c = telhado[quem];
+            if (quem == 0 && (x + (y / 3) * 2) % 5 == 0) c = clarear(c, -0.2f);   // fileiras de ardósia
+            if ((quem == 1 || quem == 4) && (x * 3 + y) % 7 == 0) c = clarear(c, 0.12f);  // fios de palha
+            if (quem == 3 && (x + y / 3) % 6 == 0) c = hex("#2e2620");
+            t.px(x, 10 + y, c);
+        }
+    }
+    t.linha(2, 26, 46, 24, hex("#2a221c"));
+    t.rect(20, 30, 8, 12, hex("#120e0c"));  // porta
+    t.rect(34, 30, 5, 4, hex("#2a2016"));    // janela
+    t.rect(35, 31, 3, 2, hex("#c08a40"));    // um resto de luz lá dentro
+    switch (quem) {
+    case 0:  // chaminé de pedra com brasa, bigorna ao lado
+        t.rect(36, 2, 6, 14, hex("#55524e"));
+        t.rect(36, 2, 6, 1, hex("#6a6660"));
+        t.px(38, 1, hex("#e07030"));
+        t.rect(5, 36, 8, 3, hex("#3a3a40"));
+        t.rect(7, 39, 4, 3, hex("#2a2a30"));
+        t.rect(5, 36, 8, 1, hex("#6a6a72"));
+        break;
+    case 1:  // barris na frente e a placa com a caneca
+        for (int i = 0; i < 2; ++i) {
+            t.rect(6 + i * 7, 33, 6, 8, hex("#6a4a2a"));
+            t.rect(6 + i * 7, 35, 6, 1, hex("#3a3a3a"));
+            t.rect(6 + i * 7, 39, 6, 1, hex("#3a3a3a"));
+        }
+        t.rect(30, 24, 10, 6, hex("#5a3e22"));
+        t.rect(33, 25, 4, 4, hex("#d0b060"));
+        break;
+    case 2:  // pano roxo no telhado, vela na janela, pá encostada
+        t.rect(10, 13, 14, 7, hex("#4a2a5a"));
+        t.rect(10, 13, 14, 1, hex("#6a4a7a"));
+        t.rect(35, 31, 3, 2, hex("#e0d090"));
+        t.linha(42, 26, 44, 41, hex("#5a4632"));
+        t.rect(42, 39, 4, 3, hex("#6a6a72"));
+        break;
+    case 3:  // escudo velho na parede e uma lança encostada
+        t.elipse(12, 31, 4, 5, hex("#5a2a24"));
+        t.elipse(12, 31, 2, 3, hex("#b09050"));
+        t.linha(44, 18, 45, 41, hex("#6a5a44"));
+        t.px(44, 17, hex("#a0a0a8"));
+        t.px(44, 16, hex("#c0c0c8"));
+        break;
+    case 4:  // feixes de ervas pendurados e uma cesta de nabos
+        for (int i = 0; i < 4; ++i) t.rect(8 + i * 3, 27, 2, 4, hex("#5a7a3a"));
+        t.elipse(10, 39, 5, 3, hex("#7a5a34"));
+        t.px(8, 37, hex("#e0c0d0")), t.px(11, 37, hex("#e0c0d0")), t.px(13, 38, hex("#d0b0c0"));
+        break;
+    }
+    t.salpicar(r, 26, hex("#3a5230"), 4, 10, 43, 41);  // musgo
+    t.contornar(CONTORNO);
+    return t;
+}
+
+// Banca do mercador: toldo de pano listrado, desbotado, e caixotes de mercadoria
+Img banca() {
+    std::mt19937 r(3110);
+    Img t(40, 34);
+    t.elipse(20, 32, 18, 2, hex("#000000", 80));
+    t.rect(4, 8, 2, 24, hex("#4a3a2a"));  // postes
+    t.rect(34, 8, 2, 24, hex("#4a3a2a"));
+    for (int x = 2; x < 38; ++x)
+        for (int y = 4; y < 12; ++y) t.px(x, y + (x % 4 == 0 ? 1 : 0), (x / 5) % 2 ? hex("#8a3a30") : hex("#b8a888"));
+    t.rect(3, 20, 34, 3, hex("#5a4430"));  // balcão
+    t.rect(3, 20, 34, 1, hex("#6a5438"));
+    t.rect(6, 23, 28, 8, hex("#3e3024"));
+    for (int i = 0; i < 3; ++i) t.rect(8 + i * 9, 15, 7, 5, hex("#6a5034"));  // caixotes
+    t.px(10, 14, hex("#c05030")), t.px(12, 14, hex("#d0a040")), t.px(19, 14, hex("#6a8a3a")), t.px(28, 14, hex("#a06030"));
+    t.salpicar(r, 8, hex("#3a3028"), 6, 23, 34, 31);
+    t.contornar(CONTORNO);
+    return t;
+}
+
+// Banco de madeira gasto
+Img banco() {
+    Img t(24, 14);
+    t.elipse(12, 12, 11, 2, hex("#000000", 70));
+    t.rect(2, 4, 20, 3, hex("#6a5034"));
+    t.rect(2, 4, 20, 1, hex("#7a6040"));
+    t.rect(2, 1, 20, 2, hex("#5a4430"));  // encosto
+    t.rect(3, 7, 2, 5, hex("#3e3024"));
+    t.rect(19, 7, 2, 5, hex("#3e3024"));
+    t.px(12, 5, hex("#4a3828"));
+    t.contornar(CONTORNO);
+    return t;
+}
+
+// Carroça parada, com uma roda e sacos
+Img carroca() {
+    Img t(34, 24);
+    t.elipse(17, 22, 15, 2, hex("#000000", 80));
+    t.rect(4, 8, 24, 8, hex("#5a4430"));
+    t.rect(4, 8, 24, 1, hex("#6a5438"));
+    for (int x = 4; x < 28; x += 4) t.rect(x, 8, 1, 8, hex("#3e3024"));
+    t.elipse(10, 6, 4, 3, hex("#a89870"));  // sacos
+    t.elipse(17, 6, 4, 3, hex("#988860"));
+    t.linha(28, 13, 33, 16, hex("#4a3a2a"));  // varal
+    t.elipse(9, 17, 4, 4, hex("#3a2e22"));     // roda
+    t.elipse(9, 17, 2, 2, hex("#5a4632"));
+    t.px(9, 17, hex("#2a2018"));
+    t.contornar(CONTORNO);
+    return t;
+}
+
+// Mural de avisos: tábua com papéis presos
+Img mural() {
+    Img t(22, 30);
+    t.elipse(11, 28, 9, 2, hex("#000000", 70));
+    t.rect(3, 6, 2, 22, hex("#4a3a2a"));
+    t.rect(17, 6, 2, 22, hex("#4a3a2a"));
+    t.rect(1, 4, 20, 13, hex("#5a4430"));
+    t.rect(1, 4, 20, 1, hex("#6a5438"));
+    t.rect(0, 2, 22, 2, hex("#3e3024"));  // telhadinho
+    t.rect(3, 6, 5, 6, hex("#d8ccb0"));
+    t.rect(10, 7, 4, 5, hex("#c8bca0"));
+    t.rect(15, 6, 4, 4, hex("#e0d4b8"));
+    t.px(5, 6, hex("#8a2a20")), t.px(12, 7, hex("#8a2a20"));
+    t.contornar(CONTORNO);
+    return t;
+}
+
+// Braseiro de pedra na entrada do castelo (q = quadro do fogo)
+Img braseiro(int q) {
+    Img t(16, 24);
+    t.elipse(8, 22, 6, 2, hex("#000000", 80));
+    t.rect(6, 12, 4, 10, hex("#55524e"));  // pé
+    t.rect(6, 12, 1, 10, hex("#6a6660"));
+    t.rect(5, 20, 6, 2, hex("#45423e"));
+    t.elipse(8, 11, 6, 2, hex("#4a4744"));  // bacia
+    t.rect(2, 10, 12, 2, hex("#5f5c57"));
+    const int alt = 6 + (q == 1 ? 2 : 0), dx = q == 2 ? 1 : 0;
+    t.elipse(8, 9 - alt / 2, 4, alt / 2, hex("#c04a1c"));
+    t.elipse(8 + dx, 8 - alt / 2, 2, alt / 2, hex("#f0882c"));
+    t.px(8 - dx, 7, hex("#ffd27a"));
+    t.px(8 + dx, 6 - alt / 2, hex("#ffd27a"));
+    t.contornar(CONTORNO);
+    return t;
+}
+
+// Píer de tábuas sobre o lago (2 tiles de largura, 3 de comprimento), visto de cima
+Img pier() {
+    std::mt19937 r(3150);
+    Img t(32, 48);
+    std::uniform_int_distribution<int> tom(-6, 6);
+    for (int y = 0; y < 46; y += 4) {
+        const Cor c = clarear(hex("#6a5236"), tom(r) / 100.0f);
+        t.rect(1, y, 30, 3, c);
+        t.rect(1, y, 30, 1, clarear(c, 0.08f));
+        t.rect(1, y + 3, 30, 1, hex("#2a2016"));
+        if (y % 12 == 4) t.px(8 + tom(r), y + 1, hex("#3e2e1e"));
+    }
+    for (const int x : {0, 29})
+        for (const int y : {2, 22, 42}) t.rect(x, y, 3, 5, hex("#3e3024"));  // estacas
+    t.rect(3, 46, 26, 2, hex("#1c2a30", 160));  // sombra na água
+    return t;
+}
+
+Img barril() {
+    Img t(12, 16);
+    t.elipse(6, 14, 5, 1, hex("#000000", 70));
+    t.rect(1, 3, 10, 11, hex("#6a4a2a"));
+    t.rect(0, 5, 12, 7, hex("#6a4a2a"));
+    t.rect(0, 5, 12, 1, hex("#3a3a3a"));
+    t.rect(0, 10, 12, 1, hex("#3a3a3a"));
+    t.elipse(6, 3, 5, 1, hex("#7a5a36"));
+    t.contornar(CONTORNO);
+    return t;
+}
+
+Img caixote() {
+    Img t(14, 14);
+    t.elipse(7, 12, 6, 1, hex("#000000", 70));
+    t.rect(1, 3, 12, 9, hex("#6a5034"));
+    t.rect(1, 3, 12, 1, hex("#7a6040"));
+    t.linha(1, 4, 12, 11, hex("#4a3824"));
+    t.linha(12, 4, 1, 11, hex("#4a3824"));
+    t.contornar(CONTORNO);
+    return t;
+}
+
+// Pilha de lenha
+Img lenha() {
+    Img t(24, 16);
+    t.elipse(12, 14, 11, 2, hex("#000000", 70));
+    for (int f = 0; f < 3; ++f)
+        for (int i = 0; i < 4 - f; ++i) {
+            const int cx = 4 + i * 5 + f * 2, cy = 11 - f * 4;
+            t.elipse(cx, cy, 2, 2, hex("#5a4430"));
+            t.px(cx, cy, hex("#a08060"));
+        }
+    t.contornar(CONTORNO);
+    return t;
+}
+
+void valdrenEtapa3(Lista& l) {
+    const char* moradores[] = {"bram", "edda", "maelis", "oswin", "tilda"};
+    for (int i = 0; i < 5; ++i) l.emplace_back(std::format("barraco_{}", moradores[i]), casaMorador(i));
+    l.emplace_back("banca", banca());
+    l.emplace_back("banco", banco());
+    l.emplace_back("carroca", carroca());
+    l.emplace_back("mural", mural());
+    for (int q = 0; q < 3; ++q) l.emplace_back(std::format("braseiro_{}", q), braseiro(q));
+    l.emplace_back("pier", pier());
+    l.emplace_back("barril", barril());
+    l.emplace_back("caixote", caixote());
+    l.emplace_back("lenha", lenha());
+}
+
 std::vector<std::pair<std::string, Img>> gerarTodos() {
     Lista l;
     const char* nomes[] = {"grama", "terra", "lama", "agua", "calcada", "muro"};
@@ -2842,6 +3066,7 @@ std::vector<std::pair<std::string, Img>> gerarTodos() {
     fase16(l);
     criaturasDosAtos(l);
     estilos(l);
+    valdrenEtapa3(l);
     return l;
 }
 

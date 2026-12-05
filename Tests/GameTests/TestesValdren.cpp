@@ -60,6 +60,8 @@ TEST(Valdren, TudoSeAlcancaAPeAPartirDaPraca) {
     for (const glm::ivec2 t : dados().defesa.postoSoldados) alvos.push_back({"posto dos soldados", t});
     for (const Saida& s : w.infoAtual().saidas) alvos.push_back({"saída para " + s.destino, s.tile});
     alvos.push_back({"chegada do herdeiro", glm::ivec2(w.spawn) / 16});
+    alvos.push_back({"ponta do píer", {32, 36}});  // 1.22: as tábuas sobre o lago se andam
+    EXPECT_EQ(w.mapa.em(32, 36).terreno, T_AGUA) << "o píer fica sobre a água";
 
     for (const auto& [nome, t] : alvos) {
         EXPECT_FALSE(bloqueado(t.x, t.y)) << nome << " em (" << t.x << ", " << t.y << ") está bloqueado";
