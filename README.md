@@ -82,6 +82,9 @@ e os chefes dos atos ganharam a arte do NidraIA.
 A versão 1.20 deu arte própria do NidraIA ao Pântano das Cinzas (musgo, água parada, salgueiros com barba-de-velho,
 juncos), à Torre do Selo (piso e paredes rúnicos, tochas violeta) e ao vilarejo da Coroa Eterna (grama florida,
 mármore com ouro, água limpa e o cristal vivo nas ruas).
+A versão 1.21 começou a reconstrução visual de Valdren (plano em docs/VALDREN_VISUAL.md): os chãos ganharam bordas
+irregulares entre si, e o vilarejo, trilhas de terra com curvas, uma praça arredondada com um anel em volta, margem de lago
+recortada e floresta de borda irregular.
 
 As 8 fases do plano de arquitetura da 1.0 estão feitas:
 

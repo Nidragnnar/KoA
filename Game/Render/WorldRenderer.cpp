@@ -16,6 +16,25 @@ WorldRenderer::WorldRenderer(ke::ResourceManager& rec) : rec_(rec) {
     for (int t = 0; t < T_QTD; ++t)
         for (int v = 0; v < 4; ++v)
             for (int e = 0; e < 4; ++e) tiles_[t][v][e] = &comEra(std::format("terreno_{}_{}", t, v), e);
+    // 1.21: recortes das bordas de cada era (a era sem recorte usa o da anterior)
+    for (int e = 0; e < 4; ++e)
+        for (int t = 0; t < T_QTD; ++t)
+            for (int m = 0; m < 16; ++m) {
+                const std::string n = e == 0 ? std::format("terreno_{}_0_b{}", t, m) : std::format("terreno_{}_0_e{}_b{}", t, e, m);
+                bordas_[e][t][m] = rec_.temRegiao(n) ? &rec_.regiao(n) : e > 0 ? bordas_[e - 1][t][m] : nullptr;
+            }
+}
+
+const WorldRenderer::Bordas& WorldRenderer::bordasDoEstilo(const std::string& estilo) {
+    auto it = bordasEstilo_.find(estilo);
+    if (it == bordasEstilo_.end()) {
+        Bordas b{};
+        for (int t = 0; t < T_QTD; ++t)
+            for (int m = 0; m < 16; ++m)
+                if (const std::string n = std::format("{}_terreno_{}_0_b{}", estilo, t, m); rec_.temRegiao(n)) b[t][m] = &rec_.regiao(n);
+        it = bordasEstilo_.emplace(estilo, b).first;
+    }
+    return it->second;
 }
 
 const ke::SpriteRegion& WorldRenderer::comEra(const std::string& nome, int era) {
@@ -81,6 +100,10 @@ bool WorldRenderer::chamine(const World& w, const BuildingData& b, glm::vec2& sa
 
 namespace {
 
+// 1.21: nas bordas, o chão mais forte avança sobre o vizinho (grama > terra > lama > calçada > água); o muro não mistura
+constexpr int PRIORIDADE_CHAO[T_QTD] = {5, 4, 3, 1, 2, 0};  // por terreno: grama, terra, lama, água, calçada, muro
+constexpr int CHAO_DA_PRIORIDADE[T_QTD] = {T_MURO, T_AGUA, T_CALCADA, T_LAMA, T_TERRA, T_GRAMA};
+
 struct Desenhavel {
     float y;
     const ke::SpriteRegion* sprite;
@@ -120,15 +143,48 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
     const std::string estilo = w.estiloVisual();
     const TabelaTiles* proprios = estilo.empty() ? nullptr : &tilesDoEstilo(estilo);
     const int quadroAgua = static_cast<int>(tempo * 2.0f);
+    // Chão e era de cada tile à vista, com 1 de folga (as bordas olham os vizinhos)
+    const int gx0 = x0 - 1, gy0 = y0 - 1, gl = x1 - x0 + 3, ga = y1 - y0 + 3;
+    std::vector<int> chao(static_cast<size_t>(gl * ga), -1), eras(chao.size(), 0);
+    for (int y = gy0; y < gy0 + ga; ++y)
+        for (int x = gx0; x < gx0 + gl; ++x) {
+            if (!w.mapa.dentro(x, y)) continue;
+            const size_t i = static_cast<size_t>((y - gy0) * gl + x - gx0);
+            eras[i] = w.eraNoTile({x, y});
+            int terreno = std::min<int>(w.mapa.em(x, y).terreno, T_QTD - 1);
+            if (eras[i] >= 2 && terreno == T_LAMA) terreno = T_CALCADA;  // no Reino Renascido as estradas são calçadas
+            chao[i] = terreno;
+        }
+    auto chaoEm = [&](int x, int y) { return chao[static_cast<size_t>((y - gy0) * gl + x - gx0)]; };
+    const Bordas* bordasProprias = estilo.empty() ? nullptr : &bordasDoEstilo(estilo);
     for (int y = y0; y <= y1; ++y)
         for (int x = x0; x <= x1; ++x) {
             const ke::Tile& t = w.mapa.em(x, y);
             const int v = t.terreno == T_AGUA ? (t.variante + quadroAgua) % 4 : t.variante;
-            const int era = w.eraNoTile({x, y});
-            int terreno = std::min<int>(t.terreno, T_QTD - 1);
-            if (era >= 2 && terreno == T_LAMA) terreno = T_CALCADA;  // no Reino Renascido as estradas são calçadas
+            const int era = eras[static_cast<size_t>((y - gy0) * gl + x - gx0)];
+            const int terreno = chaoEm(x, y);
             const ke::SpriteRegion* s = proprios ? (*proprios)[terreno][v] : nullptr;
-            r.sprite(s ? *s : *tiles_[terreno][v][era], {x * lado, y * lado});
+            const glm::vec2 pos{x * lado, y * lado};
+            r.sprite(s ? *s : *tiles_[terreno][v][era], pos);
+            // 1.21: bordas irregulares: cada vizinho de chão mais forte avança um pouco sobre este tile
+            const int p = PRIORIDADE_CHAO[terreno];
+            if (p == 0) continue;
+            const int cima = chaoEm(x, y - 1), baixo = chaoEm(x, y + 1), esq = chaoEm(x - 1, y), dir = chaoEm(x + 1, y);
+            const int diag[4] = {chaoEm(x - 1, y - 1), chaoEm(x + 1, y - 1), chaoEm(x - 1, y + 1), chaoEm(x + 1, y + 1)};
+            const int lados[4] = {cima, baixo, esq, dir};
+            const int vizinhoDoCanto[4][2] = {{cima, esq}, {cima, dir}, {baixo, esq}, {baixo, dir}};
+            for (int q = p + 1; q < T_QTD; ++q) {  // do mais fraco ao mais forte, para o mais forte ficar por cima
+                const int outro = CHAO_DA_PRIORIDADE[q];
+                auto recorte = [&](int m) {
+                    const ke::SpriteRegion* b = bordasProprias ? (*bordasProprias)[outro][m] : nullptr;
+                    if (!b) b = bordas_[era][outro][m];
+                    if (b) r.sprite(*b, pos);
+                };
+                for (int l = 0; l < 4; ++l)
+                    if (lados[l] == outro) recorte(l * 3 + static_cast<int>(hashTile(x * 4 + l, y) % 3));
+                for (int c = 0; c < 4; ++c)
+                    if (diag[c] == outro && vizinhoDoCanto[c][0] != outro && vizinhoDoCanto[c][1] != outro) recorte(12 + c);
+            }
         }
 
     // Enfeites só aparecem quando a era chega ao lugar deles

@@ -66,6 +66,10 @@ int main(int argc, char** argv) {
     auto eras = gen::gerarEras(sprites);
     const size_t qtdEras = eras.size();
     for (auto& e : eras) sprites.push_back(std::move(e));
+    // 1.21: recortes das bordas entre chãos, de cada era e estilo (depois das eras, para recortar a versão certa)
+    auto bordas = gen::gerarBordas(sprites);
+    const size_t qtdBordas = bordas.size();
+    for (auto& b : bordas) sprites.push_back(std::move(b));
 
     // Empacotamento em prateleiras, dos mais altos aos mais baixos (1 px de folga entre eles)
     std::vector<size_t> ordem(sprites.size());
@@ -120,6 +124,7 @@ int main(int argc, char** argv) {
         u32(static_cast<uint32_t>(png256.size())), u32(22);
         f.write(reinterpret_cast<const char*>(png256.data()), static_cast<std::streamsize>(png256.size()));
     }
-    std::printf("%zu sprites (%d da arte importada, %zu de eras) -> %s (%dx%d)\n", sprites.size(), importados, qtdEras, png.c_str(), L, A);
+    std::printf("%zu sprites (%d da arte importada, %zu de eras, %zu de bordas) -> %s (%dx%d)\n", sprites.size(), importados, qtdEras, qtdBordas,
+                png.c_str(), L, A);
     return 0;
 }

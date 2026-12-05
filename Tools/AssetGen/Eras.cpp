@@ -1,9 +1,11 @@
 #include "Eras.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <format>
 #include <random>
+#include <regex>
 
 namespace gen {
 
@@ -149,4 +151,63 @@ std::vector<std::pair<std::string, Img>> gerarEras(const std::vector<std::pair<s
     return novos;
 }
 
+// ---------- 1.21: bordas irregulares entre chãos ----------
+
+namespace {
+
+// Quanto a franja avança ao longo do lado (16 posições): 4 px nas pontas, para emendar com o tile do lado
+// (qualquer que seja a variante dele), e ondulando no meio
+std::array<int, 16> perfil(int variante) {
+    std::mt19937 r(7100 + variante);
+    std::uniform_real_distribution<float> u(-1.0f, 1.0f);
+    const float fase = u(r) * 3.14f, freq = 1.0f + variante;
+    std::array<int, 16> p{};
+    for (int i = 0; i < 16; ++i) {
+        const float meio = std::sin(3.14159f * (i + 0.5f) / 16.0f);  // 0 nas pontas, 1 no meio
+        const float onda = 2.2f * std::sin(6.2832f * freq * i / 16.0f + fase) + 0.8f * u(r);
+        p[i] = std::clamp(static_cast<int>(std::lround(4.0f + meio * onda)), 2, 7);
+    }
+    return p;
+}
+
+// O recorte m do tile: o chão até a beirada irregular e, logo depois dela, uma sombrinha
+Img recortar(const Img& tile, int m) {
+    Img t(16, 16);
+    const Cor sombra = hex("#000000", 70);
+    if (m < 12) {
+        const int lado = m / 3;
+        const auto p = perfil(m % 3);
+        for (int y = 0; y < 16; ++y)
+            for (int x = 0; x < 16; ++x) {
+                const int ao = lado < 2 ? x : y;  // posição ao longo do lado
+                const int dentro = lado == 0 ? y : lado == 1 ? 15 - y : lado == 2 ? x : 15 - x;  // distância do vizinho
+                if (dentro < p[ao] - 1 || (dentro == p[ao] - 1 && (x * 7 + y * 13 + m) % 5 != 0)) t.px(x, y, tile.em(x, y));
+                else if (dentro <= p[ao]) t.px(x, y, sombra);
+            }
+        return t;
+    }
+    const int c = m - 12;
+    const bool cima = c < 2, esquerda = c % 2 == 0;
+    for (int y = 0; y < 16; ++y)
+        for (int x = 0; x < 16; ++x) {
+            const float dx = (esquerda ? x : 15 - x) + 0.5f, dy = (cima ? y : 15 - y) + 0.5f;
+            const float d = std::sqrt(dx * dx + dy * dy);
+            if (d < 4.6f) t.px(x, y, tile.em(x, y));
+            else if (d < 5.6f) t.px(x, y, sombra);
+        }
+    return t;
+}
+
+}
+
+std::vector<std::pair<std::string, Img>> gerarBordas(const std::vector<std::pair<std::string, Img>>& base) {
+    // A variante 0 de cada chão que avança sobre outro (a água e o muro nunca avançam), em toda era e estilo
+    static const std::regex tile(R"((^|_)terreno_[0124]_0(_e[1-3])?$)");
+    std::vector<std::pair<std::string, Img>> novos;
+    for (const auto& [nome, img] : base) {
+        if (img.w != 16 || img.h != 16 || !std::regex_search(nome, tile)) continue;
+        for (int m = 0; m < 16; ++m) novos.emplace_back(std::format("{}_b{}", nome, m), recortar(img, m));
+    }
+    return novos;
+}
 }

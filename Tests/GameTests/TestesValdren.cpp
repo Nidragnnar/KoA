@@ -1,0 +1,96 @@
+// Reconstrução visual de Valdren (1.21): o mapa redesenhado continua andável. Todo lugar das rotinas, a horta, os fragmentos,
+// a entrada das hordas, o posto dos soldados e a saída leste se alcançam a pé a partir da praça, com o mesmo bloqueio que os
+// moradores usam (tiles sólidos e colisores)
+#include <gtest/gtest.h>
+
+#include <format>
+
+#include "Engine/World/Pathfinding.h"
+#include "Game/Exploration/Components.h"
+#include "Game/World/World.h"
+
+using namespace koa;
+
+namespace {
+
+const GameData& dados() {
+    static const GameData d = [] {
+        GameData g;
+        std::string erro;
+        EXPECT_TRUE(g.carregar(PASTA_DATA, &erro)) << erro;
+        return g;
+    }();
+    return d;
+}
+
+// O mesmo bloqueio de World::tileBloqueado: tile sólido ou colisor (com 2 px de folga nas quinas)
+std::vector<char> bloqueios(const World& w) {
+    const int L = w.mapa.largura(), A = w.mapa.altura();
+    std::vector<char> b(static_cast<size_t>(L * A), 0);
+    for (int y = 0; y < A; ++y)
+        for (int x = 0; x < L; ++x) b[y * L + x] = w.mapa.em(x, y).solido;
+    for (const ke::AABB& c : w.obstaculos()) {
+        const int x0 = static_cast<int>(c.min.x + 2) / 16, x1 = static_cast<int>(c.max.x - 2) / 16;
+        const int y0 = static_cast<int>(c.min.y + 2) / 16, y1 = static_cast<int>(c.max.y - 2) / 16;
+        for (int ty = y0; ty <= y1; ++ty)
+            for (int tx = x0; tx <= x1; ++tx)
+                if (w.mapa.dentro(tx, ty)) b[ty * L + tx] = 1;
+    }
+    return b;
+}
+
+}
+
+TEST(Valdren, TudoSeAlcancaAPeAPartirDaPraca) {
+    World w;
+    std::string erro;
+    ASSERT_TRUE(w.carregar(dados(), PASTA_DATA, &erro)) << erro;
+    const auto b = bloqueios(w);
+    const int L = w.mapa.largura();
+    auto bloqueado = [&](int x, int y) { return !w.mapa.dentro(x, y) || b[y * L + x]; };
+    const glm::ivec2 praca = w.locais.at("praca");
+    ASSERT_FALSE(bloqueado(praca.x, praca.y));
+
+    std::vector<std::pair<std::string, glm::ivec2>> alvos;
+    for (const auto& [nome, t] : w.locais) alvos.push_back({"local " + nome, t});
+    for (const glm::ivec2 t : dados().cotidiano.canteiros) alvos.push_back({"canteiro", t + glm::ivec2(0, 1)});  // a horta se usa de baixo
+    for (const PistaDef& p : dados().lore.pistas)
+        if (p.regiao == "vilarejo") alvos.push_back({"fragmento " + p.id, p.tile});
+    for (const glm::ivec2 t : dados().defesa.entrada) alvos.push_back({"entrada das hordas", t});
+    for (const glm::ivec2 t : dados().defesa.postoSoldados) alvos.push_back({"posto dos soldados", t});
+    for (const Saida& s : w.infoAtual().saidas) alvos.push_back({"saída para " + s.destino, s.tile});
+    alvos.push_back({"chegada do herdeiro", glm::ivec2(w.spawn) / 16});
+
+    for (const auto& [nome, t] : alvos) {
+        EXPECT_FALSE(bloqueado(t.x, t.y)) << nome << " em (" << t.x << ", " << t.y << ") está bloqueado";
+        if (bloqueado(t.x, t.y)) continue;
+        EXPECT_FALSE(ke::buscarCaminho(w.mapa.largura(), w.mapa.altura(), praca, t, bloqueado).empty() && praca != t)
+            << "sem caminho da praça até " << nome << " em (" << t.x << ", " << t.y << ")";
+    }
+}
+
+// Save de quem construiu num lugar onde o mapa novo pôs uma árvore (ou um enfeite): ao carregar, a obra fica e o objeto sai
+TEST(Valdren, ObraAntigaTiraOQueOMapaNovoPosEmbaixo) {
+    World w;
+    std::string erro;
+    ASSERT_TRUE(w.carregar(dados(), PASTA_DATA, &erro)) << erro;
+    for (const char* r : {"madeira", "pedra", "ouro", "comida"}) w.inventario.definir(r, 999);
+    glm::ivec2 lugar{-1};
+    for (int y = 22; y < 32 && lugar.x < 0; ++y)
+        for (int x = 36; x < 56 && lugar.x < 0; ++x)
+            if (w.podeConstruir("moradia", {x, y})) lugar = {x, y};
+    ASSERT_NE(lugar.x, -1) << "nenhum lugar livre para a moradia";
+    ASSERT_FALSE(w.construir("moradia", lugar).empty());
+    const DadosSave d = w.capturar();
+
+    World novo;
+    ASSERT_TRUE(novo.carregar(dados(), PASTA_DATA, &erro)) << erro;
+    const auto arvore = novo.reg.create();  // o "mapa novo": uma árvore bem no meio da obra
+    novo.reg.emplace<Posicao>(arvore, glm::vec2(lugar * 16) + glm::vec2(24.0f, 14.0f));
+    novo.reg.emplace<IdMundo>(arvore, "arvore_do_mapa_novo");
+    novo.reg.emplace<Visual>(arvore, "arvore_morta_0");
+    novo.reg.emplace<Colisor>(arvore, glm::vec2{4, 3}, glm::vec2{0, -2});
+    novo.aplicar(d);
+    EXPECT_FALSE(novo.reg.valid(arvore)) << "a árvore embaixo da obra tem que sair";
+    EXPECT_EQ(novo.reino.construcoes.size(), w.reino.construcoes.size());
+}

@@ -36,6 +36,11 @@ public:
 private:
     using TabelaTiles = std::array<std::array<const ke::SpriteRegion*, 4>, T_QTD>;  // [terreno][variante]; nullptr = sem versão própria
     const TabelaTiles& tilesDoEstilo(const std::string& estilo);
+    // 1.21: recortes das bordas entre chãos, [terreno][recorte] (nullptr = não tem)
+    using Bordas = std::array<std::array<const ke::SpriteRegion*, 16>, T_QTD>;
+    const Bordas& bordasDoEstilo(const std::string& estilo);
+    std::array<Bordas, 4> bordas_{};  // por era
+    std::unordered_map<std::string, Bordas> bordasEstilo_;
 
     ke::ResourceManager& rec_;
     std::array<std::array<std::array<const ke::SpriteRegion*, 4>, 4>, T_QTD> tiles_{};  // [terreno][variante][era]

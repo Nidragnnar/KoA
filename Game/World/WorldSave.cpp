@@ -121,6 +121,17 @@ void World::aplicar(const DadosSave& d) {
             reino.construcoes.push_back({c.id, c.def, "", 1, c.tile, true, c.construida});
             b = &reino.construcoes.back();
             criarEntidadeConstrucao(*b);
+            // 1.21: o mapa do vilarejo pode ter mudado embaixo da obra (árvore, pedra ou enfeite novos): o que ficou lá sai
+            if (noVilarejo()) {
+                const glm::ivec2 t0 = b->tile, tam = it->second.tamanho + glm::ivec2(0, 1);  // e a fileira da porta
+                std::vector<entt::entity> remover;
+                for (auto [e, p, id] : reg.view<const Posicao, const IdMundo>().each()) {
+                    const glm::ivec2 t{static_cast<int>(p.v.x) / LADO, static_cast<int>(p.v.y) / LADO};
+                    if (t.x >= t0.x && t.y >= t0.y && t.x < t0.x + tam.x && t.y < t0.y + tam.y) remover.push_back(e);
+                }
+                reg.destroy(remover.begin(), remover.end());
+                sujarObstaculos();
+            }
         }
         const BuildingDef* df = def(*b);
         if (!df) continue;
