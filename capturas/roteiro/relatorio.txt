@@ -414,7 +414,7 @@ captura: 88_mensagens
 [OK] 41 pessoas com nome; 16 andando pela vila, cada uma com a sua ficha
 [OK] hoje chove (a horta foi regada pela chuva)
 captura: 89_chuva
-[FALHOU] 83 quadros por segundo com 46 pessoas e chuva
+[FALHOU] 82 quadros por segundo com 46 pessoas e chuva
 [OK] E perto de uma aldeã abre a ficha dela
 captura: 90_ficha
 [OK] P abre a lista do povo

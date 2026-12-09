@@ -4,6 +4,7 @@
 #include <gtest/gtest.h>
 
 #include <format>
+#include <set>
 
 #include "Engine/World/Pathfinding.h"
 #include "Game/Exploration/Components.h"
@@ -95,4 +96,37 @@ TEST(Valdren, ObraAntigaTiraOQueOMapaNovoPosEmbaixo) {
     novo.aplicar(d);
     EXPECT_FALSE(novo.reg.valid(arvore)) << "a árvore embaixo da obra tem que sair";
     EXPECT_EQ(novo.reino.construcoes.size(), w.reino.construcoes.size());
+}
+
+// 1.23: o vilarejo sorteia árvores variadas (pinheiros, outono) e a floresta segue com as de sempre; a cena miúda não cobre
+// os lugares dos moradores, e o que ficar embaixo de uma obra some
+TEST(Valdren, ArvoresVariadasECenaQueNaoAtrapalha) {
+    World w;
+    std::string erro;
+    ASSERT_TRUE(w.carregar(dados(), PASTA_DATA, &erro)) << erro;
+    std::set<std::string> tipos;
+    for (auto [e, c, v] : w.reg.view<const Coletavel, const Visual>().each())
+        if (c.tipo == "arvore") tipos.insert(v.sprite);
+    EXPECT_GE(tipos.size(), 5u) << "pinheiros, árvore de outono e as de sempre";
+    int miudezas = 0;
+    for (auto [e, p, en] : w.reg.view<const Posicao, const Enfeite>().each()) {
+        const glm::ivec2 t{static_cast<int>(p.v.x) / 16, static_cast<int>(p.v.y) / 16};
+        for (const auto& [nome, l] : w.locais) EXPECT_NE(t, l) << "um enfeite cobre o lugar " << nome;
+        ++miudezas;
+    }
+    EXPECT_GT(miudezas, 60);
+    w.entrarRegiao("floresta", {10, 10}, Direcao::Baixo);
+    for (auto [e, c, v] : w.reg.view<const Coletavel, const Visual>().each())
+        if (c.tipo == "arvore") EXPECT_TRUE(v.sprite.starts_with("arvore_morta_")) << v.sprite << " na floresta";
+    w.entrarRegiao("vilarejo", {60, 18}, Direcao::Esquerda);
+    for (const char* r : {"madeira", "pedra", "ouro", "comida"}) w.inventario.definir(r, 999);
+    glm::ivec2 lugar{-1};
+    for (int y = 22; y < 32 && lugar.x < 0; ++y)
+        for (int x = 36; x < 56 && lugar.x < 0; ++x)
+            if (w.podeConstruir("moradia", {x, y})) lugar = {x, y};
+    ASSERT_NE(lugar.x, -1);
+    const glm::vec2 dentro = glm::vec2(lugar * 16) + glm::vec2(20.0f, 14.0f);
+    EXPECT_FALSE(w.cobertoPorObra(dentro));
+    ASSERT_FALSE(w.construir("moradia", lugar).empty());
+    EXPECT_TRUE(w.cobertoPorObra(dentro)) << "o capim embaixo da moradia some";
 }

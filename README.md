@@ -87,6 +87,8 @@ irregulares entre si, e o vilarejo, trilhas de terra com curvas, uma praça arre
 recortada e floresta de borda irregular.
 A 1.22 deu a cada morador uma casa com a cara do seu ofício, mobiliou a praça (banca, bancos, mural, carroça),
 acendeu braseiros na entrada do castelo e pôs um píer no lago, onde dá para pescar.
+A 1.23 misturou pinheiros e árvores de outono à floresta do vilarejo e espalhou a cena miúda: capim alto, flores,
+cogumelos, troncos caídos, poças e uma horta velha com espantalho. Nada disso bloqueia, e some embaixo das obras.
 
 As 8 fases do plano de arquitetura da 1.0 estão feitas:
 

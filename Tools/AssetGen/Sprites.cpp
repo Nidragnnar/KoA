@@ -3022,6 +3022,169 @@ void valdrenEtapa3(Lista& l) {
     l.emplace_back("lenha", lenha());
 }
 
+// ---------- 1.23: Valdren, etapa 4 (árvores variadas e a cena: capim, flores, cogumelos, troncos, poças, horta velha) ----------
+
+// Pinheiro escuro em camadas (v muda a altura e a inclinação)
+Img pinheiro(int v) {
+    std::mt19937 r(4600 + v);
+    Img t(32, 48);
+    t.rect(15, 38, 3, 10, hex("#3a2f28"));  // tronco
+    t.px(15, 47, hex("#2a221d"));
+    const Cor tons[] = {hex("#16301e"), hex("#1e3c26"), hex("#28482e")};
+    const int topo = 4 + v * 3;
+    for (int camada = 0; camada < 4; ++camada) {
+        const int y0 = topo + camada * 8, larg = 5 + camada * 3;
+        for (int y = 0; y < 11; ++y) {
+            const int meia = larg * y / 10;
+            t.rect(16 - meia + (v == 1 ? (y % 3 == 0) : 0), y0 + y, meia * 2 + 1, 1, tons[y < 4 ? 2 : y < 8 ? 1 : 0]);
+        }
+    }
+    t.salpicar(r, 18, hex("#345a38"), 4, topo, 28, 40);
+    t.contornar(CONTORNO);
+    return t;
+}
+
+// Árvore de copa redonda em cores de outono (vermelho e laranja apagados)
+Img arvoreOutono() {
+    std::mt19937 r(4610);
+    Img t(32, 48);
+    for (int y = 47; y >= 24; --y) t.rect(14 + static_cast<int>(std::sin(y * 0.3f)), y, 4, 1, hex("#3a2f28"));
+    const std::pair<int, int> tufos[] = {{16, 15}, {10, 19}, {22, 19}, {13, 10}, {20, 10}, {16, 6}};
+    const Cor tons[] = {hex("#5a2418"), hex("#7a3420"), hex("#94482a"), hex("#a86234")};
+    for (int c = 0; c < 4; ++c)
+        for (const auto& [x, y] : tufos) t.elipse(x - c / 2, y - c, 5 - c, 4 - c, tons[c]);
+    t.salpicar(r, 24, hex("#b8783c"), 4, 0, 28, 22);
+    t.contornar(CONTORNO);
+    return t;
+}
+
+// Tronco caído com musgo
+Img troncoCaido() {
+    std::mt19937 r(4620);
+    Img t(32, 16);
+    t.elipse(16, 13, 14, 2, hex("#000000", 70));
+    t.rect(3, 6, 26, 6, hex("#4a3a2c"));
+    t.rect(3, 6, 26, 1, hex("#5a4a36"));
+    t.rect(3, 11, 26, 1, hex("#2e241c"));
+    t.elipse(28, 9, 2, 3, hex("#7a6448"));  // ponta cortada
+    t.elipse(28, 9, 1, 1, hex("#5a4632"));
+    t.linha(8, 6, 6, 2, hex("#3a2f28"));    // galho quebrado
+    t.salpicar(r, 16, hex("#3e5a30"), 3, 6, 26, 8);
+    t.contornar(CONTORNO);
+    return t;
+}
+
+// Touceira de capim alto
+Img capim(int v) {
+    std::mt19937 r(4630 + v);
+    Img t(16, 16);
+    std::uniform_int_distribution<int> d(-6, 6), alt(4, 9);
+    for (int k = 0; k < 9; ++k) {
+        const int x = 8 + d(r) / 2, topo = 15 - alt(r), dx = d(r) / 3;
+        t.linha(x, 15, x + dx, topo, k % 3 == 0 ? hex("#5a6a34") : k % 3 == 1 ? hex("#3e5a2c") : hex("#6a7a3c"));
+    }
+    if (v == 1) t.px(6, 6, hex("#a8a060")), t.px(10, 5, hex("#a8a060"));  // espigas
+    return t;
+}
+
+// Florzinhas no chão (v: brancas e amarelas, ou roxas e rosadas)
+Img flores(int v) {
+    std::mt19937 r(4640 + v);
+    Img t(12, 10);
+    const Cor a = v == 0 ? hex("#e8e0c8") : hex("#a080c0"), b = v == 0 ? hex("#e0c060") : hex("#d890a8");
+    std::uniform_int_distribution<int> dx(1, 10), dy(2, 8);
+    for (int k = 0; k < 6; ++k) {
+        const int x = dx(r), y = dy(r);
+        t.px(x, y + 1, hex("#3e5a2c"));
+        t.px(x, y, k % 2 ? a : b);
+    }
+    return t;
+}
+
+// Cogumelos pálidos
+Img cogumelos() {
+    Img t(12, 10);
+    const std::pair<int, int> pes[] = {{3, 7}, {7, 8}, {9, 6}};
+    for (const auto& [x, y] : pes) {
+        t.rect(x, y - 1, 1, 2, hex("#d8cca8"));        // pé
+        t.rect(x - 2, y - 2, 5, 1, hex("#6a4a32"));    // a sombra embaixo do chapéu
+        t.rect(x - 2, y - 3, 5, 1, hex("#b88a5a"));    // chapéu
+        t.rect(x - 1, y - 4, 3, 1, hex("#d0a070"));
+        t.px(x - 1, y - 4, hex("#e8d0a8"));
+    }
+    return t;
+}
+
+// Poça d'água rasa no caminho (rente ao chão)
+Img poca() {
+    Img t(24, 12);
+    t.elipse(12, 6, 10, 4, hex("#2a3a44", 200));
+    t.elipse(11, 5, 7, 2, hex("#3a4e5a", 210));
+    t.px(8, 4, hex("#7a8e98")), t.px(9, 4, hex("#6a7e88"));
+    return t;
+}
+
+// Machado num cepo e um serrote encostado (perto das oficinas)
+Img ferramentas() {
+    Img t(18, 18);
+    t.elipse(9, 16, 7, 2, hex("#000000", 70));
+    t.rect(3, 10, 10, 6, hex("#5a4632"));  // cepo
+    t.elipse(8, 10, 5, 2, hex("#7a6448"));
+    t.linha(8, 10, 12, 2, hex("#6a5034"));  // cabo do machado
+    t.rect(11, 1, 4, 3, hex("#8a8a92"));
+    t.px(14, 2, hex("#c0c0c8"));
+    t.linha(15, 6, 16, 16, hex("#6a6a72"));  // serrote
+    t.linha(16, 6, 17, 15, hex("#8a8a92"));
+    t.contornar(CONTORNO);
+    return t;
+}
+
+// Horta abandonada: sulcos tomados de mato, estacas tortas (rente ao chão não: tem altura das plantas)
+Img hortaVelha() {
+    std::mt19937 r(4650);
+    Img t(48, 32);
+    t.rect(1, 4, 46, 27, hex("#4a3e30"));
+    for (int s = 0; s < 6; ++s) {
+        const int y = 6 + s * 4;
+        t.rect(2, y, 44, 2, hex("#3a3026"));
+        for (int x = 3; x < 45; x += 3) t.px(x + s % 2, y - 1, (x + s) % 4 == 0 ? hex("#6a7a3c") : hex("#4a5a2c"));
+    }
+    t.salpicar(r, 40, hex("#5a6a34"), 1, 4, 46, 30);  // mato
+    for (const int x : {2, 45}) t.rect(x, 1, 1, 6, hex("#5a4632"));  // estacas
+    t.linha(2, 2, 12, 3, hex("#6a5a44"));  // barbante caído
+    return t;
+}
+
+// Espantalho velho
+Img espantalho() {
+    Img t(18, 30);
+    t.elipse(9, 28, 6, 2, hex("#000000", 70));
+    t.rect(8, 8, 2, 20, hex("#5a4632"));    // poste
+    t.rect(1, 11, 16, 2, hex("#5a4632"));   // braços
+    t.rect(4, 12, 10, 9, hex("#6a4a3a"));   // camisa
+    t.rect(4, 12, 10, 1, hex("#7a5a46"));
+    t.elipse(9, 6, 3, 3, hex("#b09a68"));   // cabeça de saco
+    t.rect(4, 1, 10, 2, hex("#3a3028"));    // chapéu
+    t.rect(6, 0, 6, 1, hex("#3a3028"));
+    t.px(8, 6, hex("#2a2018")), t.px(10, 6, hex("#2a2018"));
+    t.px(2, 13, hex("#b09a68")), t.px(15, 13, hex("#b09a68"));  // palha nas mangas
+    t.contornar(CONTORNO);
+    return t;
+}
+
+void valdrenEtapa4(Lista& l) {
+    for (int v = 0; v < 2; ++v) l.emplace_back(std::format("pinheiro_{}", v), pinheiro(v));
+    l.emplace_back("outono_0", arvoreOutono());
+    l.emplace_back("tronco_caido", troncoCaido());
+    for (int v = 0; v < 2; ++v) l.emplace_back(std::format("capim_{}", v), capim(v));
+    for (int v = 0; v < 2; ++v) l.emplace_back(std::format("flores_{}", v), flores(v));
+    l.emplace_back("cogumelos", cogumelos());
+    l.emplace_back("poca", poca());
+    l.emplace_back("ferramentas", ferramentas());
+    l.emplace_back("horta_velha", hortaVelha());
+    l.emplace_back("espantalho", espantalho());
+}
+
 std::vector<std::pair<std::string, Img>> gerarTodos() {
     Lista l;
     const char* nomes[] = {"grama", "terra", "lama", "agua", "calcada", "muro"};
@@ -3067,6 +3230,7 @@ std::vector<std::pair<std::string, Img>> gerarTodos() {
     criaturasDosAtos(l);
     estilos(l);
     valdrenEtapa3(l);
+    valdrenEtapa4(l);
     return l;
 }
 

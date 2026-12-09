@@ -155,6 +155,14 @@ public:
     bool noVilarejo() const { return regiaoAtual == "vilarejo"; }
     // 1.20: prefixo da arte própria do lugar: o da região, ou "coroa" no vilarejo da Coroa Eterna ("" = arte comum)
     std::string estiloVisual() const;
+    // 1.23: um enfeite neste ponto ficaria embaixo de uma obra do vilarejo (some enquanto ela estiver lá)
+    bool cobertoPorObra(glm::vec2 p) const;
+    std::vector<ke::AABB> caixasDasObras() const;  // as caixas das obras do vilarejo (o renderer monta uma vez por quadro)
+    static bool dentroDeAlguma(const std::vector<ke::AABB>& caixas, glm::vec2 p) {
+        for (const ke::AABB& c : caixas)
+            if (p.x >= c.min.x && p.x < c.max.x && p.y >= c.min.y && p.y < c.max.y) return true;
+        return false;
+    }
     const InfoRegiao& infoAtual() const { return regioes.at(regiaoAtual); }
     void entrarRegiao(const std::string& id, glm::ivec2 chegada, Direcao dir);
     float escuridao() const;      // relógio + escuridão mínima da região
@@ -559,6 +567,7 @@ private:
     std::map<std::string, RegiaoGuardada> guardadas_;  // regiões fora de cena
     std::string prefixoIds_;        // "floresta:" ao carregar outra região (ids únicos no save)
     glm::vec3 luzTochas_{1.0f, 0.6f, 0.3f};  // 1.20: cor das tochas da região sendo carregada
+    std::vector<std::string> arvores_;       // 1.23: sprites das árvores da região sendo carregada (vazio = as três de sempre)
     bool derrotaPendente_ = false;
     glm::ivec2 centroReino_{32, 16};  // de onde a onda das eras parte
     int eraAnunciada_ = 0;          // última era anunciada (para avisar só na virada)

@@ -189,9 +189,11 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
 
     // Enfeites só aparecem quando a era chega ao lugar deles
     // (e os da festa, só durante o festival)
+    const std::vector<ke::AABB> obras = w.caixasDasObras();  // 1.23: montadas uma vez por quadro
     auto escondido = [&](entt::entity e, glm::vec2 p) {
         const auto* en = w.reg.try_get<Enfeite>(e);
-        return en && (w.eraEm(p) < en->eraMin || (en->festival && !w.festivalAgora()) || (!en->marco.empty() && !w.marcos.contains(en->marco)));
+        return en && (w.eraEm(p) < en->eraMin || (en->festival && !w.festivalAgora()) || (!en->marco.empty() && !w.marcos.contains(en->marco)) ||
+                      World::dentroDeAlguma(obras, p));  // 1.23: o que ficou embaixo de uma obra some
     };
 
     // Fase 15: a terra dos canteiros é chão (fica por baixo de quem pisa nela)

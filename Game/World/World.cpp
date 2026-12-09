@@ -93,6 +93,16 @@ InfoRegiao World::lerInfoRegiao(const std::string& id, const nlohmann::json& j) 
     return info;
 }
 
+std::vector<ke::AABB> World::caixasDasObras() const {
+    std::vector<ke::AABB> v;
+    if (!noVilarejo()) return v;
+    v.reserve(reino.construcoes.size());
+    for (const auto& b : reino.construcoes) v.push_back(caixaConstrucao(b));
+    return v;
+}
+
+bool World::cobertoPorObra(glm::vec2 p) const { return dentroDeAlguma(caixasDasObras(), p); }
+
 std::string World::estiloVisual() const {
     if (noVilarejo()) return coroaEterna() ? "coroa" : "";
     const auto it = regioes.find(regiaoAtual);
@@ -114,7 +124,9 @@ bool World::adicionarRegiao(const std::string& id, const std::string& texto, con
     }
     const glm::vec2 spawnVila = spawn;
     luzTochas_ = info.luzTochas;
+    const auto arvoresVila = std::exchange(arvores_, j.value("arvores", std::vector<std::string>{}));
     const bool ok = lerMapa(texto, info, erro);
+    arvores_ = arvoresVila;
     spawn = spawnVila;
     prefixoIds_.clear();
     luzTochas_ = InfoRegiao{}.luzTochas;
@@ -201,6 +213,7 @@ bool World::carregarDeTexto(const GameData& dados, const std::string& texto, con
     regioes.clear();
     guardadas_.clear();
     prefixoIds_.clear();
+    arvores_ = j.value("arvores", std::vector<std::string>{});  // 1.23: as árvores do vilarejo, sorteadas por tile
     equip = {};
     missoes.clear();
     abates.clear();
@@ -298,7 +311,9 @@ bool World::carregarDeTexto(const GameData& dados, const std::string& texto, con
             reg.emplace<Decoracao>(e, base);
         }
         // Enfeites das eras: aparecem quando a transformação chega até eles
-        for (const auto& en : j.value("enfeites", nlohmann::json::array())) {
+        // 1.23: "miudezas" são enfeites também (capim, flores, cogumelos, troncos...), numa lista à parte
+        for (const char* lista : {"enfeites", "miudezas"})
+        for (const auto& en : j.value(lista, nlohmann::json::array())) {
             const glm::ivec2 t{en.at("tile")[0].get<int>(), en.at("tile")[1].get<int>()};
             limpar(t, {1, 1});
             const auto e = reg.create();
@@ -521,7 +536,7 @@ void World::criarObjeto(char c, int x, int y) {
     switch (c) {
     case 'T': {  // árvore morta
         const auto e = novo("arvore");
-        reg.emplace<Visual>(e, std::format("arvore_morta_{}", h % 3));
+        reg.emplace<Visual>(e, arvores_.empty() ? std::format("arvore_morta_{}", h % 3) : arvores_[h % arvores_.size()]);
         reg.emplace<Colisor>(e, glm::vec2{4, 3}, glm::vec2{0, -2});
         reg.emplace<Coletavel>(e, "arvore", "madeira", 3, 3, 3, false, "toco", glm::vec2{4, 3}, reg.get<Visual>(e).sprite);
         break;
