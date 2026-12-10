@@ -66,6 +66,11 @@ struct Animado {
 struct Decoracao {
     glm::ivec2 base{1};
 };
+// 1.24: as janelas da casa de um morador (em px, a partir do canto de cima do sprite): acesas quando ele está em casa acordado
+struct JanelasDeCasa {
+    std::string dono;
+    std::vector<glm::vec2> janelas;
+};
 
 // Enfeite que só aparece quando a era chega ao lugar dele (estandartes, lampiões, cristais)
 struct Enfeite {

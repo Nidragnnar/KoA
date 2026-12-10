@@ -75,6 +75,22 @@ const WorldRenderer::TabelaTiles& WorldRenderer::tilesDoEstilo(const std::string
     return it->second;
 }
 
+// 1.24: pontos de névoa onde a floresta encontra o campo (blocos de 4×4 tiles com algumas árvores, mas não cheios delas);
+// refeito só quando muda a região
+const std::vector<glm::vec2>& WorldRenderer::nevoaDaBorda(const World& w) {
+    if (nevoaChave_ == w.regiaoAtual) return nevoaBorda_;
+    nevoaChave_ = w.regiaoAtual;
+    nevoaBorda_.clear();
+    const int bx = w.mapa.largura() / 4 + 1, by = w.mapa.altura() / 4 + 1;
+    std::vector<int> arvores(static_cast<size_t>(bx * by), 0);
+    for (auto [e, p, c] : w.reg.view<const Posicao, const Coletavel>().each())
+        if (c.tipo == "arvore") ++arvores[static_cast<size_t>(static_cast<int>(p.v.y) / 64 * bx + static_cast<int>(p.v.x) / 64)];
+    for (int y = 0; y < by; ++y)
+        for (int x = 0; x < bx; ++x)
+            if (const int n = arvores[static_cast<size_t>(y * bx + x)]; n >= 2 && n <= 10)
+                nevoaBorda_.push_back({x * 64.0f + 32.0f + static_cast<float>(hashTile(x, y) % 24) - 12.0f, y * 64.0f + 40.0f});
+    return nevoaBorda_;
+}
 const ke::SpriteRegion& WorldRenderer::spriteConstrucao(const World& w, const BuildingData& b) {
     const BuildingDef* d = w.def(b);
     if (!d) return rec_.regiao("?");
@@ -103,6 +119,8 @@ namespace {
 // 1.21: nas bordas, o chão mais forte avança sobre o vizinho (grama > terra > lama > calçada > água); o muro não mistura
 constexpr int PRIORIDADE_CHAO[T_QTD] = {5, 4, 3, 1, 2, 0};  // por terreno: grama, terra, lama, água, calçada, muro
 constexpr int CHAO_DA_PRIORIDADE[T_QTD] = {T_MURO, T_AGUA, T_CALCADA, T_LAMA, T_TERRA, T_GRAMA};
+// 1.24: o tom frio das ruínas abandonadas
+const glm::vec4 FRIO_RUINA{0.84f, 0.89f, 1.0f, 1.0f};
 
 struct Desenhavel {
     float y;
@@ -243,7 +261,7 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
                 const float base = (b.tile.y + f + 1) * static_cast<float>(lado);
                 const int era = w.eraEm({x + 8, base});
                 const ke::SpriteRegion& s = comEra(b.level < 2 ? "muralha_ruina" : std::format("muralha_n{}", std::min(b.level, 4)), era);
-                lista.push_back({base, &s, {x + 8 - s.tamanho.x / 2.0f, base - s.tamanho.y}});
+                lista.push_back({base, &s, {x + 8 - s.tamanho.x / 2.0f, base - s.tamanho.y}, false, 0.0f, {}, b.level < 2 ? FRIO_RUINA : glm::vec4(1.0f)});
             }
             if (b.level >= 2) {
                 const float base = (b.tile.y + 5) * static_cast<float>(lado);
@@ -256,7 +274,10 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
         const ke::SpriteRegion& s = spriteConstrucao(w, b);
         const ke::AABB c = w.caixaConstrucao(b);
         const glm::vec2 cantoSprite{std::floor((c.min.x + c.max.x) * 0.5f - s.tamanho.x / 2), c.max.y - s.tamanho.y};
-        lista.push_back({c.max.y, &s, cantoSprite});
+        // 1.24: o que ainda é ruína (o castelo, a cabana do herdeiro no nível 1) fica num tom frio
+        const BuildingDef* dc = w.def(b);
+        const bool ruina = b.level < 2 && dc && (dc->ruinas || dc->funcao == "casa");
+        lista.push_back({c.max.y, &s, cantoSprite, false, 0.0f, {}, ruina ? FRIO_RUINA : glm::vec4(1.0f)});
         if (w.funcaoDe(b) == "castelo" && b.constructed)  // fase 16: as bandeiras da linhagem no alto das torres
             for (const glm::vec2 m : bandeirasCastelo(b.level))
                 lista.push_back({c.max.y + 0.01f, nullptr, {}, false, 0.0f, [&r, &w, pano = cantoSprite + m, this] {
@@ -440,6 +461,15 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
                 r.sprite(luz, jan - 8.0f, {1.0f, 0.7f, 0.35f, 0.8f * escuro}, false, 16.0f / 64.0f);
             }
         }
+        // 1.24: as casas dos moradores acendem quando o dono está em casa acordado
+        for (auto [e, p, v, jc] : w.reg.view<const Posicao, const Visual, const JanelasDeCasa>().each()) {
+            if (!visivel(p.v) || !w.casaAcesa(jc.dono)) continue;
+            const glm::vec2 canto = p.v - glm::vec2(rec_.regiao(v.sprite).tamanho.x / 2.0f, rec_.regiao(v.sprite).tamanho.y);
+            for (const glm::vec2 j : jc.janelas) {  // halo quente em volta e o vidro aceso (como as tochas)
+                r.sprite(luz, glm::floor(canto) + j - 26.0f, {1.0f, 0.7f, 0.35f, 0.45f * escuro}, false, 52.0f / 64.0f);
+                r.sprite(luz, glm::floor(canto) + j - 5.0f, {1.0f, 0.85f, 0.55f, 0.9f * escuro}, false, 10.0f / 64.0f);
+            }
+        }
     }
     for (const auto& p : part.particulas()) {
         if (!p.aditiva) continue;
@@ -459,6 +489,19 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
             const float y = std::fmod(i * 97.0f, w.tamanhoPixels().y) + std::sin(tempo * 0.2f + i) * 12.0f;
             const float esc = 3.0f + (i % 3);
             r.sprite(luz, {x, y}, {0.62f, 0.64f, 0.68f, 0.07f * nevoa}, false, esc);
+        }
+    }
+
+    // 1.24: névoa na borda da floresta: mais densa de madrugada, rala de dia, e mais fraca conforme a era avança
+    if (!w.infoAtual().subterranea) {
+        const float h = w.relogio.minutos / 60.0f;
+        const float hora = h >= 4.0f && h < 8.0f ? 1.0f : (h >= 19.0f || h < 4.0f) ? 0.7f : 0.3f;
+        const float forca = 0.24f * hora * (1.0f - 0.2f * std::clamp(w.reino.eraVisual, 0.0f, 3.0f)) * (0.6f + 0.4f * nevoa + w.tempoAqui().nevoa);
+        const auto& pontos = nevoaDaBorda(w);
+        for (size_t i = 0; i < pontos.size(); ++i) {
+            const glm::vec2 p = pontos[i] + glm::vec2(std::sin(tempo * 0.15f + i) * 10.0f, std::cos(tempo * 0.11f + i * 1.7f) * 4.0f);
+            if (!visivel(p) && !visivel(p + glm::vec2(140.0f))) continue;
+            r.sprite(luz, p - 80.0f, {0.66f, 0.7f, 0.76f, forca}, false, 160.0f / 64.0f);
         }
     }
 
@@ -521,6 +564,13 @@ void WorldRenderer::desenharLuzes(ke::Renderer2D& r, const World& w, const ke::C
             r.sprite(luz, jan - 26.0f, {1.0f, 0.75f, 0.4f, 0.9f}, false, 52.0f / 64.0f);
         }
     }
+    // 1.24: a luz das casas dos moradores que estão em casa acordados
+    if (w.noVilarejo())
+        for (auto [e, p, v, jc] : w.reg.view<const Posicao, const Visual, const JanelasDeCasa>().each()) {
+            if (!w.casaAcesa(jc.dono)) continue;
+            const glm::vec2 canto = p.v - glm::vec2(rec_.regiao(v.sprite).tamanho.x / 2.0f, rec_.regiao(v.sprite).tamanho.y);
+            for (const glm::vec2 j : jc.janelas) r.sprite(luz, glm::floor(canto) + j - 60.0f, {1.2f, 0.86f, 0.46f, 1.0f}, false, 120.0f / 64.0f);
+        }
     // O herói carrega uma luz fraquinha (para não andar no breu total); mais forte nas regiões escuras
     const float minimo = w.escuridaoMinAtual();
     const float raioHeroi = minimo > 0.7f ? 84.0f : minimo > 0.3f ? 60.0f : 40.0f;

@@ -89,6 +89,8 @@ A 1.22 deu a cada morador uma casa com a cara do seu ofício, mobiliou a praça 
 acendeu braseiros na entrada do castelo e pôs um píer no lago, onde dá para pescar.
 A 1.23 misturou pinheiros e árvores de outono à floresta do vilarejo e espalhou a cena miúda: capim alto, flores,
 cogumelos, troncos caídos, poças e uma horta velha com espantalho. Nada disso bloqueia, e some embaixo das obras.
+A 1.24 acendeu as casas dos moradores quando eles estão em casa acordados (e apaga quando vão dormir ou saem),
+pôs uma lanterna na banca, névoa na borda da floresta (mais densa de madrugada) e um tom frio nas ruínas.
 
 As 8 fases do plano de arquitetura da 1.0 estão feitas:
 

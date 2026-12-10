@@ -103,6 +103,16 @@ std::vector<ke::AABB> World::caixasDasObras() const {
 
 bool World::cobertoPorObra(glm::vec2 p) const { return dentroDeAlguma(caixasDasObras(), p); }
 
+bool World::casaAcesa(const std::string& dono) const {
+    const entt::entity e = morador(dono);
+    const auto it = dados().npcs.find(dono);
+    if (e == entt::null || !reg.all_of<Agenda>(e) || it == dados().npcs.end()) return false;
+    const int i = reg.get<Agenda>(e).itemAtual;
+    if (i < 0 || i >= static_cast<int>(it->second.rotina.size())) return false;
+    const ItemRotina& item = it->second.rotina[i];
+    return item.local == it->second.casa && item.acao != "dormir";
+}
+
 std::string World::estiloVisual() const {
     if (noVilarejo()) return coroaEterna() ? "coroa" : "";
     const auto it = regioes.find(regiaoAtual);
@@ -309,6 +319,11 @@ bool World::carregarDeTexto(const GameData& dados, const std::string& texto, con
             reg.emplace<Visual>(e, d.at("sprite").get<std::string>());
             reg.emplace<Colisor>(e, glm::vec2{base.x * LADO * 0.5f, base.y * LADO * 0.5f}, glm::vec2{0.0f, -base.y * LADO * 0.5f});
             reg.emplace<Decoracao>(e, base);
+            if (d.contains("dono")) {  // 1.24: a casa de um morador, com as janelas que acendem
+                JanelasDeCasa jc{d.at("dono").get<std::string>(), {}};
+                for (const auto& p : d.value("janelas", nlohmann::json::array())) jc.janelas.push_back({p[0].get<float>(), p[1].get<float>()});
+                reg.emplace<JanelasDeCasa>(e, std::move(jc));
+            }
         }
         // Enfeites das eras: aparecem quando a transformação chega até eles
         // 1.23: "miudezas" são enfeites também (capim, flores, cogumelos, troncos...), numa lista à parte

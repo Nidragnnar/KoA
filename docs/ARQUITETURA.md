@@ -310,3 +310,12 @@ Plano completo e diagnóstico em `docs/VALDREN_VISUAL.md`.
 - **Arte**: tudo procedural nesta etapa. As receitas do NidraIA para os pinheiros, a árvore de outono, o tronco, a horta velha e o espantalho estão no `prompts.json`, mas a geração falhou por falta de memória (o computador estava com 3 GB livres); dá para gerar depois com `arte.ps1`. Capim, flores, cogumelos, poça e ferramentas ficam procedurais de propósito (pequenos demais para o NidraIA).
 - **Testes**: `Valdren.ArvoresVariadasECenaQueNaoAtrapalha` (pelo menos 5 tipos de árvore no vilarejo, só as de sempre na floresta, nenhum enfeite em lugar de morador, e o enfeite embaixo de uma moradia nova some).
 - **Desempenho**: medido com o Roblox aberto no computador, a checagem do roteiro deu 98 quadros por segundo sem as miudezas e 69 com elas; depois de montar as caixas das obras uma vez por quadro, 82. A medida variou muito entre rodadas, então o custo real ainda precisa ser medido com o computador livre.
+
+## Valdren redesenhado, etapa 5: luz e atmosfera (versão 1.24)
+
+- **Casas acesas com gente dentro**: cada casa de morador (as decorações com `"dono"` e `"janelas"` no `vilarejo.json`, em px a partir do canto do sprite) acende quando o dono está em casa acordado: a rotina dele está na casa e não é a hora de dormir (`World::casaAcesa`). O Bram, por exemplo, acende às 21:00, apaga às 22:00, acende ao acordar e fica escuro enquanto está na forja. Desenho como o das tochas: um halo quente e o vidro aceso na cena, e luz forte no mapa de luz (sem o halo, só o mapa de luz quase não aparecia).
+- **Praça**: a banca do mercador ganhou uma lanterna (luz quente).
+- **Névoa na borda da floresta**: pontos onde a floresta encontra o campo (blocos de 4×4 tiles com 2 a 10 árvores), refeitos só quando muda a região. Mais densa de madrugada (4h às 8h), média de noite e rala de dia; mais fraca conforme a era avança e mais forte com a neblina do clima. Vale em toda região que não seja subterrânea.
+- **Tom frio nas ruínas**: o castelo em ruínas, a cabana do herdeiro e a muralha no nível 1 ficam num tom azulado.
+- **Testes**: `Valdren.CasaAcendeComODonoEmCasaAcordado` (as 5 casas têm dono e janela; a do Bram acende às 21:30, apaga às 23:00, apaga às 10:00 e acende às 6:30); o roteiro verifica a janela do Bram às 21:30 e captura `12c_noite_janelas` e `12d_manha_nevoa`.
+- **Desempenho**: com o Roblox aberto, a checagem do roteiro deu entre 78 e 88 quadros por segundo nesta etapa; não foi medido com o computador livre.

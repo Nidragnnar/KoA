@@ -263,6 +263,21 @@ void Roteiro::noMundo(WorldScene& cena) {
             }
             if (quadro_ == 80) {
                 capturar("12b_noite_casa");
+                // 1.24: o Bram voltou para casa (21:00) e ainda não dormiu (22:00): a janela dele está acesa
+                w.jogador.pos = {36 * 16 + 8, 8 * 16 + 14};  // a casa do Bram fica abaixo dos textos da tela
+                w.jogador.dir = Direcao::Baixo;
+            }
+            if (quadro_ == 120) {
+                verificar(w.casaAcesa("bram"), "às 21:30 o Bram está em casa e a janela acende");
+                capturar("12c_noite_janelas");
+            }
+            if (quadro_ == 122) {  // 1.24: de manhãzinha, a névoa na borda da floresta (depois da captura acima)
+                w.relogio.minutos = 6 * 60 + 10;
+                w.posicionarMoradores();
+                w.jogador.pos = {12 * 16 + 8, 10 * 16 + 14};
+            }
+            if (quadro_ == 160) {
+                capturar("12d_manha_nevoa");
                 proxima();
             }
             return;

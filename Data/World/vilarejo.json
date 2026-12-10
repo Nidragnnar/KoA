@@ -20,17 +20,17 @@
     { "id": "castelo", "def": "castelo", "tile": [27, 2], "nivel": 1 }
   ],
   "decoracoes": [
-    { "sprite": "barraco_bram", "tile": [38, 10], "base": [3, 2] },
-    { "sprite": "barraco_edda", "tile": [11, 14], "base": [3, 2] },
-    { "sprite": "barraco_tilda", "tile": [8, 29], "base": [3, 2] },
-    { "sprite": "barraco_oswin", "tile": [56, 16], "base": [3, 2] },
-    { "sprite": "barraco_maelis", "tile": [40, 6], "base": [3, 2] }
+    { "sprite": "barraco_bram", "tile": [38, 10], "base": [3, 2], "dono": "bram", "janelas": [[35, 30]] },
+    { "sprite": "barraco_edda", "tile": [11, 14], "base": [3, 2], "dono": "edda", "janelas": [[12, 31], [37, 31]] },
+    { "sprite": "barraco_tilda", "tile": [8, 29], "base": [3, 2], "dono": "tilda", "janelas": [[10, 31], [36, 31]] },
+    { "sprite": "barraco_oswin", "tile": [56, 16], "base": [3, 2], "dono": "oswin", "janelas": [[37, 25]] },
+    { "sprite": "barraco_maelis", "tile": [40, 6], "base": [3, 2], "dono": "maelis", "janelas": [[31, 22]] }
   ],
   "_enfeites": "Aparecem quando a transformação da era chega ao tile deles (era 0 = desde o começo). luz = [r, g, b, raio]; animado = [base, quadros, fps]; chao = rente ao chão, desenhado a partir do canto do tile, e anda = [largura, altura] em tiles que ficam passáveis (o píer sobre a água). Com festival = true, só aparecem durante o Festival da Colheita: a festa cresce com a era (0 lanternas, 1 barracas, 2 bandeirolas e banquete, 3 fogos).",
   "enfeites": [
     { "sprite": "braseiro_0", "tile": [29, 7], "era": 0, "animado": ["braseiro", 3, 8], "luz": [1.0, 0.55, 0.25, 64] },
     { "sprite": "braseiro_0", "tile": [34, 7], "era": 0, "animado": ["braseiro", 3, 8], "luz": [1.0, 0.55, 0.25, 64] },
-    { "sprite": "banca", "tile": [37, 21], "era": 0 },
+    { "sprite": "banca", "tile": [37, 21], "era": 0, "luz": [1.0, 0.72, 0.4, 44] },
     { "sprite": "banco", "tile": [28, 22], "era": 0 },
     { "sprite": "banco", "tile": [34, 22], "era": 0 },
     { "sprite": "mural", "tile": [26, 17], "era": 0 },

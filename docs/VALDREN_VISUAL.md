@@ -130,3 +130,4 @@ Tamanho: os personagens do jogo têm 16×24 px; a folha sugere o mesmo tamanho, 
 - **Etapa 2** (caminhos e bordas entre chãos): feita na versão 1.21; detalhes em `docs/ARQUITETURA.md`. Comparação em `capturas/catalogo/valdren_etapa2_antes_depois.png`. Ficou para as etapas seguintes: o píer (o caminho do sul já chega na margem), a fonte no centro da praça (hoje o poço vira fonte na era 2) e os sprites novos.
 - **Etapa 3** (praça, castelo, casas e píer): feita na versão 1.22; detalhes em `docs/ARQUITETURA.md`. A fonte no centro da praça continua sendo o poço, que vira fonte na era 2 (mudá-lo de lugar mexeria no fragmento do poço).
 - **Etapa 4** (vegetação e cena): feita na versão 1.23; detalhes em `docs/ARQUITETURA.md`. Pendente: a arte do NidraIA dos pinheiros, da árvore de outono, do tronco, da horta velha e do espantalho (faltou memória; hoje estão procedurais).
+- **Etapa 5** (luz e atmosfera): feita na versão 1.24; detalhes em `docs/ARQUITETURA.md`.

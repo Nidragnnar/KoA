@@ -130,3 +130,26 @@ TEST(Valdren, ArvoresVariadasECenaQueNaoAtrapalha) {
     ASSERT_FALSE(w.construir("moradia", lugar).empty());
     EXPECT_TRUE(w.cobertoPorObra(dentro)) << "o capim embaixo da moradia some";
 }
+
+// 1.24: a janela da casa acende quando o dono está em casa acordado: o Bram volta às 21:00, dorme às 22:00 e passa o dia na forja
+TEST(Valdren, CasaAcendeComODonoEmCasaAcordado) {
+    World w;
+    std::string erro;
+    ASSERT_TRUE(w.carregar(dados(), PASTA_DATA, &erro)) << erro;
+    int casas = 0;
+    for (auto [e, jc] : w.reg.view<const JanelasDeCasa>().each()) {
+        ++casas;
+        EXPECT_FALSE(jc.janelas.empty()) << jc.dono;
+        EXPECT_TRUE(w.morador(jc.dono) != entt::null) << jc.dono;
+    }
+    EXPECT_EQ(casas, 5);
+    auto acesaAs = [&](int hora, int minuto) {
+        w.relogio.minutos = hora * 60.0f + minuto;
+        w.posicionarMoradores();
+        return w.casaAcesa("bram");
+    };
+    EXPECT_TRUE(acesaAs(21, 30)) << "voltou para casa";
+    EXPECT_FALSE(acesaAs(23, 0)) << "dormindo";
+    EXPECT_FALSE(acesaAs(10, 0)) << "na forja";
+    EXPECT_TRUE(acesaAs(6, 30)) << "acordou em casa";
+}

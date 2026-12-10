@@ -208,6 +208,9 @@ captura: 11_morador_andando
 [OK] 21:30 já é noite fechada
 captura: 12_noite_fogueira
 captura: 12b_noite_casa
+[OK] às 21:30 o Bram está em casa e a janela acende
+captura: 12c_noite_janelas
+captura: 12d_manha_nevoa
 [OK] desmaio às 2:00 leva ao dia 3 (dia 3)
 captura: 13_depois_do_desmaio
 [OK] B abre o menu de obras
@@ -414,7 +417,7 @@ captura: 88_mensagens
 [OK] 41 pessoas com nome; 16 andando pela vila, cada uma com a sua ficha
 [OK] hoje chove (a horta foi regada pela chuva)
 captura: 89_chuva
-[FALHOU] 82 quadros por segundo com 46 pessoas e chuva
+[FALHOU] 78 quadros por segundo com 46 pessoas e chuva
 [OK] E perto de uma aldeã abre a ficha dela
 captura: 90_ficha
 [OK] P abre a lista do povo

@@ -2,6 +2,7 @@
 #include <array>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 #include "Engine/Renderer/Camera2D.h"
 #include "Engine/Renderer/ParticleSystem.h"
@@ -41,6 +42,10 @@ private:
     const Bordas& bordasDoEstilo(const std::string& estilo);
     std::array<Bordas, 4> bordas_{};  // por era
     std::unordered_map<std::string, Bordas> bordasEstilo_;
+    // 1.24: névoa na borda da floresta (pontos refeitos só quando muda a região)
+    const std::vector<glm::vec2>& nevoaDaBorda(const World& w);
+    std::vector<glm::vec2> nevoaBorda_;
+    std::string nevoaChave_;
 
     ke::ResourceManager& rec_;
     std::array<std::array<std::array<const ke::SpriteRegion*, 4>, 4>, T_QTD> tiles_{};  // [terreno][variante][era]
