@@ -7,6 +7,7 @@
 #include <set>
 
 #include "Engine/World/Pathfinding.h"
+#include "Game/Combat/Combate.h"
 #include "Game/Exploration/Components.h"
 #include "Game/World/World.h"
 
@@ -152,4 +153,39 @@ TEST(Valdren, CasaAcendeComODonoEmCasaAcordado) {
     EXPECT_FALSE(acesaAs(23, 0)) << "dormindo";
     EXPECT_FALSE(acesaAs(10, 0)) << "na forja";
     EXPECT_TRUE(acesaAs(6, 30)) << "acordou em casa";
+}
+
+// 1.25: galinhas soltas ciscando desde o começo (não comem nem produzem) e sentinelas de dia só com soldados nos postos
+TEST(Valdren, BichosSoltosESentinelas) {
+    World w;
+    std::string erro;
+    ASSERT_TRUE(w.carregar(dados(), PASTA_DATA, &erro)) << erro;
+    int soltos = 0;
+    for (auto [e, a] : w.reg.view<const Animal>().each()) soltos += a.chave.starts_with("solto#");
+    EXPECT_EQ(soltos, 5);
+    // Uma noite: os soltos não comem nem botam ovo
+    w.inventario.definir("comida", 50);
+    w.dormir(false);
+    EXPECT_EQ(w.inventario.quantidade("ovo"), 0) << "galinha solta não é do reino";
+    // Sem soldados nos postos, nenhuma sentinela
+    w.relogio.minutos = 10 * 60.0f;
+    EXPECT_EQ(w.sentinelasDesejadas(), 0);
+    // Com um posto de guarda: de dia elas andam, de noite somem
+    for (const char* r : {"madeira", "pedra", "ouro", "comida"}) w.inventario.definir(r, 2000);
+    glm::ivec2 lugar{-1};
+    for (int y = 22; y < 32 && lugar.x < 0; ++y)
+        for (int x = 36; x < 56 && lugar.x < 0; ++x)
+            if (w.podeConstruir("posto_guarda", {x, y})) lugar = {x, y};
+    ASSERT_NE(lugar.x, -1);
+    const std::string id = w.construir("posto_guarda", lugar);
+    ASSERT_FALSE(id.empty());
+    w.dormir(false);  // a obra fica pronta de manhã
+    w.relogio.minutos = 10 * 60.0f;
+    EXPECT_GE(w.sentinelasDesejadas(), 1);
+    for (int i = 0; i < 120; ++i) w.passo(1.0f / 60.0f, {});
+    int sentinelas = 0;
+    for (auto e : w.reg.view<Sentinela>()) sentinelas += e != entt::null;
+    EXPECT_EQ(sentinelas, w.sentinelasDesejadas());
+    w.relogio.minutos = 21 * 60.0f;
+    EXPECT_EQ(w.sentinelasDesejadas(), 0) << "de noite a ronda acaba";
 }

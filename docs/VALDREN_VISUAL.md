@@ -131,3 +131,4 @@ Tamanho: os personagens do jogo têm 16×24 px; a folha sugere o mesmo tamanho, 
 - **Etapa 3** (praça, castelo, casas e píer): feita na versão 1.22; detalhes em `docs/ARQUITETURA.md`. A fonte no centro da praça continua sendo o poço, que vira fonte na era 2 (mudá-lo de lugar mexeria no fragmento do poço).
 - **Etapa 4** (vegetação e cena): feita na versão 1.23; detalhes em `docs/ARQUITETURA.md`. Pendente: a arte do NidraIA dos pinheiros, da árvore de outono, do tronco, da horta velha e do espantalho (faltou memória; hoje estão procedurais).
 - **Etapa 5** (luz e atmosfera): feita na versão 1.24; detalhes em `docs/ARQUITETURA.md`.
+- **Etapa 6** (moradores e animais): feita na versão 1.25; detalhes em `docs/ARQUITETURA.md`.

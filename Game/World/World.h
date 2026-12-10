@@ -302,7 +302,8 @@ public:
     bool darPresente(const std::string& npc);
     int coracoesDe(const std::string& npc) { const Relacionamento* r = relacao(npc); return r ? r->coracoes() : 0; }
     bool fazerCarinho(entt::entity animal);
-    void sincronizarAnimais();                    // tantos bichos quanto o galinheiro e o curral pedem
+    void sincronizarAnimais();                    // tantos bichos quanto o galinheiro e o curral pedem (e os soltos do vilarejo)
+    int sentinelasDesejadas() const;              // 1.25: quantas sentinelas andam agora (de dia, com soldados nos postos)
 
     // Fase 16: o castelo, as alas e o brasão da linhagem
     std::vector<std::string> alas;                // alas erguidas, na ordem em que subiram
@@ -539,6 +540,7 @@ private:
     void criarCanteiros();
     void atualizarCanteiros();         // o visual de cada canteiro conforme o estado
     void atualizarAnimais(float dt);
+    void atualizarSentinelas(float dt);  // 1.25
     void noiteDoCotidiano(int ontem, std::vector<std::pair<std::string, int>>& variacoes, std::vector<std::string>& notas);
     void iniciarPesca(glm::vec2 ponto);
     void atualizarPesca(float dt, const EntradaMundo& in);
@@ -570,6 +572,8 @@ private:
     std::string prefixoIds_;        // "floresta:" ao carregar outra região (ids únicos no save)
     glm::vec3 luzTochas_{1.0f, 0.6f, 0.3f};  // 1.20: cor das tochas da região sendo carregada
     std::vector<std::string> arvores_;       // 1.23: sprites das árvores da região sendo carregada (vazio = as três de sempre)
+    std::vector<std::pair<std::string, glm::vec2>> animaisSoltos_;  // 1.25: bichos soltos do vilarejo (não produzem nem comem)
+    std::vector<std::pair<glm::vec2, glm::vec2>> vigias_;           // 1.25: os dois pontos de cada ronda das sentinelas
     bool derrotaPendente_ = false;
     glm::ivec2 centroReino_{32, 16};  // de onde a onda das eras parte
     int eraAnunciada_ = 0;          // última era anunciada (para avisar só na virada)

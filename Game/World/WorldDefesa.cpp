@@ -287,4 +287,53 @@ bool World::repararPortao() {
     return true;
 }
 
+// ---------- 1.25: sentinelas do dia ----------
+// Com soldados nos postos (posto de guarda ou esquadra de reserva), até uma sentinela por ronda de "vigias" vai e volta entre os dois
+// pontos de dia. Somem à noite e quando os soldados de verdade estão em campo (a horda). São figurantes: não lutam nem contam na defesa
+int World::sentinelasDesejadas() const {
+    const float h = relogio.minutos / 60.0f;
+    const auto emCampo = reg.view<const Soldado>();
+    if (h < 7.0f || h >= 20.0f || emCampo.begin() != emCampo.end()) return 0;
+    return std::min(static_cast<int>(vigias_.size()), soldadosDosPostos());
+}
+
+void World::atualizarSentinelas(float dt) {
+    const int n = sentinelasDesejadas();
+    std::vector<entt::entity> existentes;
+    for (auto e : reg.view<Sentinela>()) existentes.push_back(e);
+    while (static_cast<int>(existentes.size()) > n) {
+        reg.destroy(existentes.back());
+        existentes.pop_back();
+    }
+    for (int k = static_cast<int>(existentes.size()); k < n; ++k) {
+        const auto e = reg.create();
+        reg.emplace<Posicao>(e, vigias_[k].first);
+        Sentinela& s = reg.emplace<Sentinela>(e);
+        s.a = vigias_[k].first;
+        s.b = vigias_[k].second;
+    }
+    const auto& obst = obstaculos();
+    std::uniform_real_distribution<float> espera(2.0f, 5.0f);
+    for (auto [e, p, s] : reg.view<Posicao, Sentinela>().each()) {
+        s.andando = false;
+        if (s.espera > 0.0f) {
+            s.espera -= dt;
+            continue;
+        }
+        const glm::vec2 alvo = s.indo ? s.b : s.a, d = alvo - p.v;
+        if (glm::length(d) < 3.0f) {
+            s.indo = !s.indo;
+            s.espera = espera(rng_);
+            continue;
+        }
+        const ke::AABB caixa{p.v - glm::vec2(4, 4), p.v + glm::vec2(4, 1)};
+        const glm::vec2 feito = ke::moverComColisao(mapa, caixa, glm::normalize(d) * 26.0f * dt, obst, 3.0f);
+        p.v += feito;
+        s.andando = glm::length(feito) > 0.01f;
+        if (!s.andando) s.indo = !s.indo, s.espera = espera(rng_);  // esbarrou: dá meia-volta
+        if (std::abs(d.x) > std::abs(d.y)) s.dir = d.x < 0 ? Direcao::Esquerda : Direcao::Direita;
+        else s.dir = d.y < 0 ? Direcao::Cima : Direcao::Baixo;
+        s.tempoAnim += dt;
+    }
+}
 }

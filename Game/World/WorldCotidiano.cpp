@@ -124,6 +124,8 @@ void World::sincronizarAnimais() {
         const glm::vec2 casa{(c.min.x + c.max.x) * 0.5f, c.max.y + 18.0f};  // o terreiro na frente
         for (int k = 0; k < n; ++k) desejados[std::format("{}#{}", b.id, k)] = {it->second.animal, casa};
     }
+    // 1.25: os bichos soltos do vilarejo (não comem nem produzem: ficam fora da noite do cotidiano)
+    for (size_t k = 0; k < animaisSoltos_.size(); ++k) desejados[std::format("solto#{}", k)] = animaisSoltos_[k];
     std::vector<entt::entity> remover;
     std::set<std::string> existem;
     for (auto [e, a] : r.view<const Animal>().each()) {
@@ -220,6 +222,7 @@ void World::noiteDoCotidiano(int ontem, std::vector<std::pair<std::string, int>>
     std::map<std::string, entt::registry*> g;
     for (auto& [id, rg] : guardadas_) g[id] = &rg.reg;
     for (auto [e, a] : registroVila(*this, g).view<const Animal>().each()) {
+        if (a.chave.starts_with("solto#")) continue;  // 1.25: bicho solto não é do reino
         std::string produto;
         for (const auto& [b, ad] : dc.animais)
             if (ad.animal == a.tipo) produto = ad.produto;

@@ -67,7 +67,7 @@ bool esperarMordida(World& w) {
 
 int animais(World& w, const std::string& tipo) {
     int n = 0;
-    for (auto [e, a] : w.reg.view<const Animal>().each()) n += a.tipo == tipo;
+    for (auto [e, a] : w.reg.view<const Animal>().each()) n += a.tipo == tipo && !a.chave.starts_with("solto#");  // 1.25: só os do reino
     return n;
 }
 
@@ -271,7 +271,7 @@ TEST(Animais, ComemDaoOvosELeiteEGostamDeCarinho) {
     // Carinho numa galinha: um ovo a mais amanhã (e só um carinho por dia)
     entt::entity galinha = entt::null;
     for (auto [e, a] : w.reg.view<const Animal>().each())
-        if (a.tipo == "galinha") galinha = e;
+        if (a.tipo == "galinha" && !a.chave.starts_with("solto#")) galinha = e;  // uma do galinheiro
     ASSERT_TRUE(galinha != entt::null);
     EXPECT_TRUE(w.fazerCarinho(galinha));
     EXPECT_FALSE(w.fazerCarinho(galinha));

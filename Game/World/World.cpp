@@ -224,6 +224,13 @@ bool World::carregarDeTexto(const GameData& dados, const std::string& texto, con
     guardadas_.clear();
     prefixoIds_.clear();
     arvores_ = j.value("arvores", std::vector<std::string>{});  // 1.23: as árvores do vilarejo, sorteadas por tile
+    // 1.25: bichos soltos e as rondas das sentinelas (tiles → pontos no chão)
+    animaisSoltos_.clear();
+    for (const auto& a : j.value("animais_soltos", nlohmann::json::array()))
+        animaisSoltos_.push_back({a.at("tipo").get<std::string>(), baseTile(a.at("tile")[0].get<int>(), a.at("tile")[1].get<int>())});
+    vigias_.clear();
+    for (const auto& v : j.value("vigias", nlohmann::json::array()))
+        vigias_.push_back({baseTile(v[0][0].get<int>(), v[0][1].get<int>()), baseTile(v[1][0].get<int>(), v[1][1].get<int>())});
     equip = {};
     missoes.clear();
     abates.clear();
@@ -364,6 +371,7 @@ bool World::carregarDeTexto(const GameData& dados, const std::string& texto, con
         return false;
     }
     jogador.pos = spawn;
+    sincronizarAnimais();  // 1.25: os bichos soltos já estão lá desde o começo
     if (const BuildingData* casa = reino.construcao("casa_herdeiro")) {
         const glm::vec2 porta = pontoPorta(*casa);
         centroReino_ = {static_cast<int>(porta.x) / LADO, static_cast<int>(porta.y) / LADO};
@@ -977,7 +985,10 @@ void World::passo(float dt, const EntradaMundo& in) {
     }
     atualizarMoradores(dt);
     atualizarAldeoes(dt);
-    if (noVilarejo()) atualizarAnimais(dt);
+    if (noVilarejo()) {
+        atualizarAnimais(dt);
+        atualizarSentinelas(dt);  // 1.25
+    }
     atualizarInimigos(dt, obst);
     atualizarProjeteis(dt);  // 1.16: tiros de quem ataca de longe
     atualizarBrasas(dt);     // 1.16: o chão em brasa do Golem

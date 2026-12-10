@@ -175,11 +175,18 @@
     { "sprite": "capim_1", "tile": [34, 31], "era": 0 },
     { "sprite": "cogumelos", "tile": [38, 31], "era": 0 }
   ],
-  "_locais":"Tiles onde os moradores ficam (rotinas em Data/NPCs/npcs.json). O que estiver em cima é limpo ao carregar.",
+  "_animais_soltos": "1.25: bichos soltos do vilarejo (tile onde ciscam). Não comem nem produzem: os do reino vêm do galinheiro e do curral.",
+  "animais_soltos": [
+    { "tipo": "galinha", "tile": [11, 32] }, { "tipo": "galinha", "tile": [12, 32] }, { "tipo": "galinha", "tile": [10, 33] },
+    { "tipo": "galinha", "tile": [14, 17] }, { "tipo": "galinha", "tile": [15, 16] }
+  ],
+  "_vigias": "1.25: rondas das sentinelas do dia (de um tile ao outro). Com soldados nos postos, uma sentinela por ronda, das 7h às 20h.",
+  "vigias": [ [[61, 18], [53, 19]], [[29, 8], [34, 8]] ],  "_locais":"Tiles onde os moradores ficam (rotinas em Data/NPCs/npcs.json). O que estiver em cima é limpo ao carregar.",
   "locais": {
     "casa_bram": [39, 12], "casa_edda": [12, 16], "casa_tilda": [9, 31], "casa_oswin": [57, 18], "casa_maelis": [41, 8],
     "forja_ruina": [35, 9], "poco": [28, 20], "praca": [30, 22], "praca_fogueira": [33, 23], "taverna_ruina": [26, 21],
     "cemiterio": [49, 9], "castelo": [32, 8], "portao_leste": [61, 18], "estrada": [45, 19], "campo": [15, 26],
-    "floresta_borda": [12, 7], "banca_mercador": [35, 20]
+    "floresta_borda": [12, 7], "banca_mercador": [35, 20],
+    "banco_praca": [28, 23], "horta_leste": [50, 24], "pier": [32, 35], "mural": [26, 18]
   }
 }

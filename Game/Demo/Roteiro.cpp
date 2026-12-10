@@ -242,6 +242,30 @@ void Roteiro::noMundo(WorldScene& cena) {
                 verificar(glm::distance(agora, {xInicial_, yInicial_}) > 24.0f,
                           std::format("Bram anda sozinho na troca de rotina ({:.0f} px)", glm::distance(agora, {xInicial_, yInicial_})));
                 verificar(w.reg.get<Movimento>(bram).andando || w.reg.get<Movimento>(bram).caminho.empty(), "Bram segue um caminho (A*)");
+            }
+            // 1.25: os lugares novos das rotinas: o Oswin pesca no píer às 15:00 e a Edda descansa no banco da praça às 17:00
+            auto perto = [&](const char* id, const char* local) {
+                return glm::distance(w.reg.get<Posicao>(w.morador(id)).v, glm::vec2(w.locais.at(local) * 16) + glm::vec2(8, 12)) < 28.0f;
+            };
+            if (quadro_ == 102) {
+                w.relogio.minutos = 15 * 60 + 30;
+                w.posicionarMoradores();
+                w.jogador.pos = {31 * 16 + 8, 32 * 16 + 14};
+                w.jogador.dir = Direcao::Baixo;
+            }
+            if (quadro_ == 140) {
+                verificar(perto("oswin", "pier"), "às 15:30 o Oswin pesca no píer");
+                capturar("11b_oswin_pier");
+            }
+            if (quadro_ == 142) {
+                w.relogio.minutos = 17 * 60 + 20;
+                w.posicionarMoradores();
+                w.jogador.pos = {30 * 16 + 8, 26 * 16 + 14};
+                w.jogador.dir = Direcao::Cima;
+            }
+            if (quadro_ == 180) {
+                verificar(perto("edda", "banco_praca"), "às 17:20 a Edda descansa no banco da praça");
+                capturar("11c_edda_banco");
                 proxima();
             }
             return;
@@ -1310,7 +1334,8 @@ void Roteiro::noMundo(WorldScene& cena) {
             if (quadro_ == 10) in.simularToque(SDL_SCANCODE_E);  // relatório
             if (quadro_ == 20) {
                 int galinhas = 0, vacas = 0;
-                for (auto [e, a] : w.reg.view<const Animal>().each()) (a.tipo == "galinha" ? galinhas : vacas) += 1;
+                for (auto [e, a] : w.reg.view<const Animal>().each())
+                    if (!a.chave.starts_with("solto#")) (a.tipo == "galinha" ? galinhas : vacas) += 1;  // 1.25: as soltas não são do reino
                 verificar(galinhas == 3 && vacas == 2, std::format("prontos, chegaram {} galinhas e {} vacas", galinhas, vacas));
                 w.relogio.minutos = 10 * 60;
                 for (auto [e, p, a] : w.reg.view<Posicao, Animal>().each())

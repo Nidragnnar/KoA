@@ -91,6 +91,8 @@ A 1.23 misturou pinheiros e árvores de outono à floresta do vilarejo e espalho
 cogumelos, troncos caídos, poças e uma horta velha com espantalho. Nada disso bloqueia, e some embaixo das obras.
 A 1.24 acendeu as casas dos moradores quando eles estão em casa acordados (e apaga quando vão dormir ou saem),
 pôs uma lanterna na banca, névoa na borda da floresta (mais densa de madrugada) e um tom frio nas ruínas.
+A 1.25 deu aos moradores lugares novos no dia (a Tilda na horta velha, o Oswin pescando no píer, a Edda no banco),
+soltou galinhas ciscando pelo vilarejo e pôs sentinelas de ronda no portão e no castelo quando o reino tem soldados.
 
 As 8 fases do plano de arquitetura da 1.0 estão feitas:
 

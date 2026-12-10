@@ -123,6 +123,14 @@ struct Soldado {
     float tempoAnim = 0.0f, piscar = 0.0f;
 };
 
+// 1.25: sentinela do dia (figurante): vai e volta entre dois pontos enquanto o reino tem soldados nos postos; não luta
+struct Sentinela {
+    glm::vec2 a{0.0f}, b{0.0f};
+    bool indo = true, andando = false;
+    float espera = 0.0f, tempoAnim = 0.0f;
+    Direcao dir = Direcao::Baixo;
+};
+
 // ---------- Estado do herói e das missões ----------
 
 struct Equipamento {

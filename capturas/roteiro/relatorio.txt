@@ -200,11 +200,15 @@ captura: 10_carregado
 [OK] casa continua no nível 2 após carregar
 [OK] 9 árvores/rochas esgotadas restauradas
 [OK] dia restaurado do save (dia 2)
-[OK] andou pelo píer até a água (y = 36)
+[OK] andou pelo píer até a água (y = 37)
 captura: 10b_pier
 captura: 11_morador_andando
 [OK] Bram anda sozinho na troca de rotina (49 px)
 [OK] Bram segue um caminho (A*)
+[OK] às 15:30 o Oswin pesca no píer
+captura: 11b_oswin_pier
+[OK] às 17:20 a Edda descansa no banco da praça
+captura: 11c_edda_banco
 [OK] 21:30 já é noite fechada
 captura: 12_noite_fogueira
 captura: 12b_noite_casa
@@ -280,7 +284,7 @@ captura: 36_carta_selada
 [OK] E no Memorial mostra a inscrição
 captura: 37_memorial
 [OK] às 17:00 o Festival da Colheita começa e entra nas Crônicas
-[OK] os moradores foram para a praça (10 perto da fogueira)
+[OK] os moradores foram para a praça (12 perto da fogueira)
 captura: 38_festival
 captura: 39_festival_noite
 [OK] existe uma noite de lua_sangue
@@ -417,7 +421,7 @@ captura: 88_mensagens
 [OK] 41 pessoas com nome; 16 andando pela vila, cada uma com a sua ficha
 [OK] hoje chove (a horta foi regada pela chuva)
 captura: 89_chuva
-[FALHOU] 78 quadros por segundo com 46 pessoas e chuva
+[FALHOU] 26 quadros por segundo com 46 pessoas e chuva
 [OK] E perto de uma aldeã abre a ficha dela
 captura: 90_ficha
 [OK] P abre a lista do povo

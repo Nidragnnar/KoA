@@ -318,6 +318,13 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
         lista.push_back({p.v.y, &sp, glm::floor(p.v - glm::vec2(8, 22)), s.dir == Direcao::Esquerda, s.piscar});
         if (s.vida < s.vidaMax) barras.push_back({p.v - glm::vec2(0, 27), static_cast<float>(s.vida) / s.vidaMax});
     }
+    // 1.25: sentinelas do dia fazendo a ronda
+    for (auto [e, p, s] : w.reg.view<const Posicao, const Sentinela>().each()) {
+        if (!visivel(p.v)) continue;
+        const ke::SpriteRegion& sp = rec_.regiao(std::format("soldado_{}", s.andando ? static_cast<int>(s.tempoAnim * 7.0f) % 2 : 0));
+        r.sprite(sombra, {std::floor(p.v.x) - 8, std::floor(p.v.y) - 3});
+        lista.push_back({p.v.y, &sp, glm::floor(p.v - glm::vec2(8, 22)), s.dir == Direcao::Esquerda});
+    }
     for (auto [e, p, i] : w.reg.view<const Posicao, const Inimigo>().each()) {
         if (!visivel(p.v)) continue;
         // 1.16: criatura nova pode usar o desenho de outra, tingido e noutro tamanho; queimando, fica alaranjada; na fase 2, avermelhada
