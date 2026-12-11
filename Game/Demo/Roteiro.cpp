@@ -566,6 +566,13 @@ void Roteiro::noMundo(WorldScene& cena) {
             if (quadro_ == 60 && era == 1) capturar("28_anuncio_era");
             if (quadro_ == 330) {
                 verificar(w.eraNoTile({31, 20}) == era && w.eraNoTile({5, 35}) == era, std::format("o vilarejo inteiro chegou à era {}", era));
+                // 1.26: o abandono some no Despertar; as flores chegam no Reino Renascido; os postes de cristal, na Alta Fantasia
+                std::map<std::string, int> vistos;
+                for (auto [e, p, v, en] : w.reg.view<const Posicao, const Visual, const Enfeite>().each())
+                    if (w.enfeiteNaEra(en, p.v)) ++vistos[v.sprite];
+                verificar(vistos["entulho"] == 0, std::format("na era {} o entulho da Queda já foi embora", era));
+                if (era >= 2) verificar(vistos["canteiro_flores_0"] + vistos["canteiro_flores_1"] == 4, "os canteiros de flores enfeitam a praça");
+                if (era == 3) verificar(vistos["poste_cristal"] == 3, "os postes de cristal acendem a estrada");
                 capturar(std::format("29_era_{}", era));
                 proxima();
             }

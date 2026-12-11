@@ -93,6 +93,9 @@ A 1.24 acendeu as casas dos moradores quando eles estão em casa acordados (e ap
 pôs uma lanterna na banca, névoa na borda da floresta (mais densa de madrugada) e um tom frio nas ruínas.
 A 1.25 deu aos moradores lugares novos no dia (a Tilda na horta velha, o Oswin pescando no píer, a Edda no banco),
 soltou galinhas ciscando pelo vilarejo e pôs sentinelas de ronda no portão e no castelo quando o reino tem soldados.
+A 1.26 fez o chão do vilarejo acompanhar as eras: o entulho e a carroça tombada da Queda somem no Despertar, os troncos,
+as poças e a horta velha dão lugar a canteiros de flores e a uma horta cuidada no Reino Renascido, e postes de cristal
+acendem a estrada na Alta Fantasia.
 
 As 8 fases do plano de arquitetura da 1.0 estão feitas:
 

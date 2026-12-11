@@ -103,6 +103,11 @@ std::vector<ke::AABB> World::caixasDasObras() const {
 
 bool World::cobertoPorObra(glm::vec2 p) const { return dentroDeAlguma(caixasDasObras(), p); }
 
+bool World::enfeiteNaEra(const Enfeite& en, glm::vec2 p) const {
+    const int era = eraEm(p);
+    return era >= en.eraMin && era < en.eraMax && (!en.festival || festivalAgora()) && (en.marco.empty() || marcos.contains(en.marco));
+}
+
 bool World::casaAcesa(const std::string& dono) const {
     const entt::entity e = morador(dono);
     const auto it = dados().npcs.find(dono);
@@ -341,7 +346,7 @@ bool World::carregarDeTexto(const GameData& dados, const std::string& texto, con
             const auto e = reg.create();
             reg.emplace<Posicao>(e, baseTile(t.x, t.y));
             reg.emplace<Visual>(e, en.at("sprite").get<std::string>());
-            reg.emplace<Enfeite>(e, en.value("era", 1), en.value("festival", false), en.value("marco", ""));
+            reg.emplace<Enfeite>(e, en.value("era", 1), en.value("festival", false), en.value("marco", "")).eraMax = en.value("ate_era", 99);
             if (en.contains("luz")) {
                 const auto& l = en["luz"];
                 reg.emplace<Luz>(e, glm::vec3{l[0].get<float>(), l[1].get<float>(), l[2].get<float>()}, l[3].get<float>(),

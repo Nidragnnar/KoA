@@ -3185,6 +3185,83 @@ void valdrenEtapa4(Lista& l) {
     l.emplace_back("espantalho", espantalho());
 }
 
+// ---------- 1.26: Valdren, etapa 7 (o que muda com as eras: some o abandono, chegam jardins e cristais) ----------
+
+// Carroça tombada da Queda: uma roda solta, tábuas quebradas (some no Despertar)
+Img carrocaQuebrada() {
+    std::mt19937 r(4700);
+    Img t(34, 22);
+    t.elipse(17, 20, 15, 2, hex("#000000", 70));
+    for (int i = 0; i < 22; ++i) t.rect(5 + i, 9 + i / 6, 1, 7, (i % 4 == 0) ? hex("#3e3024") : hex("#4e3e2c"));  // caçamba inclinada
+    t.linha(5, 9, 26, 12, hex("#5a4834"));
+    t.linha(26, 13, 33, 18, hex("#4a3a2a"));  // varal quebrado no chão
+    t.elipse(7, 17, 4, 4, hex("#2e241c"));    // roda presa
+    t.elipse(7, 17, 2, 2, hex("#4a3a2a"));
+    t.elipse(29, 8, 3, 3, hex("#3a2e22"));    // roda solta, deitada
+    t.elipse(29, 8, 1, 1, hex("#5a4632"));
+    t.salpicar(r, 10, hex("#3a4a2c"), 5, 9, 27, 16);  // musgo
+    t.contornar(CONTORNO);
+    return t;
+}
+
+// Canteiro de flores em caixa de madeira (chega no Reino Renascido)
+Img canteiroFlores(int v) {
+    std::mt19937 r(4710 + v);
+    Img t(24, 16);
+    t.elipse(12, 14, 11, 2, hex("#000000", 70));
+    t.rect(1, 8, 22, 6, hex("#6a5034"));
+    t.rect(1, 8, 22, 1, hex("#7a6040"));
+    t.rect(2, 6, 20, 3, hex("#3a5a2c"));  // folhas
+    const Cor cores[] = {v == 0 ? hex("#e06a6a") : hex("#c08ae0"), hex("#f0d060"), v == 0 ? hex("#f0f0e0") : hex("#e0a0c0")};
+    std::uniform_int_distribution<int> dx(2, 21), dy(2, 6);
+    for (int k = 0; k < 10; ++k) t.px(dx(r), dy(r), cores[k % 3]);
+    t.contornar(CONTORNO);
+    return t;
+}
+
+// Horta cuidada: canteiros alinhados com folhas verdes (no lugar da horta velha, no Reino Renascido)
+Img hortaCuidada() {
+    std::mt19937 r(4720);
+    Img t(48, 32);
+    t.rect(1, 4, 46, 27, hex("#5a4636"));
+    for (int s = 0; s < 6; ++s) {
+        const int y = 6 + s * 4;
+        t.rect(2, y, 44, 2, hex("#4a3a2c"));
+        for (int x = 4; x < 45; x += 4) {
+            t.px(x, y - 1, hex("#5a8a3c"));
+            t.px(x + 1, y - 2, hex("#6a9a44"));
+            t.px(x - 1, y - 1, hex("#4a7a34"));
+        }
+    }
+    for (const int x : {1, 46}) t.rect(x, 2, 1, 29, hex("#6a5438"));  // cerquinha
+    t.rect(1, 2, 46, 1, hex("#6a5438"));
+    t.salpicar(r, 6, hex("#d0a040"), 2, 4, 46, 30);  // um ou outro fruto
+    return t;
+}
+
+// Poste de cristal da Alta Fantasia (a luz vem do enfeite)
+Img posteCristal() {
+    Img t(12, 30);
+    t.elipse(6, 28, 4, 1, hex("#000000", 70));
+    t.rect(5, 10, 2, 18, hex("#d8d0c0"));  // haste de pedra clara
+    t.rect(4, 26, 4, 2, hex("#b8b0a0"));
+    t.rect(3, 9, 6, 1, hex("#c8a848"));    // aro dourado
+    for (int y = 0; y < 9; ++y) {          // o cristal
+        const int m = y < 4 ? y / 2 + 1 : (9 - y) / 2 + 1;
+        t.rect(6 - m, y, m * 2, 1, y % 2 ? hex("#8ad8ff") : hex("#bfeaff"));
+    }
+    t.px(5, 3, hex("#f0fcff"));
+    t.contornar(hex("#1a3a5a"));
+    return t;
+}
+
+void valdrenEtapa7(Lista& l) {
+    l.emplace_back("carroca_quebrada", carrocaQuebrada());
+    for (int v = 0; v < 2; ++v) l.emplace_back(std::format("canteiro_flores_{}", v), canteiroFlores(v));
+    l.emplace_back("horta_cuidada", hortaCuidada());
+    l.emplace_back("poste_cristal", posteCristal());
+}
+
 std::vector<std::pair<std::string, Img>> gerarTodos() {
     Lista l;
     const char* nomes[] = {"grama", "terra", "lama", "agua", "calcada", "muro"};
@@ -3231,6 +3308,7 @@ std::vector<std::pair<std::string, Img>> gerarTodos() {
     estilos(l);
     valdrenEtapa3(l);
     valdrenEtapa4(l);
+    valdrenEtapa7(l);
     return l;
 }
 

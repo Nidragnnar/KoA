@@ -189,3 +189,32 @@ TEST(Valdren, BichosSoltosESentinelas) {
     w.relogio.minutos = 21 * 60.0f;
     EXPECT_EQ(w.sentinelasDesejadas(), 0) << "de noite a ronda acaba";
 }
+
+// 1.26: o vilarejo muda com as eras: o abandono (entulho, carroça quebrada, poças, troncos, a horta velha) some, e chegam
+// os canteiros de flores e a horta cuidada (Reino Renascido) e os postes de cristal (Alta Fantasia)
+TEST(Valdren, EstagiosDasEras) {
+    World w;
+    std::string erro;
+    ASSERT_TRUE(w.carregar(dados(), PASTA_DATA, &erro)) << erro;
+    auto aparece = [&](const std::string& sprite) {  // quantos desse enfeite aparecem agora
+        int n = 0;
+        for (auto [e, p, v, en] : w.reg.view<const Posicao, const Visual, const Enfeite>().each())
+            n += v.sprite == sprite && w.enfeiteNaEra(en, p.v);
+        return n;
+    };
+    const char* abandono[] = {"entulho", "carroca_quebrada"};
+    const char* tardios[] = {"tronco_caido", "poca", "horta_velha"};
+    for (const char* s : abandono) EXPECT_GT(aparece(s), 0) << s << " na era das cinzas";
+    for (const char* s : tardios) EXPECT_GT(aparece(s), 0) << s << " na era das cinzas";
+    EXPECT_EQ(aparece("canteiro_flores_0") + aparece("poste_cristal") + aparece("horta_cuidada"), 0);
+    w.reino.eraVisual = 1.0f;  // o Despertar
+    for (const char* s : abandono) EXPECT_EQ(aparece(s), 0) << s << " some no Despertar";
+    for (const char* s : tardios) EXPECT_GT(aparece(s), 0) << s << " ainda no Despertar";
+    w.reino.eraVisual = 2.0f;  // o Reino Renascido
+    for (const char* s : tardios) EXPECT_EQ(aparece(s), 0) << s << " some no Reino Renascido";
+    EXPECT_GT(aparece("canteiro_flores_0"), 0);
+    EXPECT_EQ(aparece("horta_cuidada"), 1);
+    EXPECT_EQ(aparece("poste_cristal"), 0);
+    w.reino.eraVisual = 3.0f;  // a Alta Fantasia
+    EXPECT_EQ(aparece("poste_cristal"), 3);
+}

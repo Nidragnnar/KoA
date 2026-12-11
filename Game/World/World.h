@@ -22,6 +22,8 @@
 
 namespace koa {
 
+struct Enfeite;  // 1.26: Game/Exploration/Components.h
+
 // Tipos de terreno do tilemap
 enum Terreno : uint16_t { T_GRAMA = 0, T_TERRA, T_LAMA, T_AGUA, T_CALCADA, T_MURO, T_QTD };
 
@@ -157,6 +159,8 @@ public:
     std::string estiloVisual() const;
     // 1.23: um enfeite neste ponto ficaria embaixo de uma obra do vilarejo (some enquanto ela estiver lá)
     bool cobertoPorObra(glm::vec2 p) const;
+    // 1.26: o enfeite aparece neste ponto agora (era entre a mínima e a de sumir, festival, marco)
+    bool enfeiteNaEra(const Enfeite& en, glm::vec2 p) const;
     // 1.24: a casa do morador tem gente acordada (a rotina dele está nela e não é a hora de dormir)
     bool casaAcesa(const std::string& dono) const;
     std::vector<ke::AABB> caixasDasObras() const;  // as caixas das obras do vilarejo (o renderer monta uma vez por quadro)

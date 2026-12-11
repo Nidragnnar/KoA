@@ -327,3 +327,14 @@ Plano completo e diagnóstico em `docs/VALDREN_VISUAL.md`.
 - **Sentinelas do dia** (`vigias`): rondas de dois pontos (o portão leste e a frente do castelo). Com soldados nos postos (posto de guarda ou esquadra de reserva), uma sentinela por ronda vai e volta das 7h às 20h; somem à noite e quando os soldados de verdade estão em campo (a horda). São figurantes (`Sentinela`), separados do `Soldado`, para não mexer na defesa.
 - **Desempenho**: o passo do mundo levou cerca de 1,5 ms tanto com as sentinelas quanto sem (medido num teste à parte, depois retirado). A checagem do roteiro, com o Roblox aberto no computador, deu entre 26 e 32 quadros por segundo nesta etapa (78 a 88 na etapa anterior, também com ele aberto); falta medir com o computador livre.
 - **Testes**: `Valdren.BichosSoltosESentinelas`; o teste de alcance cobre os lugares novos (inclusive a ponta do píer); os testes de animais e o roteiro contam só os bichos do reino. O roteiro verifica o Oswin no píer e a Edda no banco e captura `11b_oswin_pier` e `11c_edda_banco`.
+
+## Valdren redesenhado, etapa 7: os estágios das eras (versão 1.26)
+
+Os quatro estágios do plano casam com as quatro eras que o jogo já tinha (a cor de cada sprite já muda por era; esta etapa troca o que está no chão).
+- **Enfeites com era de sumir**: `"ate_era"` no `vilarejo.json` (o enfeite aparece da `era` até antes de `ate_era`). `World::enfeiteNaEra` junta a era, o festival e o marco numa regra só, usada pelo desenho, pelas luzes e pelos testes.
+- **Era das cinzas** (o reino decadente): 5 montes de entulho e uma carroça tombada (somem no Despertar); os troncos caídos, as poças e a horta velha seguem até o Reino Renascido.
+- **Despertar**: some o entulho da Queda; os lampiões (que já existiam) acendem.
+- **Reino Renascido**: 4 canteiros de flores na praça e a horta cuidada no lugar da horta velha; os troncos e as poças vão embora; os estandartes (que já existiam).
+- **Alta Fantasia**: 3 postes de cristal com luz azul na estrada leste, além dos cristais, da fonte e das tochas azuis de antes.
+- **Sprites novos** (procedurais): `carroca_quebrada`, `canteiro_flores_0/1`, `horta_cuidada`, `poste_cristal`.
+- **Testes**: `Valdren.EstagiosDasEras`; o roteiro verifica, nas capturas `29_era_1` a `29_era_3`, que o entulho foi embora, que os canteiros aparecem e que os postes de cristal acendem.

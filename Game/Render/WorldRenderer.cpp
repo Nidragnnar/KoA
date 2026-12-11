@@ -210,8 +210,7 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
     const std::vector<ke::AABB> obras = w.caixasDasObras();  // 1.23: montadas uma vez por quadro
     auto escondido = [&](entt::entity e, glm::vec2 p) {
         const auto* en = w.reg.try_get<Enfeite>(e);
-        return en && (w.eraEm(p) < en->eraMin || (en->festival && !w.festivalAgora()) || (!en->marco.empty() && !w.marcos.contains(en->marco)) ||
-                      World::dentroDeAlguma(obras, p));  // 1.23: o que ficou embaixo de uma obra some
+        return en && (!w.enfeiteNaEra(*en, p) || World::dentroDeAlguma(obras, p));  // 1.23: o que ficou embaixo de uma obra some
     };
 
     // Fase 15: a terra dos canteiros é chão (fica por baixo de quem pisa nela)
@@ -530,7 +529,7 @@ void WorldRenderer::desenharLuzes(ke::Renderer2D& r, const World& w, const ke::C
         if (p.v.x < canto.x - 200 || p.v.x > canto.x + cam.vista.x + 200 || p.v.y < canto.y - 200 || p.v.y > canto.y + cam.vista.y + 200)
             continue;
         if (const auto* en = w.reg.try_get<Enfeite>(e);
-            en && (w.eraEm(p.v) < en->eraMin || (en->festival && !w.festivalAgora()) || (!en->marco.empty() && !w.marcos.contains(en->marco))))
+            en && !w.enfeiteNaEra(*en, p.v))
             continue;
         if (const auto* c = w.reg.try_get<Coletavel>(e); c && c->esgotado) continue;
         const float cint = 0.9f + 0.1f * std::sin(tempo * 8.0f + p.v.x) * std::sin(tempo * 4.7f + p.v.y);
