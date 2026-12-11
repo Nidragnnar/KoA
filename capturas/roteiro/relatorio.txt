@@ -203,7 +203,7 @@ captura: 10_carregado
 [OK] andou pelo píer até a água (y = 36)
 captura: 10b_pier
 captura: 11_morador_andando
-[OK] Bram anda sozinho na troca de rotina (49 px)
+[OK] Bram anda sozinho na troca de rotina (50 px)
 [OK] Bram segue um caminho (A*)
 [OK] às 15:30 o Oswin pesca no píer
 captura: 11b_oswin_pier
@@ -427,7 +427,7 @@ captura: 88_mensagens
 [OK] 41 pessoas com nome; 16 andando pela vila, cada uma com a sua ficha
 [OK] hoje chove (a horta foi regada pela chuva)
 captura: 89_chuva
-[FALHOU] 79 quadros por segundo com 46 pessoas e chuva
+[FALHOU] 32 quadros por segundo com 46 pessoas e chuva
 [OK] E perto de uma aldeã abre a ficha dela
 captura: 90_ficha
 [OK] P abre a lista do povo

@@ -338,3 +338,10 @@ Os quatro estágios do plano casam com as quatro eras que o jogo já tinha (a co
 - **Alta Fantasia**: 3 postes de cristal com luz azul na estrada leste, além dos cristais, da fonte e das tochas azuis de antes.
 - **Sprites novos** (procedurais): `carroca_quebrada`, `canteiro_flores_0/1`, `horta_cuidada`, `poste_cristal`.
 - **Testes**: `Valdren.EstagiosDasEras`; o roteiro verifica, nas capturas `29_era_1` a `29_era_3`, que o entulho foi embora, que os canteiros aparecem e que os postes de cristal acendem.
+
+## Valdren redesenhado, etapa 8: a revisão final (versão 1.27)
+
+- **Caminhos em todas as eras**: o teste de alcance (`Valdren.TudoSeAlcancaAPeAPartirDaPraca`) agora roda nas quatro eras; a fonte, os enfeites e as trocas por era não fecham caminho.
+- **Saves antigos no mapa novo**: `Valdren.SavesAntigosNoMapaNovo` abre os 16 saves reais guardados nos testes (v1 a v17) no Valdren redesenhado: com as obras de cada um, todos os lugares se alcançam a pé e o herdeiro não acorda preso.
+- **Proteção a mais**: ao carregar, se o herdeiro ficou dentro de algo sólido no vilarejo (uma árvore nova do mapa embaixo de onde ele salvou), volta para o ponto inicial.
+- **Catálogo** (fora do Git): passou a apagar só as imagens que ele mesmo gera, e aceita `-Raiz` e `-Saida` para desenhar uma versão antiga tirada do Git (foi assim que saiu a comparação de antes e depois).

@@ -133,3 +133,6 @@ Tamanho: os personagens do jogo têm 16×24 px; a folha sugere o mesmo tamanho, 
 - **Etapa 5** (luz e atmosfera): feita na versão 1.24; detalhes em `docs/ARQUITETURA.md`.
 - **Etapa 6** (moradores e animais): feita na versão 1.25; detalhes em `docs/ARQUITETURA.md`.
 - **Etapa 7** (estágios das eras): feita na versão 1.26; detalhes em `docs/ARQUITETURA.md`.
+- **Etapa 8** (revisão final): feita na versão 1.27. Caminhos conferidos nas quatro eras e com os 16 saves reais de versões antigas; o herdeiro não acorda preso. Desempenho: só foi medido com outros jogos abertos no computador (veja `docs/ARQUITETURA.md`); falta uma medida com o computador livre.
+
+Com a etapa 8, o plano de Valdren está completo. Ficaram para depois: a arte do NidraIA de algumas peças (hoje procedurais), a medida de desempenho com o computador livre e a folha de personagens (seção 8).

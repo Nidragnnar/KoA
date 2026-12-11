@@ -141,6 +141,8 @@ void World::aplicar(const DadosSave& d) {
         }
         b->constructed = c.construida;
     }
+    // 1.27: com as obras de pé, se o herdeiro ficou dentro de algo sólido (uma árvore nova do mapa), volta ao ponto inicial
+    if (!foraDaVila && ke::colide(mapa, jogador.caixa(), obstaculos())) jogador.pos = spawn;
     if (d.temPovo) {
         estado.populacao = d.populacao;
         estado.felicidade = d.felicidade;

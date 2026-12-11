@@ -3,13 +3,16 @@
 // moradores usam (tiles sólidos e colisores)
 #include <gtest/gtest.h>
 
+#include <filesystem>
 #include <format>
 #include <set>
 
+#include "Engine/Physics/Collision.h"
 #include "Engine/World/Pathfinding.h"
 #include "Game/Combat/Combate.h"
 #include "Game/Exploration/Components.h"
 #include "Game/World/World.h"
+#include "Game/Save/SaveSystem.h"
 
 using namespace koa;
 
@@ -43,10 +46,9 @@ std::vector<char> bloqueios(const World& w) {
 
 }
 
-TEST(Valdren, TudoSeAlcancaAPeAPartirDaPraca) {
-    World w;
-    std::string erro;
-    ASSERT_TRUE(w.carregar(dados(), PASTA_DATA, &erro)) << erro;
+// Confere que tudo se alcança a pé a partir da praça no estado atual do mundo (obras e era incluídas)
+void conferirAlcance(const World& w, const std::string& contexto) {
+    SCOPED_TRACE(contexto);
     const auto b = bloqueios(w);
     const int L = w.mapa.largura();
     auto bloqueado = [&](int x, int y) { return !w.mapa.dentro(x, y) || b[y * L + x]; };
@@ -63,7 +65,6 @@ TEST(Valdren, TudoSeAlcancaAPeAPartirDaPraca) {
     for (const Saida& s : w.infoAtual().saidas) alvos.push_back({"saída para " + s.destino, s.tile});
     alvos.push_back({"chegada do herdeiro", glm::ivec2(w.spawn) / 16});
     alvos.push_back({"ponta do píer", {32, 36}});  // 1.22: as tábuas sobre o lago se andam
-    EXPECT_EQ(w.mapa.em(32, 36).terreno, T_AGUA) << "o píer fica sobre a água";
 
     for (const auto& [nome, t] : alvos) {
         EXPECT_FALSE(bloqueado(t.x, t.y)) << nome << " em (" << t.x << ", " << t.y << ") está bloqueado";
@@ -73,6 +74,43 @@ TEST(Valdren, TudoSeAlcancaAPeAPartirDaPraca) {
     }
 }
 
+TEST(Valdren, TudoSeAlcancaAPeAPartirDaPraca) {
+    World w;
+    std::string erro;
+    ASSERT_TRUE(w.carregar(dados(), PASTA_DATA, &erro)) << erro;
+    EXPECT_EQ(w.mapa.em(32, 36).terreno, T_AGUA) << "o píer fica sobre a água";
+    // 1.27 (etapa 8): em todas as eras (a fonte, os enfeites e as trocas por era não fecham caminho)
+    for (int era = 0; era <= 3; ++era) {
+        w.reino.eraVisual = static_cast<float>(era);
+        conferirAlcance(w, std::format("era {}", era));
+    }
+}
+
+// 1.27 (etapa 8): os saves reais de cada versão (v1 a v17) abertos no mapa novo: as obras de quem já jogou não fecham caminho,
+// e o herdeiro não acorda preso dentro de uma árvore nova
+TEST(Valdren, SavesAntigosNoMapaNovo) {
+    namespace fs = std::filesystem;
+    int abertos = 0;
+    for (const auto& versao : fs::directory_iterator(fs::path(PASTA_FIXTURES) / "saves")) {
+        const auto pasta = fs::temp_directory_path() / ("koa_valdren_" + versao.path().filename().string());
+        fs::remove_all(pasta);
+        fs::copy(versao.path(), pasta, fs::copy_options::recursive);
+        SaveSystem s(pasta);
+        std::string erro;
+        const auto d = s.carregar("Save_001", &erro);
+        ASSERT_TRUE(d) << erro;
+        World w;
+        ASSERT_TRUE(w.carregar(dados(), PASTA_DATA, &erro)) << erro;
+        w.aplicar(*d);
+        if (w.noVilarejo()) {
+            conferirAlcance(w, "save " + versao.path().filename().string());
+            EXPECT_FALSE(ke::colide(w.mapa, w.jogador.caixa(), w.obstaculos())) << "herdeiro preso no save " << versao.path().filename().string();
+        }
+        fs::remove_all(pasta);
+        ++abertos;
+    }
+    EXPECT_EQ(abertos, 16);
+}
 // Save de quem construiu num lugar onde o mapa novo pôs uma árvore (ou um enfeite): ao carregar, a obra fica e o objeto sai
 TEST(Valdren, ObraAntigaTiraOQueOMapaNovoPosEmbaixo) {
     World w;
