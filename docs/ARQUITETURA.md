@@ -17,7 +17,7 @@ Este arquivo registra **como** ele foi seguido e **onde** houve desvio, e por qu
 ## Decisões do documento, como implementadas
 
 - **Game loop**: passo fixo de 60 Hz com acumulador (`ke::FixedTimestep`), render sincronizado com o monitor.
-- **Resolução interna 640×360**, pixel-perfect, nearest-neighbor, escala inteira quando cabe (`calcularLetterbox`).
+- **Resolução interna 640×360 unidades**, pixel-perfect, nearest-neighbor, escala inteira quando cabe (`calcularLetterbox`). Desde a 1.28 a tela interna tem **densidade 2** (1280×720 pixels): projeções, câmera, mapa e interface continuam em unidades, e a arte em 2x aparece com todo o detalhe.
 - **Sprite batching**: `Renderer2D` junta até 16 384 quadriláteros por textura numa chamada.
 - **Chunks de 32×32** no `TileMap`; o render só percorre os tiles visíveis.
 - **ECS (EnTT)** só para objetos dinâmicos (árvores, rochas, baús, tochas, ruínas). Construções e definições são dados comuns, como o documento pede.
@@ -345,3 +345,11 @@ Os quatro estágios do plano casam com as quatro eras que o jogo já tinha (a co
 - **Saves antigos no mapa novo**: `Valdren.SavesAntigosNoMapaNovo` abre os 16 saves reais guardados nos testes (v1 a v17) no Valdren redesenhado: com as obras de cada um, todos os lugares se alcançam a pé e o herdeiro não acorda preso.
 - **Proteção a mais**: ao carregar, se o herdeiro ficou dentro de algo sólido no vilarejo (uma árvore nova do mapa embaixo de onde ele salvou), volta para o ponto inicial.
 - **Catálogo** (fora do Git): passou a apagar só as imagens que ele mesmo gera, e aceita `-Raiz` e `-Saida` para desenhar uma versão antiga tirada do Git (foi assim que saiu a comparação de antes e depois).
+
+## Arte em 2x (versão 1.28)
+
+- **Densidade**: `AppConfig::densidade` (2) multiplica o tamanho da tela interna (`RenderTarget::criar`), mas o letterbox continua calculado sobre a base de 640×360, então a escala inteira e o mouse não mudam. O mapa de luz fica em 640×360 e é esticado (a luz é suave de propósito).
+- **Atlas**: cada região pode ter `"d": 2` no `atlas.json`. `ResourceManager::carregarAtlas` divide `w` e `h` por `d`, então `SpriteRegion::tamanho` é sempre em unidades do mundo e nenhum código de desenho, colisão ou posição precisou mudar. O atlas passou a 2048 px de largura.
+- **AssetGen**: `importar` aceita o PNG com o tamanho do sprite (densidade 1) ou exatamente o dobro (densidade 2), guardada em `Img::densidade`. As eras (`recolorir`) copiam a densidade; as florzinhas das eras viram blocos d×d com a mesma chance por unidade; `gerarBordas` recorta em unidades.
+- **Importação de pacotes** (`ferramentas/importar_arte.ps1` + `ImportarArte.cs`): corta a margem, reduz para o dobro do tamanho do sprite com a base no meio da borda de baixo, alfa duro e contorno de 1 px; personagens e animações usam a mesma área em todos os quadros; as 4 variantes de cada chão ficam com a mesma cor média.
+- **Ficou de fora do pacote atual** (continua a arte anterior): casas, castelo, obras e objetos desenhados a 45° (banca, banco, baús, caixote, cercas, carroças, mural, píer, hortas, poço, fonte, lenha, túmulos), estandartes e as pistas (o pacote trouxe placas, o jogo usa um fragmento no chão).

@@ -20,7 +20,8 @@ namespace ke {
 struct AppConfig {
     std::string titulo = "Kingdom Engine";
     int largura = 1280, altura = 720;   // janela inicial
-    int baseL = 640, baseA = 360;       // resolução interna
+    int baseL = 640, baseA = 360;       // resolução interna (o mundo e a interface usam estas unidades)
+    int densidade = 2;                  // pixels da tela interna por unidade: a arte em 2x mostra todo o detalhe
     std::filesystem::path raizRecursos;  // pasta com Assets/ e Data/
 };
 

@@ -25,7 +25,8 @@ bool gravarPng(const fs::path& arquivo, const gen::Img& img) {
     return stbi_write_png(arquivo.string().c_str(), img.w, img.h, 4, img.p.data(), img.w * 4) != 0;
 }
 
-// Troca o sprite pela arte importada quando o PNG existe e tem exatamente o mesmo tamanho
+// Troca o sprite pela arte importada quando o PNG existe e tem exatamente o mesmo tamanho, ou exatamente o dobro
+// (1.28: arte em 2x, densidade 2: ocupa no mundo o mesmo lugar, com o dobro de detalhe)
 bool importar(const fs::path& pastaArte, const std::string& nome, gen::Img& img) {
     const fs::path arquivo = pastaArte / (nome + ".png");
     if (!fs::exists(arquivo)) return false;
@@ -35,11 +36,20 @@ bool importar(const fs::path& pastaArte, const std::string& nome, gen::Img& img)
         std::fprintf(stderr, "aviso: %s ilegível, mantido o procedural\n", arquivo.string().c_str());
         return false;
     }
-    const bool ok = w == img.w && h == img.h;
-    if (ok) std::memcpy(img.p.data(), dados, img.p.size() * 4);
-    else std::fprintf(stderr, "aviso: %s tem %dx%d, o sprite pede %dx%d; mantido o procedural\n", arquivo.string().c_str(), w, h, img.w, img.h);
+    int densidade = 0;
+    if (w == img.w && h == img.h) densidade = 1;
+    else if (w == img.w * 2 && h == img.h * 2) densidade = 2;
+    if (densidade) {
+        gen::Img nova(w, h);
+        nova.densidade = densidade;
+        std::memcpy(nova.p.data(), dados, nova.p.size() * 4);
+        img = std::move(nova);
+    } else {
+        std::fprintf(stderr, "aviso: %s tem %dx%d, o sprite pede %dx%d (ou %dx%d em 2x); mantido o procedural\n", arquivo.string().c_str(), w, h,
+                     img.w, img.h, img.w * 2, img.h * 2);
+    }
     stbi_image_free(dados);
-    return ok;
+    return densidade != 0;
 }
 
 }
@@ -76,7 +86,7 @@ int main(int argc, char** argv) {
     for (size_t i = 0; i < ordem.size(); ++i) ordem[i] = i;
     std::ranges::stable_sort(ordem, [&](size_t a, size_t b) { return sprites[a].second.h > sprites[b].second.h; });
 
-    const int L = 1024;
+    const int L = 2048;  // 1.28: a arte em 2x ocupa quatro vezes a área
     int x = 0, y = 0, alturaPrateleira = 0;
     nlohmann::json j = nlohmann::json::object();
     std::vector<std::tuple<size_t, int, int>> posicoes;
@@ -89,6 +99,7 @@ int main(int argc, char** argv) {
         }
         posicoes.emplace_back(i, x, y);
         j[sprites[i].first] = {{"x", x}, {"y", y}, {"w", img.w}, {"h", img.h}};
+        if (img.densidade != 1) j[sprites[i].first]["d"] = img.densidade;  // o jogo desenha com w/d × h/d unidades
         x += img.w + 1;
         alturaPrateleira = std::max(alturaPrateleira, img.h);
     }

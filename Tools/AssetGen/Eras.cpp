@@ -78,6 +78,8 @@ Img recolorir(const Img& o, int era, Tipo tipo, uint32_t semente) {
     std::mt19937 r(semente);
     std::uniform_real_distribution<float> u(0.0f, 1.0f);
     const float k = era / 3.0f;
+    struct Flor { int x, y; Cor c; };
+    std::vector<Flor> flores2x;
     for (int y = 0; y < t.h; ++y) {
         for (int x = 0; x < t.w; ++x) {
             const Cor c = t.em(x, y);
@@ -85,7 +87,9 @@ Img recolorir(const Img& o, int era, Tipo tipo, uint32_t semente) {
             if (a == 0) continue;
             Hsv h = paraHsv(c & 255, (c >> 8) & 255, (c >> 16) & 255);
             if (h.v < 0.09f) continue;  // contorno fica
-            const bool verde = h.h > 65 && h.h < 175 && h.s > 0.12f;
+            // 1.28: no chão de grama todo tom esverdeado conta (a grama em 2x é pouco saturada: sem isso ficava em manchas)
+            const bool planta = (tipo == Tipo::Grama || tipo == Tipo::Arvore) && o.densidade > 1;  // a arte em 1x continua como antes
+            const bool verde = (h.h > 65 && h.h < 175 && h.s > 0.12f) || (planta && h.h > 38 && h.h < 175 && h.v > 0.12f);
             const bool cinza = h.s < 0.16f;
             const bool madeira = h.h >= 12 && h.h <= 50 && h.s >= 0.16f;
             const bool laranja = h.h < 55 && h.s > 0.45f && h.v > 0.5f;
@@ -107,9 +111,10 @@ Img recolorir(const Img& o, int era, Tipo tipo, uint32_t semente) {
                 continue;
             }
             if (verde) {
-                h.h += (115.0f - h.h) * 0.35f * k;  // verde mais fresco
+                h.h += (115.0f - h.h) * (planta ? 0.6f : 0.35f) * k;  // verde mais fresco (a arte em 2x parte de um verde-oliva)
                 h.s *= 1.0f + 0.45f * k;
                 h.v *= 1.0f + 0.35f * k;
+                if (planta) h.s = std::max(h.s, 0.12f + 0.26f * k);  // 1.28: a arte em 2x é pouco saturada; sem isso não esverdeia
             } else if (tipo == Tipo::Tocha && laranja && era == 3) {
                 h.h = 195.0f + (h.h - 30.0f) * 0.5f;  // chama mágica azul
             } else if (tipo == Tipo::Agua) {
@@ -128,9 +133,10 @@ Img recolorir(const Img& o, int era, Tipo tipo, uint32_t semente) {
             t.px(x, y, deHsv(h, a));
             // Detalhes que só aparecem com o tempo
             const float sorte = u(r);
-            if (tipo == Tipo::Grama && era >= 1 && sorte < 0.0045f * era) {
+            const int d = std::max(1, o.densidade);  // 1.28: na arte em 2x a flor é um bloco d×d, com a mesma chance por unidade
+            if (tipo == Tipo::Grama && era >= 1 && x % d == 0 && y % d == 0 && sorte < 0.0045f * era) {
                 static const char* flores[] = {"#f0e6d0", "#e8a0c0", "#f0d060", "#a0c0f0"};
-                t.px(x, y, hex(flores[r() % (era >= 2 ? 4 : 2)]));
+                flores2x.push_back({x, y, hex(flores[r() % (era >= 2 ? 4 : 2)])});  // pintadas no fim (o laço ainda passa pelos vizinhos)
             } else if (tipo == Tipo::Arvore && verde && era >= 2 && sorte < 0.05f) {
                 t.px(x, y, era == 3 && sorte < 0.02f ? hex("#c8f0ff") : hex("#f0b0d0"));  // flores e brilho
             } else if (tipo == Tipo::Agua && era == 3 && sorte < 0.01f) {
@@ -138,6 +144,10 @@ Img recolorir(const Img& o, int era, Tipo tipo, uint32_t semente) {
             }
         }
     }
+    const int d = std::max(1, o.densidade);
+    for (const Flor& f : flores2x)
+        for (int fy = 0; fy < d && f.y + fy < t.h; ++fy)
+            for (int fx = 0; fx < d && f.x + fx < t.w; ++fx) t.px(f.x + fx, f.y + fy, f.c);
     return t;
 }
 
@@ -175,28 +185,32 @@ std::array<int, 16> perfil(int variante) {
 
 // O recorte m do tile: o chão até a beirada irregular e, logo depois dela, uma sombrinha
 Img recortar(const Img& tile, int m) {
-    Img t(16, 16);
+    // 1.28: o tile pode ter densidade 2 (32×32 pixels para 16×16 unidades); a forma do recorte é a mesma, em unidades
+    const int d = std::max(1, tile.densidade), n = 16 * d;
+    Img t(n, n);
+    t.densidade = d;
     const Cor sombra = hex("#000000", 70);
     if (m < 12) {
         const int lado = m / 3;
         const auto p = perfil(m % 3);
-        for (int y = 0; y < 16; ++y)
-            for (int x = 0; x < 16; ++x) {
-                const int ao = lado < 2 ? x : y;  // posição ao longo do lado
-                const int dentro = lado == 0 ? y : lado == 1 ? 15 - y : lado == 2 ? x : 15 - x;  // distância do vizinho
-                if (dentro < p[ao] - 1 || (dentro == p[ao] - 1 && (x * 7 + y * 13 + m) % 5 != 0)) t.px(x, y, tile.em(x, y));
+        for (int y = 0; y < n; ++y)
+            for (int x = 0; x < n; ++x) {
+                const int ux = x / d, uy = y / d;  // em unidades
+                const int ao = lado < 2 ? ux : uy;  // posição ao longo do lado
+                const int dentro = lado == 0 ? uy : lado == 1 ? 15 - uy : lado == 2 ? ux : 15 - ux;  // distância do vizinho
+                if (dentro < p[ao] - 1 || (dentro == p[ao] - 1 && (ux * 7 + uy * 13 + m) % 5 != 0)) t.px(x, y, tile.em(x, y));
                 else if (dentro <= p[ao]) t.px(x, y, sombra);
             }
         return t;
     }
     const int c = m - 12;
     const bool cima = c < 2, esquerda = c % 2 == 0;
-    for (int y = 0; y < 16; ++y)
-        for (int x = 0; x < 16; ++x) {
-            const float dx = (esquerda ? x : 15 - x) + 0.5f, dy = (cima ? y : 15 - y) + 0.5f;
-            const float d = std::sqrt(dx * dx + dy * dy);
-            if (d < 4.6f) t.px(x, y, tile.em(x, y));
-            else if (d < 5.6f) t.px(x, y, sombra);
+    for (int y = 0; y < n; ++y)
+        for (int x = 0; x < n; ++x) {
+            const float dx = (esquerda ? x : n - 1 - x) / static_cast<float>(d) + 0.5f / d, dy = (cima ? y : n - 1 - y) / static_cast<float>(d) + 0.5f / d;
+            const float dist = std::sqrt(dx * dx + dy * dy);
+            if (dist < 4.6f) t.px(x, y, tile.em(x, y));
+            else if (dist < 5.6f) t.px(x, y, sombra);
         }
     return t;
 }
@@ -208,7 +222,7 @@ std::vector<std::pair<std::string, Img>> gerarBordas(const std::vector<std::pair
     static const std::regex tile(R"((^|_)terreno_[0124]_0(_e[1-3])?$)");
     std::vector<std::pair<std::string, Img>> novos;
     for (const auto& [nome, img] : base) {
-        if (img.w != 16 || img.h != 16 || !std::regex_search(nome, tile)) continue;
+        if (img.w != 16 * img.densidade || img.h != 16 * img.densidade || !std::regex_search(nome, tile)) continue;
         for (int m = 0; m < 16; ++m) novos.emplace_back(std::format("{}_b{}", nome, m), recortar(img, m));
     }
     return novos;

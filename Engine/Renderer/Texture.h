@@ -32,7 +32,7 @@ private:
 struct SpriteRegion {
     const Texture* textura = nullptr;
     glm::vec4 uv{0.0f, 0.0f, 1.0f, 1.0f};  // u0, v0, u1, v1
-    glm::ivec2 tamanho{0};                  // em pixels
+    glm::ivec2 tamanho{0};                  // em unidades do mundo (a arte em 2x tem o dobro de pixels no atlas)
 };
 
 }

@@ -6,7 +6,7 @@ Referência visual de tudo que existe hoje: as pranchas em `capturas/catalogo/hu
 ## 1. O formato
 
 - **Vista de cima em três quartos (top-down 3/4).** O chão é uma grade quadrada vista de cima. Casas, árvores e pessoas aparecem de frente e um pouco de cima: a fachada e um pouco do telhado, o tronco e a copa. Nada de 45° (isso é isométrico).
-- **Pixel art de baixa resolução.** Tile de chão de 16×16 px; a tela do jogo tem 640×360 px e é ampliada até a janela.
+- **Pixel art em 2× (versão 1.28).** O mundo é medido em unidades: tile de chão de 16×16 unidades, pessoas de 16×24. A arte é desenhada com **2 pixels por unidade**: o tile tem 32×32 px e a pessoa 32×48 px. A tela do jogo tem 1280×720 px e é ampliada até a janela. A arte antiga, de 1 pixel por unidade, continua funcionando (sai em blocos de 2×2).
 - **Luz vindo de cima:** o alto (copa, telhado, cabeça) mais claro, a base mais escura. O jogo põe uma sombrinha no chão embaixo de pessoas e objetos.
 - **Contorno escuro de 1 px** em volta de objetos e personagens (o chão não tem contorno). A cor usada hoje é `#16110F`.
 - **Paleta:** a era das cinzas é sombria, com verdes escuros e frios, madeira escurecida, pedra úmida e névoa. Poucas cores por sprite: 8 a 16.
@@ -14,19 +14,21 @@ Referência visual de tudo que existe hoje: as pranchas em `capturas/catalogo/hu
 ## 2. Regras para o arquivo entrar no jogo
 
 1. **PNG com fundo transparente**, com o **nome exato do sprite** (as tabelas abaixo), na pasta `Assets/Arte`. Exemplo: `Assets/Arte/pinheiro_0.png`.
-2. **Tamanho exato** da tabela. Um PNG com outro tamanho é ignorado, e o jogo continua com o desenho antigo (o AssetGen avisa no log).
+2. **O dobro do tamanho da tabela** (as tabelas dão o tamanho em unidades): um sprite de 16×24 vira um PNG de 32×48. O tamanho exato da tabela também é aceito (arte em 1×). Um PNG com outro tamanho é ignorado, e o jogo continua com o desenho antigo (o AssetGen avisa no log).
 3. **O ponto de apoio é o meio da borda de baixo.** O jogo encosta essa borda no chão, no lugar do objeto. Por isso a base do objeto (o pé da árvore, a porta da casa, os pés da pessoa) deve tocar a última linha de pixels, centralizada.
 4. **Desenhe só a era das cinzas.** As versões das outras eras (Despertar, Reino Renascido e Alta Fantasia) são geradas sozinhas, recolorindo a sua arte. As exceções são as peças que só existem numa era, como o poste de cristal; essas você desenha já com a cara daquela era.
 5. **Personagens:** a direção "lado" olha para a **direita**. O jogo espelha para andar para a esquerda.
 6. Depois de colocar os PNGs, rode `.\ferramentas\compilar.ps1 debug`: o atlas é refeito com a arte nova.
 
-> Se for mais fácil desenhar maior, entregue em **2× ou 4× do tamanho** (cada pixel virando um bloco de 2×2 ou 4×4) com o mesmo nome terminado em `@2x` ou `@4x`. Eu acrescento ao AssetGen o passo de reduzir isso.
+> Pacotes desenhados maiores (ex.: 128 px por objeto, 112 px por quadro de personagem) entram com `.\ferramentas\importar_arte.ps1 -Origem <pasta do pacote>`: ele corta a margem, reduz para o dobro do tamanho da tabela, põe o contorno e iguala a cor das variantes de chão.
 
 ## 3. O que desenhar
 
+Os tamanhos das tabelas estão em **unidades**. O PNG tem o dobro: 32×48 vira 64×96 px.
+
 Quando a tabela diz "N quadros", são N arquivos numerados a partir de 0 (por exemplo `tocha_0`, `tocha_1`, `tocha_2`).
 
-### Chão (16×16, 4 variantes cada)
+### Chão (16×16 unidades = 32×32 px, 4 variantes cada)
 
 Os tiles se repetem lado a lado, então as bordas de cada tile precisam emendar com ele mesmo (padrão sem costura). As 4 variantes são o mesmo chão com pequenas diferenças, para o mapa não parecer repetido. As bordas irregulares entre um chão e outro o jogo faz sozinho.
 

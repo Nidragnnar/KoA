@@ -17,6 +17,7 @@ constexpr Cor TRANSP = 0;
 
 struct Img {
     int w = 0, h = 0;
+    int densidade = 1;  // pixels por unidade do mundo (a arte importada em 2x tem 2)
     std::vector<Cor> p;
     Img() = default;
     Img(int w_, int h_) : w(w_), h(h_), p(static_cast<size_t>(w_) * h_, TRANSP) {}

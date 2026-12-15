@@ -97,6 +97,8 @@ A 1.26 fez o chão do vilarejo acompanhar as eras: o entulho e a carroça tombad
 as poças e a horta velha dão lugar a canteiros de flores e a uma horta cuidada no Reino Renascido, e postes de cristal
 acendem a estrada na Alta Fantasia.
 A 1.27 fechou a reconstrução de Valdren com a revisão: os caminhos conferidos em todas as eras e nos saves antigos.
+A 1.28 dobrou a escala da arte: a tela interna passou a 1280×720 e a arte nova do herói, dos moradores, da natureza, do fogo e do chão
+entra com o dobro de detalhe, sem mudar mapa, colisão nem saves.
 
 As 8 fases do plano de arquitetura da 1.0 estão feitas:
 

@@ -1,5 +1,7 @@
 #include "Engine/Resources/ResourceManager.h"
 
+#include <algorithm>
+
 #include <nlohmann/json.hpp>
 
 #include "Engine/Core/Logger.h"
@@ -29,7 +31,8 @@ bool ResourceManager::carregarAtlas(const std::string& png, const std::string& j
     const float L = static_cast<float>(t->largura()), A = static_cast<float>(t->altura());
     for (const auto& [nome, r] : j.items()) {
         const int x = r.value("x", 0), y = r.value("y", 0), w = r.value("w", 0), h = r.value("h", 0);
-        regioes_[nome] = SpriteRegion{t, {x / L, y / A, (x + w) / L, (y + h) / A}, {w, h}};
+        const int d = std::max(1, r.value("d", 1));  // densidade: a arte em 2x ocupa no mundo a metade dos seus pixels
+        regioes_[nome] = SpriteRegion{t, {x / L, y / A, (x + w) / L, (y + h) / A}, {w / d, h / d}};
     }
     log::info("atlas {}: {} regiões", png, regioes_.size());
     return true;
