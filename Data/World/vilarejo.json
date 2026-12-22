@@ -20,11 +20,11 @@
     { "id": "castelo", "def": "castelo", "tile": [27, 2], "nivel": 1 }
   ],
   "decoracoes": [
-    { "sprite": "barraco_bram", "tile": [38, 10], "base": [3, 2], "dono": "bram", "janelas": [[35, 30]] },
-    { "sprite": "barraco_edda", "tile": [11, 14], "base": [3, 2], "dono": "edda", "janelas": [[12, 31], [37, 31]] },
-    { "sprite": "barraco_tilda", "tile": [8, 29], "base": [3, 2], "dono": "tilda", "janelas": [[10, 31], [36, 31]] },
-    { "sprite": "barraco_oswin", "tile": [56, 16], "base": [3, 2], "dono": "oswin", "janelas": [[37, 25]] },
-    { "sprite": "barraco_maelis", "tile": [40, 6], "base": [3, 2], "dono": "maelis", "janelas": [[31, 22]] }
+    { "sprite": "barraco_bram", "tile": [38, 10], "base": [3, 2], "dono": "bram", "janelas": [[34, 33]] },
+    { "sprite": "barraco_edda", "tile": [11, 14], "base": [3, 2], "dono": "edda", "janelas": [[13, 33], [36, 33]] },
+    { "sprite": "barraco_tilda", "tile": [8, 29], "base": [3, 2], "dono": "tilda", "janelas": [[12, 31], [37, 31]] },
+    { "sprite": "barraco_oswin", "tile": [56, 16], "base": [3, 2], "dono": "oswin", "janelas": [[34, 32]] },
+    { "sprite": "barraco_maelis", "tile": [40, 6], "base": [3, 2], "dono": "maelis", "janelas": [[33, 31]] }
   ],
   "_enfeites": "Aparecem quando a transformação da era chega ao tile deles (era 0 = desde o começo; ate_era = some a partir dessa era, como o entulho da Queda). luz = [r, g, b, raio]; animado = [base, quadros, fps]; chao = rente ao chão, desenhado a partir do canto do tile, e anda = [largura, altura] em tiles que ficam passáveis (o píer sobre a água). Com festival = true, só aparecem durante o Festival da Colheita: a festa cresce com a era (0 lanternas, 1 barracas, 2 bandeirolas e banquete, 3 fogos).",
   "enfeites": [

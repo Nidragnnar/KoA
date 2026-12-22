@@ -1,4 +1,10 @@
-# Arte final pelo NidraIA
+# Arte final
+
+> **Desde a 1.29 quase toda a arte vem do Higgsfield** (modelo Seedream 5.5, em 2x). O que há em cada prancha está em `higgsfield.json`,
+> e `ferramentas/importar_pranchas.ps1` recorta e grava. **Não rode o `arte.ps1` sem `-Nomes`:** ele gravaria a arte antiga, em 1x, por cima da nova.
+> O texto abaixo é o caminho do NidraIA, que continua valendo para refazer peças soltas.
+
+## NidraIA
 
 A arte do jogo sai do NidraIA (gerador de imagens local, `Z:\NidraIA`) e vai para `Assets/Arte/<nome>.png`.
 O `AssetGen` usa esse PNG no lugar do sprite procedural quando ele existe com o tamanho exato do sprite;

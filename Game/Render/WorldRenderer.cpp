@@ -14,7 +14,7 @@ namespace koa {
 
 WorldRenderer::WorldRenderer(ke::ResourceManager& rec) : rec_(rec) {
     for (int t = 0; t < T_QTD; ++t)
-        for (int v = 0; v < 4; ++v)
+        for (int v = 0; v < VARIANTES_CHAO; ++v)
             for (int e = 0; e < 4; ++e) tiles_[t][v][e] = &comEra(std::format("terreno_{}_{}", t, v), e);
     // 1.21: recortes das bordas de cada era (a era sem recorte usa o da anterior)
     for (int e = 0; e < 4; ++e)
@@ -68,7 +68,7 @@ const WorldRenderer::TabelaTiles& WorldRenderer::tilesDoEstilo(const std::string
     if (it == tilesEstilo_.end()) {
         TabelaTiles t{};
         for (int ter = 0; ter < T_QTD; ++ter)
-            for (int v = 0; v < 4; ++v)
+            for (int v = 0; v < VARIANTES_CHAO; ++v)
                 if (const std::string n = std::format("{}_terreno_{}_{}", estilo, ter, v); rec_.temRegiao(n)) t[ter][v] = &rec_.regiao(n);
         it = tilesEstilo_.emplace(estilo, t).first;
     }
@@ -135,16 +135,23 @@ struct Desenhavel {
 
 // Fase 16: bandeiras penduradas nas muralhas do castelo (canto do pano no sprite, a partir do canto de cima)
 std::vector<glm::vec2> bandeirasCastelo(int nivel) {
-    if (nivel == 2) return {{36, 38}};
-    if (nivel == 3) return {{36, 38}, {113, 38}};
-    if (nivel >= 4) return {{36, 38}, {113, 38}, {73, 14}};
+    if (nivel == 2) return {{43, 62}};
+    if (nivel == 3) return {{13, 78}, {133, 78}};
+    if (nivel >= 4) return {{11, 76}, {134, 76}, {73, 57}};
     return {};
 }
 
-// Janelas do castelo (para brilhar à noite a partir do Salão Real)
-std::vector<glm::vec2> janelasCastelo(const ke::SpriteRegion& s) {
-    const float oy = s.tamanho.y - 112.0f;  // 0 hoje (o castelo não passa de 112 px)
-    return {{15, 35 + oy}, {15, 61 + oy}, {143, 55 + oy}, {53, 55 + oy}, {107, 55 + oy}};
+// 1.29: onde cada obra acende à noite, em pontos do mapa (as janelas de cada nível vêm dos dados, "luzes")
+std::vector<glm::vec2> janelasDaObra(const World& w, const BuildingData& b, const ke::SpriteRegion& s) {
+    const BuildingDef* d = w.def(b);
+    if (!d || !b.constructed) return {};
+    const auto it = d->luzes.find(b.level);
+    if (it == d->luzes.end()) return {};
+    const ke::AABB c = w.caixaConstrucao(b);
+    const glm::vec2 canto{std::floor((c.min.x + c.max.x) * 0.5f - s.tamanho.x / 2), c.max.y - s.tamanho.y};
+    std::vector<glm::vec2> pontos;
+    for (const glm::vec2 p : it->second) pontos.push_back(canto + p);
+    return pontos;
 }
 
 }
@@ -177,10 +184,10 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
     const Bordas* bordasProprias = estilo.empty() ? nullptr : &bordasDoEstilo(estilo);
     for (int y = y0; y <= y1; ++y)
         for (int x = x0; x <= x1; ++x) {
-            const ke::Tile& t = w.mapa.em(x, y);
-            const int v = t.terreno == T_AGUA ? (t.variante + quadroAgua) % 4 : t.variante;
             const int era = eras[static_cast<size_t>((y - gy0) * gl + x - gx0)];
             const int terreno = chaoEm(x, y);
+            // 1.29: a posição no mapa escolhe a variante, para tijolos e pedras continuarem de um tile para o outro
+            const int v = terreno == T_AGUA ? x % 2 + y % 2 * 2 + quadroAgua % 4 * 4 : x % 4 + y % 4 * 4;
             const ke::SpriteRegion* s = proprios ? (*proprios)[terreno][v] : nullptr;
             const glm::vec2 pos{x * lado, y * lado};
             r.sprite(s ? *s : *tiles_[terreno][v][era], pos);
@@ -453,27 +460,16 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
     const float escuro = w.relogio.escuridao();
     if (escuro > 0.0f && w.noVilarejo()) {
         for (const auto& b : w.reino.construcoes) {
-            if (b.level < 2 || !w.def(b) || !w.def(b)->janelas) continue;  // a muralha não tem janela
-            const ke::AABB c = w.caixaConstrucao(b);
-            if (w.funcaoDe(b) == "castelo") {  // fase 16: o castelo acende as janelas a partir do Salão Real
-                if (b.level < 3 || !b.constructed) continue;
-                const ke::SpriteRegion& s = spriteConstrucao(w, b);
-                const glm::vec2 cantoSprite{(c.min.x + c.max.x) * 0.5f - s.tamanho.x / 2, c.max.y - s.tamanho.y};
-                for (const glm::vec2 j : janelasCastelo(s)) r.sprite(luz, cantoSprite + j - 8.0f, {1.0f, 0.7f, 0.35f, 0.8f * escuro}, false, 16.0f / 64.0f);
-                continue;
-            }
-            for (const float x : {0.25f, 0.75f}) {
-                const glm::vec2 jan{c.min.x + (c.max.x - c.min.x) * x, c.max.y - 22.0f};
-                r.sprite(luz, jan - 8.0f, {1.0f, 0.7f, 0.35f, 0.8f * escuro}, false, 16.0f / 64.0f);
-            }
+            for (const glm::vec2 j : janelasDaObra(w, b, spriteConstrucao(w, b)))
+                r.sprite(luz, j - 6.0f, {1.0f, 0.7f, 0.35f, 0.8f * escuro}, false, 12.0f / 64.0f);
         }
         // 1.24: as casas dos moradores acendem quando o dono está em casa acordado
         for (auto [e, p, v, jc] : w.reg.view<const Posicao, const Visual, const JanelasDeCasa>().each()) {
             if (!visivel(p.v) || !w.casaAcesa(jc.dono)) continue;
-            const glm::vec2 canto = p.v - glm::vec2(rec_.regiao(v.sprite).tamanho.x / 2.0f, rec_.regiao(v.sprite).tamanho.y);
+            const glm::vec2 cantoCasa = p.v - glm::vec2(rec_.regiao(v.sprite).tamanho.x / 2.0f, rec_.regiao(v.sprite).tamanho.y);
             for (const glm::vec2 j : jc.janelas) {  // halo quente em volta e o vidro aceso (como as tochas)
-                r.sprite(luz, glm::floor(canto) + j - 26.0f, {1.0f, 0.7f, 0.35f, 0.45f * escuro}, false, 52.0f / 64.0f);
-                r.sprite(luz, glm::floor(canto) + j - 5.0f, {1.0f, 0.85f, 0.55f, 0.9f * escuro}, false, 10.0f / 64.0f);
+                r.sprite(luz, glm::floor(cantoCasa) + j - 26.0f, {1.0f, 0.7f, 0.35f, 0.45f * escuro}, false, 52.0f / 64.0f);
+                r.sprite(luz, glm::floor(cantoCasa) + j - 5.0f, {1.0f, 0.85f, 0.55f, 0.9f * escuro}, false, 10.0f / 64.0f);
             }
         }
     }
@@ -556,26 +552,17 @@ void WorldRenderer::desenharLuzes(ke::Renderer2D& r, const World& w, const ke::C
     }
     // Janelas acesas das casas reconstruídas
     for (const auto& b : w.reino.construcoes) {
-        if (b.level < 2 || !b.constructed || !w.noVilarejo() || !w.def(b) || !w.def(b)->janelas) continue;
-        const ke::AABB c = w.caixaConstrucao(b);
-        if (w.funcaoDe(b) == "castelo") {
-            if (b.level < 3) continue;
-            const ke::SpriteRegion& s = spriteConstrucao(w, b);
-            const glm::vec2 cantoSprite{(c.min.x + c.max.x) * 0.5f - s.tamanho.x / 2, c.max.y - s.tamanho.y};
-            for (const glm::vec2 j : janelasCastelo(s)) r.sprite(luz, cantoSprite + j - 26.0f, {1.0f, 0.75f, 0.4f, 0.9f}, false, 52.0f / 64.0f);
-            continue;
-        }
-        for (const float x : {0.25f, 0.75f}) {
-            const glm::vec2 jan{c.min.x + (c.max.x - c.min.x) * x, c.max.y - 22.0f};
-            r.sprite(luz, jan - 26.0f, {1.0f, 0.75f, 0.4f, 0.9f}, false, 52.0f / 64.0f);
-        }
+        if (!w.noVilarejo()) break;
+        const std::vector<glm::vec2> jans = janelasDaObra(w, b, spriteConstrucao(w, b));
+        const float raio = jans.size() > 3 ? 18.0f : 26.0f;  // muitas janelas juntas: cada uma ilumina menos
+        for (const glm::vec2 j : jans) r.sprite(luz, j - raio, {1.0f, 0.75f, 0.4f, 0.9f}, false, raio * 2.0f / 64.0f);
     }
     // 1.24: a luz das casas dos moradores que estão em casa acordados
     if (w.noVilarejo())
         for (auto [e, p, v, jc] : w.reg.view<const Posicao, const Visual, const JanelasDeCasa>().each()) {
             if (!w.casaAcesa(jc.dono)) continue;
-            const glm::vec2 canto = p.v - glm::vec2(rec_.regiao(v.sprite).tamanho.x / 2.0f, rec_.regiao(v.sprite).tamanho.y);
-            for (const glm::vec2 j : jc.janelas) r.sprite(luz, glm::floor(canto) + j - 60.0f, {1.2f, 0.86f, 0.46f, 1.0f}, false, 120.0f / 64.0f);
+            const glm::vec2 cantoCasa = p.v - glm::vec2(rec_.regiao(v.sprite).tamanho.x / 2.0f, rec_.regiao(v.sprite).tamanho.y);
+            for (const glm::vec2 j : jc.janelas) r.sprite(luz, glm::floor(cantoCasa) + j - 60.0f, {1.2f, 0.86f, 0.46f, 1.0f}, false, 120.0f / 64.0f);
         }
     // O herói carrega uma luz fraquinha (para não andar no breu total); mais forte nas regiões escuras
     const float minimo = w.escuridaoMinAtual();

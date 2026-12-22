@@ -1,0 +1,58 @@
+﻿# Importa as pranchas geradas no Higgsfield (1.29): recorta cada desenho e grava em 2x com o nome do sprite
+# Uso: .\ferramentas\importar_pranchas.ps1 -Origem <pasta das pranchas> [-Destino Assets\Arte] [-So <parte do nome da prancha>]
+# A lista do que há em cada prancha, linha por linha, está em arte_fonte\higgsfield.json (e o pedido usado em cada uma)
+param([Parameter(Mandatory)][string]$Origem, [string]$Destino, [string]$So = "")
+$ErrorActionPreference = "Stop"
+$raiz = Split-Path $PSScriptRoot
+if (-not $Destino) { $Destino = "$raiz\Assets\Arte" }
+New-Item -ItemType Directory -Force $Destino | Out-Null
+Add-Type -AssemblyName System.Drawing
+if (-not ("Pranchas" -as [type])) { Add-Type -Path "$PSScriptRoot\Pranchas.cs" -ReferencedAssemblies System.Drawing, System.Core }
+$atlas = [IO.File]::ReadAllText("$raiz\Assets\Sprites\atlas.json") | ConvertFrom-Json
+$lista = [IO.File]::ReadAllText("$raiz\arte_fonte\higgsfield.json") | ConvertFrom-Json
+
+function Tamanho($sprite) {  # o dobro do tamanho no mundo
+    $r = $atlas.$sprite; if (-not $r) { throw "sprite inexistente no atlas: $sprite" }
+    $d = if ($r.d) { $r.d } else { 1 }
+    return @([int]($r.w / $d * 2), [int]($r.h / $d * 2))
+}
+$total = 0
+$escalas = @{}  # altura final de cada pessoa parada, para o ataque sair do mesmo tamanho do passo
+foreach ($p in $lista.pranchas) {
+    if ($So -and $p.arquivo -notmatch $So) { continue }
+    $linhas = @($p.linhas | ForEach-Object { , @($_ -split '\s+' | Where-Object { $_ }) })
+    $pecas = [Pranchas]::Separar("$Origem\$($p.arquivo).png", [int[]]@($linhas | ForEach-Object { $_.Count }))
+    $i = 0; $itens = foreach ($l in 0..($linhas.Count - 1)) { foreach ($n in $linhas[$l]) { [pscustomobject]@{ nome = $n; linha = $l; peca = $pecas[$i] }; $i++ } }
+    if ($p.modo -eq "pessoa") {  # todos os quadros na mesma escala
+        $t = Tamanho $itens[0].nome
+        if ($p.igual) { $e = $escalas[$p.igual] / $itens[0].peca.H }
+        else {
+            $alto = ($itens | ForEach-Object { $_.peca.H } | Measure-Object -Maximum).Maximum
+            $e = ($t[1] - 2) / $alto; $escalas[$p.arquivo] = $e * $itens[0].peca.H
+        }
+        foreach ($s in $itens) { [Pranchas]::Gravar($s.peca, $t[0], $t[1], $e, $e, $true, $true, $false, "$Destino\$($s.nome).png"); $total++ }
+        continue
+    }
+    foreach ($grupo in $itens | Where-Object { $_.nome -ne '-' } | Group-Object { if ($p.modo -eq "animacao") { $_.linha } else { $_.nome } }) {
+        $t = Tamanho ($grupo.Group[0].nome -split '[+~]')[0]
+        $larg = ($grupo.Group | ForEach-Object { $_.peca.W } | Measure-Object -Maximum).Maximum
+        $alt = ($grupo.Group | ForEach-Object { $_.peca.H } | Measure-Object -Maximum).Maximum
+        $borda = if ($p.contorno) { 2 } else { 0 }
+        $ex = ($t[0] - $borda) / $larg; $ey = ($t[1] - $borda) / $alt
+        if ($p.modo -ne "esticar") { $ex = $ey = [math]::Min($ex, $ey) }
+        foreach ($s in $grupo.Group) {
+            $nomes, $baixo = $s.nome -split '~'
+            if ($baixo) { [Pranchas]::Gravar($s.peca, $t[0], $t[1], $ex, ($ey * (1 - 2 / ($s.peca.H * $ey))), $false, [bool]$p.contorno, $false, "$Destino\$baixo.png"); $total++ }  # "a~b" = b 2 px mais baixo (respira)
+            foreach ($nome in $nomes -split '\+') {  # "a+b" = o mesmo desenho em dois sprites
+                if ($p.modo -eq "emendar") { [Pranchas]::Emendar($s.peca, $t[0], $t[1], "$Destino\$nome.png") }
+                else { [Pranchas]::Gravar($s.peca, $t[0], $t[1], $ex, $ey, ($p.modo -eq "animacao"), [bool]$p.contorno, $false, "$Destino\$nome.png") }
+                $total++
+            }
+        }
+    }
+}
+foreach ($c in $lista.chaos) {  # texturas: 16 variantes que emendam num bloco de 4x4
+    if ($So -and $c.arquivo -notmatch $So) { continue }
+    [Pranchas]::Chao("$Origem\$($c.arquivo).png", "$Destino\$($c.sprite)_", [bool]$c.agua, $c.mistura, $(if ($c.cor) { [double[]]$c.cor } else { $null }), $c.corte, $c.contraste); $total += 16
+}
+"$total sprites gravados em $Destino"

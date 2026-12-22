@@ -149,7 +149,7 @@ TEST(RegrasNosDados, FuncoesERuinasVemDoJson) {
     const auto& c = dados().construcoes;
     EXPECT_EQ(c.at("muralha").funcao, "muralha");
     EXPECT_TRUE(c.at("muralha").ruinas);
-    EXPECT_FALSE(c.at("muralha").janelas);
+    EXPECT_TRUE(c.at("muralha").luzes.empty());  // a muralha não tem janela
     EXPECT_TRUE(c.at("castelo").ruinas);
     EXPECT_FALSE(c.at("casa").contaComoObra);
     EXPECT_EQ(c.at("casa").fumaca.size(), 2u);

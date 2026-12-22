@@ -3,7 +3,8 @@
   "construcoes": [
     {
       "id": "casa", "aparencia": "casa", "tamanho": [4, 3], "construivel": false, "limite": 1,
-      "funcao": "casa", "conta_como_obra": false, "acoes": ["dormir", "cozinhar"], "fumaca": { "2": [47, 8], "3": [13, 4] },
+      "luzes": { "2": [[46, 73]], "3": [[32, 37], [22, 53], [42, 53], [16, 74], [48, 74]], "4": [[14, 40], [31, 41], [47, 40], [14, 57], [31, 57], [47, 57], [14, 74], [47, 74]] },
+      "funcao": "casa", "conta_como_obra": false, "acoes": ["dormir", "cozinhar"], "fumaca": { "2": [48, 21], "3": [50, 9] },
       "niveis": [
         { "nivel": 1, "nome": "Cabana Abandonada", "descricao": "Abrigo inicial, estrutura deteriorada.",
           "efeitos": { "populacao_max": 2 } },
@@ -17,6 +18,7 @@
     },
     {
       "id": "moradia", "aparencia": "moradia", "tamanho": [3, 2], "construivel": true, "limite": 0,
+      "luzes": { "2": [[12, 48], [37, 48]], "3": [[13, 38], [35, 38], [13, 50], [35, 50]] },
       "niveis": [
         { "nivel": 1, "nome": "Choupana", "descricao": "Teto para quatro famílias que chegam à vila.",
           "custo": { "madeira": 12, "pedra": 2 }, "efeitos": { "populacao_max": 4 } },
@@ -39,6 +41,7 @@
     },
     {
       "id": "taverna", "aparencia": "taverna", "tamanho": [5, 3], "construivel": true, "limite": 1,
+      "luzes": { "2": [[21, 52], [21, 68], [61, 68]], "3": [[19, 40], [61, 40], [19, 54], [40, 54], [61, 54], [19, 73], [61, 73]] },
       "niveis": [
         { "nivel": 1, "nome": "Pequena Taverna", "descricao": "Sopa quente e um balcão torto. O povo sorri de novo.",
           "custo": { "madeira": 25, "pedra": 10, "ouro": 20 }, "efeitos": { "felicidade": 8, "ouro_dia": 1 } },
@@ -50,6 +53,7 @@
     },
     {
       "id": "mercado", "aparencia": "mercado", "tamanho": [5, 3], "construivel": true, "limite": 1, "acoes": ["mercado"],
+      "luzes": { "3": [[32, 38], [54, 38]] },
       "niveis": [
         { "nivel": 1, "nome": "Pequeno Mercado", "descricao": "Duas barracas e muito regateio.",
           "custo": { "madeira": 20, "pedra": 5, "ouro": 25 }, "efeitos": { "ouro_dia": 4, "felicidade": 2, "nivel_mercado": 1 } },
@@ -61,6 +65,7 @@
     },
     {
       "id": "capela", "aparencia": "capela", "tamanho": [4, 3], "construivel": true, "limite": 1,
+      "luzes": { "2": [[13, 82], [50, 82]], "3": [[32, 61], [18, 81], [46, 81]] },
       "niveis": [
         { "nivel": 1, "nome": "Capela", "descricao": "Uma vela acesa entre as ruínas.",
           "custo": { "madeira": 15, "pedra": 20, "ouro": 15 }, "efeitos": { "felicidade": 6 } },
@@ -72,6 +77,7 @@
     },
     {
       "id": "forja", "aparencia": "forja", "tamanho": [4, 3], "construivel": true, "limite": 1, "acoes": ["forjar"],
+      "luzes": { "2": [[43, 68]], "3": [[38, 71]] },
       "niveis": [
         { "nivel": 1, "nome": "Oficina Simples", "descricao": "Bram volta a bater o martelo.",
           "custo": { "madeira": 15, "pedra": 20, "ouro": 15 }, "efeitos": { "seguranca": 3, "ouro_dia": 1, "nivel_forja": 1 } },
@@ -83,6 +89,7 @@
     },
     {
       "id": "posto_guarda", "aparencia": "posto", "tamanho": [3, 3], "construivel": true, "limite": 2,
+      "luzes": { "2": [[23, 46]], "3": [[23, 39], [12, 57], [35, 57]] },
       "niveis": [
         { "nivel": 1, "nome": "Posto de Guarda", "descricao": "Uma paliçada e uma tocha que nunca apaga.",
           "custo": { "madeira": 20, "pedra": 5, "ouro": 10 }, "efeitos": { "seguranca": 10, "soldados": 2 } },
@@ -95,6 +102,7 @@
     {
       "_defesa": "Fase 13: na noite da horda cada torre atira flechas (dano_torre) e cada posto manda soldados ao portão.",
       "id": "torre", "aparencia": "torre", "tamanho": [2, 2], "construivel": true, "limite": 3,
+      "luzes": { "3": [[16, 9]] },
       "niveis": [
         { "nivel": 1, "nome": "Torre de Madeira", "descricao": "Daqui se vê a borda da floresta.",
           "custo": { "madeira": 25, "ouro": 10 }, "efeitos": { "seguranca": 5, "dano_torre": 6 } },
@@ -126,6 +134,7 @@
     {
       "_guilda": "Fase 14: a Guilda dos Aventureiros só pode ser construída com o reino estável (marco estabilidade). aventureiros = quantos a guilda recruta; reliquias = quantas relíquias ela expõe.",
       "id": "guilda", "aparencia": "guilda", "tamanho": [4, 3], "construivel": true, "limite": 1, "acoes": ["guilda"],
+      "luzes": { "2": [[15, 71], [49, 71]], "3": [[31, 33], [16, 76], [47, 76]] },
       "requer": "estabilidade", "requer_texto": "Só com o reino em paz: felicidade 55+, segurança para todos e 14 moradores.",
       "niveis": [
         { "nivel": 1, "nome": "Salão dos Aventureiros", "descricao": "Mesas compridas, um mapa na parede e gente procurando trabalho.",
@@ -139,7 +148,7 @@
     {
       "_muralha": "Fase 13: a Muralha Leste fica na entrada da estrada (fixa no mapa, como a casa). Nível 1 são só ruínas; do 2 em diante ela bloqueia e o portão segura as criaturas até a vida dele (vida_portao) acabar.",
       "id": "muralha", "aparencia": "muralha", "tamanho": [1, 7], "construivel": false, "limite": 1,
-      "funcao": "muralha", "ruinas": true, "janelas": false, "acoes": ["reparar"],
+      "funcao": "muralha", "ruinas": true, "acoes": ["reparar"],
       "niveis": [
         { "nivel": 1, "nome": "Muralha em Ruínas", "descricao": "Pedras caídas onde um dia houve um portão. Nada segura as criaturas aqui." },
         { "nivel": 2, "nome": "Paliçada", "descricao": "Troncos afiados e um portão de tábuas.",
@@ -153,6 +162,7 @@
     {
       "_castelo": "Fase 16: o castelo dos reis de Valdren (fixo no mapa). Nível 1 são as ruínas (não contam como obra). Cada nível do 2 em diante abre vagas de alas (Data/Kingdom/castelo.json). Por nível, 'requer' = marco que precisa ter acontecido (era:2 = Reino Renascido, era:3 = Alta Fantasia).",
       "id": "castelo", "aparencia": "castelo", "tamanho": [10, 5], "construivel": false, "limite": 1,
+      "luzes": { "3": [[19, 66], [48, 83], [111, 83], [139, 66]], "4": [[17, 65], [43, 87], [115, 87], [141, 65], [71, 52], [79, 52], [87, 52]] },
       "funcao": "castelo", "ruinas": true, "acoes": ["alas", "guarda", "brasao"],
       "niveis": [
         { "nivel": 1, "nome": "Ruínas do Castelo", "descricao": "Torres partidas e um portão desabado. Ninguém mora aqui desde a Queda." },

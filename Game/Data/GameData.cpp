@@ -39,9 +39,11 @@ bool GameData::lerJson(const nlohmann::json& jr, const nlohmann::json& jc, std::
             d.funcao = c.value("funcao", "");
             d.ruinas = c.value("ruinas", false);
             d.contaComoObra = c.value("conta_como_obra", true);
-            d.janelas = c.value("janelas", true);
             d.acoes = c.value("acoes", std::vector<std::string>{});
-            if (c.contains("fumaca"))
+            if (c.contains("luzes"))
+            for (const auto& [nv, pontos] : c["luzes"].items())
+                for (const auto& p : pontos) d.luzes[std::stoi(nv)].push_back({p.at(0).get<float>(), p.at(1).get<float>()});
+        if (c.contains("fumaca"))
                 for (const auto& [nv, ponto] : c["fumaca"].items()) d.fumaca[std::stoi(nv)] = {ponto.at(0).get<float>(), ponto.at(1).get<float>()};
             for (const auto& n : c.at("niveis")) {
                 NivelConstrucao nv;

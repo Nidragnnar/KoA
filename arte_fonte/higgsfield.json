@@ -1,0 +1,738 @@
+{
+    "nota":  "Pranchas do Higgsfield (Seedream 5.5, fundo transparente), importadas por ferramentas/importar_pranchas.ps1. Cada texto de linhas = os sprites de uma fileira da prancha, da esquerda para a direita; \"-\" = nao usa; \"a+b\" = o mesmo desenho nos dois; \"a~b\" = b e o mesmo desenho 2 px mais baixo.",
+    "pranchas":  [
+                     {
+                         "arquivo":  "casa",
+                         "modo":  "cabe",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "casa_n1 casa_n2 casa_n3 casa_n4"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "moradia",
+                         "modo":  "cabe",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "moradia_n1 moradia_n2 moradia_n3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "taverna",
+                         "modo":  "cabe",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "taverna_n1 taverna_n2 taverna_n3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "mercado",
+                         "modo":  "cabe",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "mercado_n1 mercado_n2 mercado_n3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "capela",
+                         "modo":  "cabe",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "capela_n1 capela_n2 capela_n3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "forja",
+                         "modo":  "cabe",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "forja_n1 forja_n2 forja_n3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "torre",
+                         "modo":  "cabe",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "torre_n1 torre_n2 torre_n3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "guilda",
+                         "modo":  "cabe",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "guilda_n1 guilda_n2 guilda_n3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "posto3",
+                         "modo":  "cabe",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "posto_n1 posto_n2 posto_n3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "castelo",
+                         "modo":  "cabe",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "castelo_n1 castelo_n2",
+                                        "castelo_n3 castelo_n4"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "castelo_ruina2",
+                         "modo":  "cabe",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "castelo_ruina"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "curral",
+                         "modo":  "cabe",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "curral_n1 curral_n2 galinheiro_n1 galinheiro_n2"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "canteiros_obra",
+                         "modo":  "cabe",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "obra_2x2 - obra_3x3 - -"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "obras_largas",
+                         "modo":  "cabe",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "obra_3x2 obra_4x3 obra_5x3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "campos2",
+                         "modo":  "emendar",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "- campo_n2",
+                                        "campo_n3 jardim_n1"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "campos",
+                         "modo":  "cabe",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "- - -",
+                                        "horta_cuidada horta_velha -"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "monumentos",
+                         "modo":  "cabe",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "estatua_n1 memorial_n1 altar_corrompido altar_purificado"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "pedras",
+                         "modo":  "cabe",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "- - poco",
+                                        "fonte - -"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "feira2",
+                         "modo":  "cabe",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "banca barraca_festa mesa_banquete",
+                                        "banco mural bandeirolas"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "objetos",
+                         "modo":  "cabe",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "carroca carroca_quebrada - -",
+                                        "- barril - ferramentas",
+                                        "tumulo_0 tumulo_1 veio_cristal -"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "objetos3",
+                         "modo":  "cabe",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "bau bau_aberto caixote",
+                                        "barraco lenha veio_vazio"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "muros2",
+                         "modo":  "esticar",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "muralha_n2 muralha_n3 muralha_n4 portao_quebrado portao_n2 portao_n3 portao_n4"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "muros",
+                         "modo":  "esticar",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "muralha_ruina - - -",
+                                        "- - - -"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "diversos",
+                         "modo":  "esticar",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "canteiro_flores_0 canteiro_flores_1 canteiro_molhado canteiro_seco",
+                                        "escada_desce escada_sobe cerca_0 cerca_1",
+                                        "pista_0 pista_1 - pier"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "postes",
+                         "modo":  "cabe",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "lampiao poste_cristal lanterna_festa espantalho",
+                                        "coroa_cristal cristal meteorito meteorito_aberto"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "arvores",
+                         "modo":  "cabe",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "arvore_morta_0 arvore_morta_1 arvore_morta_2",
+                                        "pinheiro_0 pinheiro_1 outono_0"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "miudezas",
+                         "modo":  "cabe",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "arbusto_0 arbusto_1 rocha_0 rocha_1",
+                                        "toco entulho tronco_caido cogumelos",
+                                        "capim_0 capim_1 flores_0 flores_1"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "pantano",
+                         "modo":  "cabe",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "pantano_arvore_morta_0 pantano_arvore_morta_1 pantano_arvore_morta_2",
+                                        "pantano_arbusto_0 pantano_arbusto_1 pantano_toco",
+                                        "pantano_rocha_0 pantano_rocha_1 poca"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "plantas",
+                         "modo":  "animacao",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "planta_nabo_0 planta_nabo_1 planta_nabo_2",
+                                        "- - -",
+                                        "planta_abobora_0 planta_abobora_1 planta_abobora_2"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "trigo",
+                         "modo":  "animacao",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "planta_trigo_0 planta_trigo_1 planta_trigo_2"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "fogos",
+                         "modo":  "animacao",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "tocha_0 tocha_1 tocha_2",
+                                        "selo_tocha_0 selo_tocha_1 selo_tocha_2",
+                                        "braseiro_0 braseiro_1 braseiro_2",
+                                        "fogueira_0 fogueira_1+fogueira_3 fogueira_2"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "heroi",
+                         "modo":  "pessoa",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "heroi_baixo_0 heroi_baixo_1 heroi_baixo_2 heroi_baixo_3",
+                                        "heroi_cima_0 heroi_cima_1 heroi_cima_2 heroi_cima_3",
+                                        "heroi_lado_0 heroi_lado_1 heroi_lado_2 heroi_lado_3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "npc_bram",
+                         "modo":  "pessoa",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "npc_bram_baixo_0 npc_bram_baixo_1 npc_bram_baixo_2 npc_bram_baixo_3",
+                                        "npc_bram_cima_0 npc_bram_cima_1 npc_bram_cima_2 npc_bram_cima_3",
+                                        "npc_bram_lado_0 npc_bram_lado_1 npc_bram_lado_2 npc_bram_lado_3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "npc_edda",
+                         "modo":  "pessoa",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "npc_edda_baixo_0 npc_edda_baixo_1 npc_edda_baixo_2 npc_edda_baixo_3",
+                                        "npc_edda_cima_0 npc_edda_cima_1 npc_edda_cima_2 npc_edda_cima_3",
+                                        "npc_edda_lado_0 npc_edda_lado_1 npc_edda_lado_2 npc_edda_lado_3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "npc_maelis",
+                         "modo":  "pessoa",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "npc_maelis_baixo_0 npc_maelis_baixo_1 npc_maelis_baixo_2 npc_maelis_baixo_3",
+                                        "npc_maelis_cima_0 npc_maelis_cima_1 npc_maelis_cima_2 npc_maelis_cima_3",
+                                        "npc_maelis_lado_0 npc_maelis_lado_1 npc_maelis_lado_2 npc_maelis_lado_3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "npc_oswin",
+                         "modo":  "pessoa",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "npc_oswin_baixo_0 npc_oswin_baixo_1 npc_oswin_baixo_2 npc_oswin_baixo_3",
+                                        "npc_oswin_cima_0 npc_oswin_cima_1 npc_oswin_cima_2 npc_oswin_cima_3",
+                                        "npc_oswin_lado_0 npc_oswin_lado_1 npc_oswin_lado_2 npc_oswin_lado_3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "npc_tilda",
+                         "modo":  "pessoa",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "npc_tilda_baixo_0 npc_tilda_baixo_1 npc_tilda_baixo_2 npc_tilda_baixo_3",
+                                        "npc_tilda_cima_0 npc_tilda_cima_1 npc_tilda_cima_2 npc_tilda_cima_3",
+                                        "npc_tilda_lado_0 npc_tilda_lado_1 npc_tilda_lado_2 npc_tilda_lado_3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "npc_corvin",
+                         "modo":  "pessoa",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "npc_corvin_baixo_0 npc_corvin_baixo_1 npc_corvin_baixo_2 npc_corvin_baixo_3",
+                                        "npc_corvin_cima_0 npc_corvin_cima_1 npc_corvin_cima_2 npc_corvin_cima_3",
+                                        "npc_corvin_lado_0 npc_corvin_lado_1 npc_corvin_lado_2 npc_corvin_lado_3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "aldeao_1",
+                         "modo":  "pessoa",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "aldeao_1_baixo_0 aldeao_1_baixo_1 aldeao_1_baixo_2 aldeao_1_baixo_3",
+                                        "aldeao_1_cima_0 aldeao_1_cima_1 aldeao_1_cima_2 aldeao_1_cima_3",
+                                        "aldeao_1_lado_0 aldeao_1_lado_1 aldeao_1_lado_2 aldeao_1_lado_3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "aldeao_2",
+                         "modo":  "pessoa",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "aldeao_2_baixo_0 aldeao_2_baixo_1 aldeao_2_baixo_2 aldeao_2_baixo_3",
+                                        "aldeao_2_cima_0 aldeao_2_cima_1 aldeao_2_cima_2 aldeao_2_cima_3",
+                                        "aldeao_2_lado_0 aldeao_2_lado_1 aldeao_2_lado_2 aldeao_2_lado_3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "aldeao_3",
+                         "modo":  "pessoa",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "aldeao_3_baixo_0 aldeao_3_baixo_1 aldeao_3_baixo_2 aldeao_3_baixo_3",
+                                        "aldeao_3_cima_0 aldeao_3_cima_1 aldeao_3_cima_2 aldeao_3_cima_3",
+                                        "aldeao_3_lado_0 aldeao_3_lado_1 aldeao_3_lado_2 aldeao_3_lado_3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "aldeao_0b",
+                         "modo":  "pessoa",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "aldeao_0_baixo_0 aldeao_0_baixo_1 aldeao_0_baixo_2 aldeao_0_baixo_3",
+                                        "aldeao_0_cima_0 aldeao_0_cima_1 aldeao_0_cima_2 aldeao_0_cima_3",
+                                        "aldeao_0_lado_0 aldeao_0_lado_1 aldeao_0_lado_2 aldeao_0_lado_3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "heroi_ataque",
+                         "modo":  "pessoa",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "heroi_baixo_espada_0 heroi_baixo_espada_1 heroi_cima_espada_0 heroi_cima_espada_1 heroi_lado_espada_0 heroi_lado_espada_1",
+                                        "heroi_baixo_golpe_0 heroi_baixo_golpe_1 heroi_cima_golpe_0 heroi_cima_golpe_1 heroi_lado_golpe_0 heroi_lado_golpe_1"
+                                    ],
+                         "alturaRef":  0,
+                         "igual":  "heroi"
+                     },
+                     {
+                         "arquivo":  "bichos_vila",
+                         "modo":  "animacao",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "soldado_0 soldado_1",
+                                        "galinha_0 galinha_1",
+                                        "vaca_0 vaca_1"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "bichos_a",
+                         "modo":  "animacao",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "inimigo_aranha_0 inimigo_aranha_1",
+                                        "inimigo_cuspidora_0 inimigo_cuspidora_1",
+                                        "inimigo_enxame_0 inimigo_enxame_1"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "bichos_b",
+                         "modo":  "animacao",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "inimigo_lobo_0 inimigo_lobo_1",
+                                        "inimigo_matilha_0 inimigo_matilha_1",
+                                        "inimigo_ossada_0 inimigo_ossada_1"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "bichos_c",
+                         "modo":  "animacao",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "inimigo_sombra_0 inimigo_sombra_1",
+                                        "inimigo_esqueleto_0 inimigo_esqueleto_1",
+                                        "inimigo_arqueiro_espectral_0 inimigo_arqueiro_espectral_1",
+                                        "inimigo_conjurador_ossos_0 inimigo_conjurador_ossos_1"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "chefes_a",
+                         "modo":  "animacao",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "inimigo_cavaleiro_caido_0 inimigo_cavaleiro_caido_1",
+                                        "inimigo_varek_0 inimigo_varek_1"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "chefes_b",
+                         "modo":  "cabe",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "inimigo_golem_cinzas_0 inimigo_golem_cinzas_1 guardiao_cristal",
+                                        "- - -"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "sacerdotisa",
+                         "modo":  "cabe",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "- inimigo_sacerdotisa_cinzas_0~inimigo_sacerdotisa_cinzas_1"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "dragao",
+                         "modo":  "animacao",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "dragao_0",
+                                        "dragao_1"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "icones_a",
+                         "modo":  "cabe",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "icone_madeira icone_pedra icone_ouro icone_cristal",
+                                        "icone_abobora icone_nabo icone_trigo icone_pao",
+                                        "icone_ovo icone_leite icone_peixe icone_peixe_dourado"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "icones_b",
+                         "modo":  "cabe",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "icone_semente_abobora icone_semente_nabo icone_semente_trigo icone_truta",
+                                        "icone_ensopado icone_sopa_nabo icone_omelete icone_torta_abobora",
+                                        "icone_peixe_assado icone_banquete+icone_comida coracao_cheio coracao_vazio"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "campo_n1",
+                         "modo":  "esticar",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "campo_n1"
+                                    ]
+                     }
+                 ],
+    "chaos":  [
+                  {
+                      "arquivo":  "tx_coroa_terreno_0",
+                      "sprite":  "coroa_terreno_0",
+                      "agua":  false,
+                      "mistura":  12,
+                      "cor":  [
+                                  92,
+                                  139,
+                                  63
+                              ],
+                      "corte":  0.6,
+                      "contraste":  1.2
+                  },
+                  {
+                      "arquivo":  "tx_coroa_terreno_1",
+                      "sprite":  "coroa_terreno_1",
+                      "agua":  false,
+                      "mistura":  12,
+                      "cor":  [
+                                  169,
+                                  139,
+                                  98
+                              ],
+                      "corte":  1,
+                      "contraste":  1
+                  },
+                  {
+                      "arquivo":  "tx_coroa_terreno_3",
+                      "sprite":  "coroa_terreno_3",
+                      "agua":  true,
+                      "mistura":  12,
+                      "cor":  [
+                                  54,
+                                  144,
+                                  185
+                              ],
+                      "corte":  0.3,
+                      "contraste":  1.7
+                  },
+                  {
+                      "arquivo":  "tx_coroa_terreno_4",
+                      "sprite":  "coroa_terreno_4",
+                      "agua":  false,
+                      "mistura":  4,
+                      "cor":  [
+                                  188,
+                                  185,
+                                  180
+                              ],
+                      "corte":  1,
+                      "contraste":  1
+                  },
+                  {
+                      "arquivo":  "tx_coroa_terreno_5",
+                      "sprite":  "coroa_terreno_5",
+                      "agua":  false,
+                      "mistura":  4,
+                      "cor":  [
+                                  187,
+                                  185,
+                                  180
+                              ],
+                      "corte":  1,
+                      "contraste":  1
+                  },
+                  {
+                      "arquivo":  "tx_pantano_terreno_0",
+                      "sprite":  "pantano_terreno_0",
+                      "agua":  false,
+                      "mistura":  12,
+                      "cor":  [
+                                  57,
+                                  62,
+                                  49
+                              ],
+                      "corte":  1,
+                      "contraste":  1
+                  },
+                  {
+                      "arquivo":  "tx_pantano_terreno_1",
+                      "sprite":  "pantano_terreno_1",
+                      "agua":  false,
+                      "mistura":  12,
+                      "cor":  [
+                                  63,
+                                  65,
+                                  62
+                              ],
+                      "corte":  1,
+                      "contraste":  1
+                  },
+                  {
+                      "arquivo":  "tx_pantano_terreno_2",
+                      "sprite":  "pantano_terreno_2",
+                      "agua":  false,
+                      "mistura":  12,
+                      "cor":  [
+                                  63,
+                                  66,
+                                  59
+                              ],
+                      "corte":  1,
+                      "contraste":  1
+                  },
+                  {
+                      "arquivo":  "tx_pantano_terreno_3",
+                      "sprite":  "pantano_terreno_3",
+                      "agua":  true,
+                      "mistura":  12,
+                      "cor":  [
+                                  46,
+                                  63,
+                                  51
+                              ],
+                      "corte":  0.3,
+                      "contraste":  1.7
+                  },
+                  {
+                      "arquivo":  "tx_pantano_terreno_4",
+                      "sprite":  "pantano_terreno_4",
+                      "agua":  false,
+                      "mistura":  4,
+                      "cor":  [
+                                  64,
+                                  74,
+                                  61
+                              ],
+                      "corte":  1,
+                      "contraste":  1
+                  },
+                  {
+                      "arquivo":  "tx_selo_terreno_4",
+                      "sprite":  "selo_terreno_4",
+                      "agua":  false,
+                      "mistura":  4,
+                      "cor":  [
+                                  59,
+                                  56,
+                                  70
+                              ],
+                      "corte":  1,
+                      "contraste":  1
+                  },
+                  {
+                      "arquivo":  "tx_selo_terreno_5",
+                      "sprite":  "selo_terreno_5",
+                      "agua":  false,
+                      "mistura":  4,
+                      "cor":  [
+                                  49,
+                                  50,
+                                  64
+                              ],
+                      "corte":  1,
+                      "contraste":  1
+                  },
+                  {
+                      "arquivo":  "tx_terreno_0",
+                      "sprite":  "terreno_0",
+                      "agua":  false,
+                      "mistura":  12,
+                      "cor":  [
+                                  51,
+                                  59,
+                                  38
+                              ],
+                      "corte":  0.55,
+                      "contraste":  1.9
+                  },
+                  {
+                      "arquivo":  "tx_terreno_1",
+                      "sprite":  "terreno_1",
+                      "agua":  false,
+                      "mistura":  12,
+                      "cor":  [
+                                  83,
+                                  65,
+                                  51
+                              ],
+                      "corte":  1,
+                      "contraste":  1
+                  },
+                  {
+                      "arquivo":  "tx_terreno_2",
+                      "sprite":  "terreno_2",
+                      "agua":  false,
+                      "mistura":  12,
+                      "cor":  [
+                                  53,
+                                  43,
+                                  36
+                              ],
+                      "corte":  0.6,
+                      "contraste":  1.3
+                  },
+                  {
+                      "arquivo":  "tx_terreno_3",
+                      "sprite":  "terreno_3",
+                      "agua":  true,
+                      "mistura":  12,
+                      "cor":  [
+                                  34,
+                                  54,
+                                  71
+                              ],
+                      "corte":  0.3,
+                      "contraste":  1.7
+                  },
+                  {
+                      "arquivo":  "tx_terreno_4",
+                      "sprite":  "terreno_4",
+                      "agua":  false,
+                      "mistura":  4,
+                      "cor":  [
+                                  68,
+                                  79,
+                                  83
+                              ],
+                      "corte":  1,
+                      "contraste":  1
+                  },
+                  {
+                      "arquivo":  "tx_terreno_5",
+                      "sprite":  "terreno_5",
+                      "agua":  false,
+                      "mistura":  4,
+                      "cor":  [
+                                  63,
+                                  66,
+                                  65
+                              ],
+                      "corte":  1,
+                      "contraste":  1
+                  }
+              ],
+    "pedidoBase":  "Pixel art game sprite sheet for a dark fantasy top-down 3/4 RPG, same art style and pixel size as the reference images. EXACTLY N separate \u003cdesenhos\u003e in a grid of C columns by R rows, evenly spaced, wide empty transparent gaps between them. \u003cdescricao de cada um, fileira por fileira\u003e. FLAT FRONT ELEVATION: symmetric, base one straight horizontal line, no side faces, no corner, no perspective, no isometric. Dark 1-pixel outline, muted earthy palette, chunky readable pixels. Fully transparent background, no ground, no shadow, no text.",
+    "pedidoChao":  "Seamless tileable pixel art ground texture for a dark fantasy top-down RPG, seen from directly above, flat, evenly lit: \u003cmaterial\u003e. Chunky visible pixels, image looks like 192 by 192 pixels enlarged. Low contrast, uniform density everywhere, no objects, no vignette, no shadows, no text."
+}

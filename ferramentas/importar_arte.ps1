@@ -57,6 +57,7 @@ foreach ($n in $fontes.Keys | Where-Object { $_ -match '^terreno_[012]_\d$' }) {
 foreach ($tipo in 0..2) {  # as 4 variantes de cada chão com a mesma cor média
     $variantes = @(0..3 | ForEach-Object { "$Destino\terreno_${tipo}_$_.png" } | Where-Object { Test-Path $_ })
     if ($variantes.Count -gt 1) { [ImportarArte]::Igualar([string[]]$variantes) }
+    if ($variantes.Count -eq 4 -and $fontes["terreno_${tipo}_0"]) { foreach ($v in 4..15) { Copy-Item $variantes[$v % 4] "$Destino\terreno_${tipo}_$v.png" -Force } }  # 1.29: o chão tem 16 pedaços
 }
 
 # ---------- Natureza e objetos que funcionam vistos de cima ----------

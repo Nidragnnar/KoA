@@ -2782,19 +2782,19 @@ void estilos(Lista& l) {
     // Pântano das Cinzas
     Img (*pantano[])(int) = {musgoBrejo, turfa, margemLodo, aguaBrejo, lajesAfundadas};
     for (int t = 0; t < 5; ++t)
-        for (int v = 0; v < 4; ++v) l.emplace_back(std::format("pantano_terreno_{}_{}", t, v), pantano[t](v));
+        for (int v = 0; v < 16; ++v) l.emplace_back(std::format("pantano_terreno_{}_{}", t, v), pantano[t](v % 4));
     for (int v = 0; v < 3; ++v) l.emplace_back(std::format("pantano_arvore_morta_{}", v), salgueiroBrejo(v));
     l.emplace_back("pantano_toco", tocoBrejo());
     for (int v = 0; v < 2; ++v) l.emplace_back(std::format("pantano_arbusto_{}", v), junco(v));
     for (int v = 0; v < 2; ++v) l.emplace_back(std::format("pantano_rocha_{}", v), pedraBrejo(v));
     // Torre do Selo
-    for (int v = 0; v < 4; ++v) l.emplace_back(std::format("selo_terreno_4_{}", v), pisoSelo(v));
-    for (int v = 0; v < 4; ++v) l.emplace_back(std::format("selo_terreno_5_{}", v), paredeSelo(v));
+    for (int v = 0; v < 16; ++v) l.emplace_back(std::format("selo_terreno_4_{}", v), pisoSelo(v % 4));
+    for (int v = 0; v < 16; ++v) l.emplace_back(std::format("selo_terreno_5_{}", v), paredeSelo(v % 4));
     for (int q = 0; q < 3; ++q) l.emplace_back(std::format("selo_tocha_{}", q), tochaSelo(q));
     // Coroa Eterna (a lama vira calçada no Reino Renascido, então não tem versão própria)
     const std::pair<int, Img (*)(int)> coroa[] = {{0, gramaCoroa}, {1, terraCoroa}, {3, aguaCoroa}, {4, calcadaCoroa}, {5, muroCoroa}};
     for (const auto& [t, f] : coroa)
-        for (int v = 0; v < 4; ++v) l.emplace_back(std::format("coroa_terreno_{}_{}", t, v), f(v));
+        for (int v = 0; v < 16; ++v) l.emplace_back(std::format("coroa_terreno_{}_{}", t, v), f(v % 4));
     l.emplace_back("coroa_cristal", cristalCoroa());
 }
 
@@ -3267,7 +3267,7 @@ std::vector<std::pair<std::string, Img>> gerarTodos() {
     const char* nomes[] = {"grama", "terra", "lama", "agua", "calcada", "muro"};
     Img (*tiles[])(int) = {grama, terra, lama, agua, calcada, muro};
     for (int t = 0; t < 6; ++t)
-        for (int v = 0; v < 4; ++v) l.emplace_back(std::format("terreno_{}_{}", t, v), tiles[t](v));
+        for (int v = 0; v < 16; ++v) l.emplace_back(std::format("terreno_{}_{}", t, v), tiles[t](v % 4));  // 1.29: 16 = bloco de 4×4 na arte final
     (void)nomes;
     for (int v = 0; v < 3; ++v) l.emplace_back(std::format("arvore_morta_{}", v), arvoreMorta(v));
     l.emplace_back("toco", toco());

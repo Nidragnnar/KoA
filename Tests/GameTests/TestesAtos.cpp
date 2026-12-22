@@ -176,3 +176,32 @@ TEST(Atos, EstiloVisualDasRegioes) {
         EXPECT_GE(tiles, 8) << estilo << ": pelo menos dois terrenos próprios";
     }
 }
+
+// 1.29: os 16 pedaços de cada chão existem (o bloco emenda de um tile para o outro) e as luzes das obras caem dentro do sprite do nível
+TEST(Estilos, ChaosEmBlocoELuzesDentroDasObras) {
+    const auto texto = ke::fs::lerTexto(std::filesystem::path(PASTA_DATA).parent_path() / "Assets/Sprites/atlas.json");
+    ASSERT_TRUE(texto);
+    const auto atlas = nlohmann::json::parse(*texto);
+    for (int t = 0; t < T_QTD; ++t)
+        for (int v = 0; v < 16; ++v)
+            for (const std::string era : {"", "_e1", "_e2", "_e3"}) {
+                const std::string nome = std::format("terreno_{}_{}{}", t, v, era);
+                EXPECT_TRUE(atlas.contains(nome)) << nome;
+            }
+    const auto dados = nlohmann::json::parse(*ke::fs::lerTexto(std::filesystem::path(PASTA_DATA) / "Buildings/construcoes.json"));
+    int pontos = 0;
+    for (const auto& c : dados["construcoes"]) {
+        if (!c.contains("luzes")) continue;
+        for (const auto& [nivel, lista] : c["luzes"].items()) {
+            const std::string nome = c["aparencia"].get<std::string>() + "_n" + nivel;
+            ASSERT_TRUE(atlas.contains(nome)) << nome;
+            const int d = atlas[nome].value("d", 1);
+            for (const auto& p : lista) {
+                ++pontos;
+                EXPECT_TRUE(p[0].get<int>() > 0 && p[0].get<int>() < atlas[nome]["w"].get<int>() / d) << nome;
+                EXPECT_TRUE(p[1].get<int>() > 0 && p[1].get<int>() < atlas[nome]["h"].get<int>() / d) << nome;
+            }
+        }
+    }
+    EXPECT_GE(pontos, 40);
+}

@@ -21,6 +21,7 @@ Referência visual de tudo que existe hoje: as pranchas em `capturas/catalogo/hu
 6. Depois de colocar os PNGs, rode `.\ferramentas\compilar.ps1 debug`: o atlas é refeito com a arte nova.
 
 > Pacotes desenhados maiores (ex.: 128 px por objeto, 112 px por quadro de personagem) entram com `.\ferramentas\importar_arte.ps1 -Origem <pasta do pacote>`: ele corta a margem, reduz para o dobro do tamanho da tabela, põe o contorno e iguala a cor das variantes de chão.
+> Pranchas com vários desenhos numa imagem (fundo transparente) entram com `.\ferramentas\importar_pranchas.ps1 -Origem <pasta>`; o que há em cada prancha fica em `arte_fonte/higgsfield.json`.
 
 ## 3. O que desenhar
 
@@ -28,18 +29,18 @@ Os tamanhos das tabelas estão em **unidades**. O PNG tem o dobro: 32×48 vira 6
 
 Quando a tabela diz "N quadros", são N arquivos numerados a partir de 0 (por exemplo `tocha_0`, `tocha_1`, `tocha_2`).
 
-### Chão (16×16 unidades = 32×32 px, 4 variantes cada)
+### Chão (16×16 unidades = 32×32 px, 16 pedaços cada)
 
-Os tiles se repetem lado a lado, então as bordas de cada tile precisam emendar com ele mesmo (padrão sem costura). As 4 variantes são o mesmo chão com pequenas diferenças, para o mapa não parecer repetido. As bordas irregulares entre um chão e outro o jogo faz sozinho.
+Desde a 1.29, cada chão é uma textura de 128×128 px sem costura, cortada em 4×4 pedaços: `terreno_0_0` a `terreno_0_3` são a primeira fileira, `terreno_0_4` a `terreno_0_7` a segunda, e assim por diante. O jogo monta o bloco de novo no mapa, e por isso pedras e tijolos podem passar de um pedaço para o outro. Quem tem só a textura inteira pode usar `importar_pranchas.ps1`, que corta e emenda as bordas. As bordas irregulares entre um chão e outro o jogo faz sozinho.
 
 | Arquivos | O que é |
 |---|---|
-| `terreno_0_0` a `terreno_0_3` | Grama |
-| `terreno_1_0` a `terreno_1_3` | Terra batida (as trilhas) |
-| `terreno_2_0` a `terreno_2_3` | Lama (a estrada; vira calçada no Reino Renascido) |
-| `terreno_3_0` a `terreno_3_3` | Água (as 4 são os quadros da animação: a mesma água, com as ondas andando) |
-| `terreno_4_0` a `terreno_4_3` | Calçada de pedra (a praça) |
-| `terreno_5_0` a `terreno_5_3` | Muro de pedra caído (sólido) |
+| `terreno_0_0` a `terreno_0_15` | Grama |
+| `terreno_1_0` a `terreno_1_15` | Terra batida (as trilhas) |
+| `terreno_2_0` a `terreno_2_15` | Lama (a estrada; vira calçada no Reino Renascido) |
+| `terreno_3_0` a `terreno_3_15` | Água (um bloco de 2×2 pedaços em 4 quadros: 0 a 3 o primeiro quadro, 4 a 7 o segundo...) |
+| `terreno_4_0` a `terreno_4_15` | Calçada de pedra (a praça) |
+| `terreno_5_0` a `terreno_5_15` | Muro de pedra caído (sólido) |
 
 ### Natureza
 

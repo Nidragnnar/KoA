@@ -35,7 +35,8 @@ public:
     const ke::SpriteRegion& comEstilo(const std::string& estilo, const std::string& nome, int era);
 
 private:
-    using TabelaTiles = std::array<std::array<const ke::SpriteRegion*, 4>, T_QTD>;  // [terreno][variante]; nullptr = sem versão própria
+    static constexpr int VARIANTES_CHAO = 16;  // 1.29: um bloco de 4×4 tiles que se emendam (a água: bloco de 2×2 em 4 quadros)
+    using TabelaTiles = std::array<std::array<const ke::SpriteRegion*, VARIANTES_CHAO>, T_QTD>;  // [terreno][variante]; nullptr = sem versão própria
     const TabelaTiles& tilesDoEstilo(const std::string& estilo);
     // 1.21: recortes das bordas entre chãos, [terreno][recorte] (nullptr = não tem)
     using Bordas = std::array<std::array<const ke::SpriteRegion*, 16>, T_QTD>;
@@ -48,7 +49,7 @@ private:
     std::string nevoaChave_;
 
     ke::ResourceManager& rec_;
-    std::array<std::array<std::array<const ke::SpriteRegion*, 4>, 4>, T_QTD> tiles_{};  // [terreno][variante][era]
+    std::array<std::array<std::array<const ke::SpriteRegion*, 4>, VARIANTES_CHAO>, T_QTD> tiles_{};  // [terreno][variante][era]
     std::unordered_map<std::string, std::array<const ke::SpriteRegion*, 4>> cacheEra_;
     std::unordered_map<std::string, TabelaTiles> tilesEstilo_;
     std::unordered_map<std::string, const ke::SpriteRegion*> cacheEstilo_;  // "estilo|nome" -> sprite próprio (nullptr = não tem)

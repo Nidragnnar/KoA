@@ -129,10 +129,10 @@ Tamanho: os personagens do jogo têm 16×24 px; a folha sugere o mesmo tamanho, 
 - **Etapa 1** (diagnóstico): feita.
 - **Etapa 2** (caminhos e bordas entre chãos): feita na versão 1.21; detalhes em `docs/ARQUITETURA.md`. Comparação em `capturas/catalogo/valdren_etapa2_antes_depois.png`. Ficou para as etapas seguintes: o píer (o caminho do sul já chega na margem), a fonte no centro da praça (hoje o poço vira fonte na era 2) e os sprites novos.
 - **Etapa 3** (praça, castelo, casas e píer): feita na versão 1.22; detalhes em `docs/ARQUITETURA.md`. A fonte no centro da praça continua sendo o poço, que vira fonte na era 2 (mudá-lo de lugar mexeria no fragmento do poço).
-- **Etapa 4** (vegetação e cena): feita na versão 1.23; detalhes em `docs/ARQUITETURA.md`. Pendente: a arte do NidraIA dos pinheiros, da árvore de outono, do tronco, da horta velha e do espantalho (faltou memória; hoje estão procedurais).
+- **Etapa 4** (vegetação e cena): feita na versão 1.23; detalhes em `docs/ARQUITETURA.md`. A arte final dos pinheiros, da árvore de outono, do tronco, da horta velha e do espantalho entrou na 1.29.
 - **Etapa 5** (luz e atmosfera): feita na versão 1.24; detalhes em `docs/ARQUITETURA.md`.
 - **Etapa 6** (moradores e animais): feita na versão 1.25; detalhes em `docs/ARQUITETURA.md`.
 - **Etapa 7** (estágios das eras): feita na versão 1.26; detalhes em `docs/ARQUITETURA.md`.
 - **Etapa 8** (revisão final): feita na versão 1.27. Caminhos conferidos nas quatro eras e com os 16 saves reais de versões antigas; o herdeiro não acorda preso. Desempenho: só foi medido com outros jogos abertos no computador (veja `docs/ARQUITETURA.md`); falta uma medida com o computador livre.
 
-Com a etapa 8, o plano de Valdren está completo. Ficaram para depois: a arte do NidraIA de algumas peças (hoje procedurais), a medida de desempenho com o computador livre e a folha de personagens (seção 8).
+Com a etapa 8, o plano de Valdren está completo. Na 1.29 a arte inteira foi refeita no Higgsfield. Ficaram para depois: a medida de desempenho com o computador livre e a folha de personagens (seção 8).
