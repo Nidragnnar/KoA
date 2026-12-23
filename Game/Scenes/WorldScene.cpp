@@ -1102,6 +1102,7 @@ void WorldScene::tratarEventos() {
             break;
         case EventoJogo::Tipo::EraMudou:
             nomeEra_ = e.texto;
+            eraAnunciada_ = std::clamp(e.quantidade, 0, 3);
             tituloEra_ = 5.0f;
             flash_ = 1.0f;
             cam_.tremor = 2.0f;
@@ -1138,12 +1139,17 @@ void WorldScene::tratarEventos() {
         case EventoJogo::Tipo::EventoRaro:
             hud_.aviso(e.texto, e.alvo == "lua_sangue" ? cor::ruim : cor::ouro);
             flash_ = std::max(flash_, 0.3f);
+            if (const EventoDef* ev = mundo_.eventoHoje(); ev && ev->id == e.alvo) cartao_ = {"evento_" + ev->id, ev->nome, "", 6.0f};
             ke::log::info("acontecimento: {}", e.alvo);
             break;
         case EventoJogo::Tipo::Festival:
             hud_.aviso(e.texto, cor::ouro);
             flash_ = std::max(flash_, 0.4f);
+            cartao_ = {"festival", ctx_.dados.estacoes.festival.nome, "", 6.0f};
             ke::log::info("festival começou (dia {})", mundo_.relogio.dia);
+            break;
+        case EventoJogo::Tipo::Cartao:
+            cartao_ = {e.alvo, e.texto, e.recurso, 6.0f};
             break;
         case EventoJogo::Tipo::AbrirEscolha:
             if (ctx_.dados.escolhas.contains(e.alvo)) {
@@ -1437,6 +1443,7 @@ void WorldScene::atualizar(double dtD) {
     }
     tituloRegiao_ = std::max(0.0f, tituloRegiao_ - dt);
     tituloEra_ = std::max(0.0f, tituloEra_ - dt);
+    if (pilha_.empty()) cartao_.tempo = std::max(0.0f, cartao_.tempo - dt);  // espera o painel fechar
     if (tituloEra_ <= 0.0f) tituloNovo_ = std::max(0.0f, tituloNovo_ - dt);  // o título espera a era terminar de ser anunciada
     // Música: a era do reino no vilarejo; trilha de perigo na floresta e na cripta
     ctx_.app.audio().definir(mundo_.noVilarejo() ? (mundo_.coroaEterna() ? 4.0f : mundo_.reino.eraVisual) : static_cast<float>(mundo_.eraEm(mundo_.jogador.pos)),
@@ -1618,9 +1625,21 @@ void WorldScene::renderizar(float) {
     hud_.combate(r, mundo_, tempo_);
     if (tituloEra_ > 0.0f) {
         const float a = std::min(1.0f, std::min(tituloEra_, 5.0f - tituloEra_) * 1.5f);
-        r.retangulo({0, 130}, {640, 60}, {0.02f, 0.02f, 0.03f, 0.55f * a});
-        f.desenharCentralizado(r, "Uma nova era começa", {320, 145}, {cor::texto.r, cor::texto.g, cor::texto.b, a}, true, 2);
-        f.desenharCentralizado(r, nomeEra_, {320, 168}, {cor::ouro.r, cor::ouro.g, cor::ouro.b, a}, true, 4);
+        // 1.31: a vista do reino na era que começa, em cima do nome dela
+        const float d = hud_.cena(r, std::format("era_{}", eraAnunciada_), {200, 34}, {240, 135}, a) ? 48.0f : 0.0f;
+        r.retangulo({0, 130 + d}, {640, 60}, {0.02f, 0.02f, 0.03f, 0.55f * a});
+        f.desenharCentralizado(r, "Uma nova era começa", {320, 145 + d}, {cor::texto.r, cor::texto.g, cor::texto.b, a}, true, 2);
+        f.desenharCentralizado(r, nomeEra_, {320, 168 + d}, {cor::ouro.r, cor::ouro.g, cor::ouro.b, a}, true, 4);
+    }
+    if (cartao_.tempo > 0.0f && pilha_.empty() && tituloEra_ <= 0.0f) {
+        const float a = std::min(1.0f, std::min(cartao_.tempo, 6.0f - cartao_.tempo) * 2.0f);
+        const float alt = cartao_.legenda.empty() ? 18.0f : 29.0f;
+        const glm::vec2 p{386, 190};
+        if (hud_.cena(r, cartao_.cena, p, {240, 135}, a)) {
+            r.retangulo({p.x, p.y + 135 - alt}, {240, alt}, {0.03f, 0.02f, 0.02f, 0.72f * a});
+            f.desenharCentralizado(r, cartao_.titulo, {p.x + 120, p.y + 144 - alt}, cor::ouro * glm::vec4(1, 1, 1, a), true, 2);
+            if (!cartao_.legenda.empty()) f.desenharCentralizado(r, cartao_.legenda, {p.x + 120, p.y + 127}, cor::texto * glm::vec4(1, 1, 1, a));
+        }
     }
     if (tituloRegiao_ > 0.0f) {
         const float a = std::min(1.0f, tituloRegiao_);
@@ -1643,7 +1662,7 @@ void WorldScene::renderizar(float) {
         if (const PistaDef* p = ctx_.dados.lore.pista(leitura_)) hud_.leitura(r, *p);
         else if (const FinalCoroa* c = mundo_.coroaAtual(); c && leitura_ == "epilogo") {  // 1.18: o epílogo da Quinta Era
             PistaDef ep;
-            ep.id = "epilogo";
+            ep.id = "coroa_" + mundo_.finalDaQueda();  // 1.31: a tela do final
             ep.titulo = c->nome;
             ep.texto = c->epilogo;
             hud_.leitura(r, ep);

@@ -116,10 +116,16 @@ int main(int argc, char** argv) {
     std::ofstream(saida / "atlas.json") << j.dump(1);
 
     // Ícone: PNG para a janela e .ico (com PNG dentro) para o executável
-    const gen::Img icone = gen::iconeCoroa(64);
+    // 1.31: com arte importada em Assets/Arte/app/icone_<lado>.png, ela vale no lugar da procedural
+    auto lerIcone = [&](int lado) {
+        gen::Img i = gen::iconeCoroa(lado);
+        importar(pastaArte / "app", std::format("icone_{}", lado), i);
+        return i;
+    };
+    const gen::Img icone = lerIcone(64);
     gravarPng(fs::absolute(saida).parent_path() / "UI" / "icone.png", icone);
     std::vector<unsigned char> png256;
-    const gen::Img grande = gen::iconeCoroa(256);
+    const gen::Img grande = lerIcone(256);
     stbi_write_png_to_func([](void* ctx, void* dados, int n) {
         auto* v = static_cast<std::vector<unsigned char>*>(ctx);
         v->insert(v->end(), static_cast<unsigned char*>(dados), static_cast<unsigned char*>(dados) + n);

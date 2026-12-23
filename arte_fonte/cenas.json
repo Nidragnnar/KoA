@@ -1,0 +1,41 @@
+{
+  "_como_funciona": "Ilustrações da interface (1.31), geradas no Higgsfield e recortadas por ferramentas/importar_cenas.ps1. grades: pranchas em colunas x linhas (cenas 480x270 e, em 'mini', também 128x72; retratos 136x136 e 72x72). '-' pula a célula.",
+  "telas": [
+    { "arquivo": "titulo", "nome": "era_0" },
+    { "arquivo": "era_1", "nome": "era_1" },
+    { "arquivo": "era_2", "nome": "era_2" },
+    { "arquivo": "era_3", "nome": "era_3" },
+    { "arquivo": "coroa_aprisionar", "nome": "coroa_aprisionar" },
+    { "arquivo": "coroa_unir", "nome": "coroa_unir" },
+    { "arquivo": "coroa_destruir", "nome": "coroa_destruir" }
+  ],
+  "cenas": [
+    { "arquivo": "decisoes_a", "nomes": ["decisao_lenhadores", "decisao_refugiados", "decisao_nobre_isencao", "decisao_disputa_campo"] },
+    { "arquivo": "decisoes_b", "nomes": ["decisao_panelaco", "decisao_desvio", "decisao_pregadores", "decisao_corvin"] },
+    { "arquivo": "escolhas", "nomes": ["escolha_golem_cinzas", "escolha_sacerdotisa", "escolha_chama_final", "queda"] },
+    { "arquivo": "pistas_a", "nomes": ["pista_ordem_chamuscada", "pista_lapide_rainha", "pista_inscricao_poco", "pista_diario_soldado"] },
+    { "arquivo": "pistas_b", "nomes": ["pista_juramento_hadrian", "pista_carta_selada", "pista_carta_pregador", "pista_diario_iniciado"] },
+    { "arquivo": "pistas_c", "nomes": ["pista_memoria_biblioteca", "pista_genealogia_queimada", "casamento", "nascimento"] },
+    { "arquivo": "reino", "nomes": ["coroacao", "manha", "batalha", "desmaio"] },
+    { "arquivo": "terras_a", "mini": true, "nomes": ["regiao_floresta", "regiao_cripta", "regiao_minas", "regiao_pantano"] },
+    { "arquivo": "terras_b", "mini": true, "nomes": ["regiao_torre", "aldeia_vau_cinzento", "aldeia_pedra_alta", "aldeia_ermo_velas"] },
+    { "arquivo": "destinos", "nomes": ["destino_ruinas_vale", "destino_biblioteca", "destino_fortaleza", "destino_oculto"] },
+    { "arquivo": "alas_a", "mini": true, "nomes": ["ala_tesouro", "ala_quartel", "ala_jardim", "ala_celeiro"] },
+    { "arquivo": "alas_b", "mini": true, "nomes": ["ala_biblioteca", "ala_salao", "conselho", "guilda"] },
+    { "arquivo": "oficinas", "nomes": ["forja", "cozinha", "mercado", "cronicas"] },
+    { "arquivo": "estacoes", "nomes": ["estacao_primavera", "estacao_verao", "estacao_outono", "estacao_inverno"] },
+    { "arquivo": "noites", "nomes": ["evento_lua_sangue", "evento_aurora", "evento_meteoros", "festival"] }
+  ],
+  "retratos": [
+    { "arquivo": "retratos_c", "nomes": ["lider_anoes", "lider_ordem", "lider_culto", "conjuge_anoes", "conjuge_ordem", "conjuge_culto", "kael", "ysolde", "tomas", "garrick", "lira", "dunstan"] },
+    { "arquivo": "retratos_d", "nomes": ["lanceiros", "arqueiros", "cavaleiros", "nobre", "varek", "sacerdotisa_cinzas", "cavaleiro_caido", "golem_cinzas", "menino", "menina", "principe", "heroina"] },
+    { "arquivo": "retratos_e", "nomes": ["faminto", "bardo", "desertor", "mercenarios_floresta", "mercenarios_minas", "curandeira", "vau_cinzento", "pedra_alta", "ermo_velas", "bandido", "rei_velho", "rainha_velha"] }
+  ],
+  "minis_de": ["bram", "corvin", "edda", "heroi", "maelis", "oswin", "tilda"],
+  "icones": [
+    { "arquivo": "reliquias", "colunas": 4, "linhas": 3, "lado": 64, "nomes": ["selo_aldric", "lamina_hadrian", "escudo_vigias", "calice_colheita", "moeda_rei", "diario_rainha", "mapa_torre", "fragmento_selo", "coroa_ferro", "olho_chama", "ampulheta", "-"] },
+    { "arquivo": "equipamentos", "colunas": 4, "linhas": 3, "lado": 44, "nomes": ["espada_enferrujada", "espada_ferro", "espada_aco", "espada_linhagem", "espada_cristal", "lamina_chama", "roupa_exilio", "gibao", "cota_malha", "armadura_cavaleiro", "couraca_cristal", "-"] }
+  ],
+  "simbolos": { "arquivo": "simbolos", "colunas": 4, "linhas": 2, "nomes": ["coroa", "leao", "dragao", "chama", "arvore", "espada", "torre", "lua"] },
+  "brasao": { "arquivo": "heraldica", "escudos": ["classico", "redondo", "pontudo", "quadrado"], "trave": 0.05 }
+}

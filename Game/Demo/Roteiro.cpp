@@ -169,6 +169,15 @@ void Roteiro::naTitulo(TitleScene& t) {
         case 76:
         case 101:
         case 126: in.simularToque(SDL_SCANCODE_ESCAPE); return;
+        case 127:
+        case 129:
+        case 131: {  // 1.31: o fundo do título em cada era
+            const int era = (quadro_ - 125) / 2;
+            t.mostrarEra(era);
+            capturar(std::format("09e_titulo_era_{}", era));
+            return;
+        }
+        case 133: t.mostrarEra(0); return;
         case 128:
         case 130:
         case 132:
@@ -722,6 +731,10 @@ void Roteiro::noMundo(WorldScene& cena) {
                 w.posicionarMoradores();
                 w.jogador.pos = {33 * 16 + 8, 25 * 16 + 12};
                 w.jogador.dir = Direcao::Cima;
+            }
+            if (quadro_ == 150) {
+                verificar(cena.cartao() == "festival", "o cartão do festival aparece quando ele começa");
+                capturar("37b_cartao_festival");
             }
             if (quadro_ == 720) {  // uns 12 s: tempo de todo mundo atravessar o vilarejo a pé
                 int naFesta = 0;
@@ -1309,7 +1322,7 @@ void Roteiro::noMundo(WorldScene& cena) {
                 verificar(w.inventario.quantidade("sopa_nabo") == 1 && w.inventario.quantidade("nabo") == 0, "cozinhou a sopa com os 2 nabos");
                 capturar("75_cozinha");
             }
-            if (quadro_ == 30) in.simularClique(ke::BotaoMouse::Esquerdo, {320, 283});  // botão "comer agora"
+            if (quadro_ == 30) in.simularClique(ke::BotaoMouse::Esquerdo, {492, 281});  // botão "comer agora"
             if (quadro_ == 40) verificar(w.jogador.vida == vidaAntes_ + 40, std::format("o botão comer cura (+{} de vida)", w.jogador.vida - vidaAntes_));
             if (quadro_ == 45) in.simularClique(ke::BotaoMouse::Esquerdo, {200, 250});  // clique no banquete: cozinha
             if (quadro_ == 55) {
@@ -1758,8 +1771,31 @@ void Roteiro::noMundo(WorldScene& cena) {
                 capturar("102_cronicas_reinados");
             }
             if (quadro_ == 96) in.simularToque(SDL_SCANCODE_ESCAPE);
-            if (quadro_ == 104) {
-                verificar(cena.pilha().empty(), "Esc fecha as Crônicas");
+            if (quadro_ == 104) verificar(cena.pilha().empty(), "Esc fecha as Crônicas");
+            // 1.31: com os painéis fechados aparece o cartão da coroa; quem reina com nome de mulher tem figura própria
+            if (quadro_ == 150) {
+                verificar(cena.cartao() == "coroacao", "o cartão da sucessão aparece no canto");
+                capturar("102b_cartao_coroacao");
+            }
+            if (quadro_ == 152) {
+                nomeAntes_ = w.herdeiro().nome;
+                w.linhagem.membro(w.linhagem.atual)->nome = "Petra";
+                in.simularToque(SDL_SCANCODE_Y);
+            }
+            if (quadro_ == 162) {
+                verificar(w.herdeira(), "Petra é a herdeira");
+                capturar("102c_familia_herdeira");
+            }
+            if (quadro_ == 164) in.simularToque(SDL_SCANCODE_ESCAPE);
+            if (quadro_ == 174) cena.abrirForja();
+            if (quadro_ == 182) {
+                verificar(cena.forjaAberta(), "a forja abre");
+                capturar("102e_forja");
+            }
+            if (quadro_ == 184) in.simularToque(SDL_SCANCODE_ESCAPE);
+            if (quadro_ == 560) capturar("102d_herdeira_no_mundo");  // o título e o cartão já saíram da frente
+            if (quadro_ == 562) {
+                w.linhagem.membro(w.linhagem.atual)->nome = nomeAntes_;
                 proxima();
             }
             return;

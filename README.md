@@ -105,6 +105,8 @@ A 1.29.1 trouxe o modo `--medir` (custo de cada quadro), levou a meta de 100 qua
 A 1.30 refez a interface: letra nova e nítida (Jersey 10, licença OFL), molduras de madeira e bronze, o brasão da linhagem na tela, a grade de obras
 com o desenho de cada uma, retratos pintados dos moradores, e a cor da era só no mundo (os painéis ficam legíveis em qualquer era).
 A 1.30.1 deu 4 figuras de mulher ao povo, escolhidas de acordo com o nome, e refez a Irmã Maelis, que aparecia no mapa como um homem de barba.
+A 1.31 pôs ilustrações nas telas: a vista do reino no título (muda com a era do save), os três finais, a cena do dia no relatório da manhã, as decisões do
+conselho, os fragmentos da Queda, as regiões, as alas e as lojas. Também deu rosto a líderes, aventureiros, cônjuges e filhos, figura própria à herdeira e arte nova aos brasões.
 
 As 8 fases do plano de arquitetura da 1.0 estão feitas:
 

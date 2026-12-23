@@ -77,7 +77,9 @@ struct EventoJogo {
         // 1.16
         Esquivou, GolpeCarregado, Tiro, FaseChefe, Queimou,
         // 1.19
-        Cambaleou, ChefePrepara, GolpeChefe
+        Cambaleou, ChefePrepara, GolpeChefe,
+        // 1.31: uma ilustração no canto por alguns segundos (alvo = cena, texto = título, recurso = legenda)
+        Cartao
     };
     Tipo tipo;
     glm::vec2 pos{0.0f};
@@ -401,6 +403,7 @@ public:
     Linhagem linhagem;
     void iniciarLinhagem();  // jogo novo e saves de antes da família: o fundador, primeira geração
     const Membro& herdeiro() const;
+    bool herdeira() const;  // 1.31: quem reina é mulher (pelo nome): escolhe a figura do herói
     EfeitosTracos efeitosHerdeiro() const;
     void aplicarTracos();  // a vida máxima de quem reina
     int afinidadeCom(const std::string& npc) const;

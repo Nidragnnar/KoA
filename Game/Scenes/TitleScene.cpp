@@ -25,6 +25,7 @@ TitleScene::TitleScene(Contexto& ctx) : ctx_(ctx), rend_(ctx.app.recursos()) {
 
 void TitleScene::lerResumos() {
     maisRecente_.clear();
+    eraTitulo_ = 0;
     double maisNovo = -1.0;
     for (int i = 0; i < 3; ++i) {
         resumos_[i] = {};
@@ -44,7 +45,7 @@ void TitleScene::lerResumos() {
         std::error_code ec;
         const auto quando = std::filesystem::last_write_time(ctx_.saves->pasta() / SLOTS[i] / "metadata.json", ec);
         const double t = ec ? 0.0 : static_cast<double>(quando.time_since_epoch().count());
-        if (t > maisNovo) maisNovo = t, maisRecente_ = SLOTS[i];
+        if (t > maisNovo) maisNovo = t, maisRecente_ = SLOTS[i], eraTitulo_ = std::clamp(static_cast<int>(d->eraVisual + 0.5f), 0, 3);
     }
 }
 
@@ -141,6 +142,7 @@ void TitleScene::atualizar(double dtD) {
         if (in.pressionou(SDL_SCANCODE_ESCAPE)) ctx_.app.parar();
     }
 
+    if (fundoIlustrado()) return;
     // Passeio lento pela vila, do castelo para a praça e de volta
     const glm::vec2 a{500, 130}, b{460, 330};
     cam_.posicionar(glm::mix(a, b, 0.5f + 0.5f * std::sin(tempo_ * 0.05f)));
@@ -157,9 +159,9 @@ void TitleScene::atualizar(double dtD) {
     part_.atualizar(dt);
 }
 
-void TitleScene::renderizar(float) {
-    ke::Renderer2D& r = ctx_.app.renderer();
-    const ke::BitmapFont& f = ctx_.app.fonte();
+const ke::Texture* TitleScene::fundoIlustrado() const { return ctx_.app.recursos().textura(std::format("Assets/UI/telas/era_{}.png", eraTitulo_)); }
+
+void TitleScene::desenharVila(ke::Renderer2D& r) {
     luz_.comecar(fundo_.relogio.luzAmbiente());
     r.comecar(cam_.projecao());
     rend_.desenharLuzes(r, fundo_, cam_, tempo_);
@@ -172,14 +174,36 @@ void TitleScene::renderizar(float) {
     r.definirMistura(ke::Mistura::Normal);
     r.terminar();
     ctx_.app.tela().aplicarCor(grade(), tempo_);
+}
+
+void TitleScene::renderizar(float) {
+    ke::Renderer2D& r = ctx_.app.renderer();
+    const ke::BitmapFont& f = ctx_.app.fonte();
+    const ke::Texture* fundo = fundoIlustrado();
+    if (!fundo) desenharVila(r);
 
     r.comecar(glm::ortho(0.0f, 640.0f, 360.0f, 0.0f, -1.0f, 1.0f));
-    r.retangulo({0, 0}, {640, 360}, {0.03f, 0.03f, 0.04f, 0.25f});
-    for (int i = 0; i < 60; ++i) r.retangulo({0, 300.0f + i}, {640, 1}, {0.02f, 0.02f, 0.03f, i / 60.0f * 0.8f});
+    if (fundo) {
+        r.quad(*fundo, {0, 0}, {640, 360}, {0, 0, 1, 1});
+        // Sombra atrás do nome (os céus claros pedem mais) e atrás do menu, à esquerda
+        const float forca = eraTitulo_ == 0 ? 0.25f : 0.62f;
+        for (int i = 0; i < 150; ++i) r.retangulo({0, static_cast<float>(i)}, {640, 1}, {0.03f, 0.03f, 0.05f, (1.0f - i / 150.0f) * forca});
+        for (int i = 0; i < 130; ++i) r.retangulo({i * 2.0f, 0}, {2, 360}, {0.02f, 0.02f, 0.03f, (1.0f - i / 130.0f) * forca});
+        // Cinza caindo nas eras escuras; na Alta Fantasia, centelhas subindo
+        if (eraTitulo_ != 2)
+            for (int i = 0; i < 70; ++i) {
+                const float vx = 6.0f + i % 5 * 2.5f, vy = 9.0f + i % 7 * 2.0f;
+                const float x = std::fmod(i * 97.3f + tempo_ * vx, 660.0f) - 10.0f, y = std::fmod(i * 53.7f + tempo_ * vy, 370.0f) - 5.0f;
+                const float tam = i % 6 == 0 ? 1.5f : 1.0f;
+                if (eraTitulo_ == 3) r.retangulo({x, 360.0f - y}, {tam, tam}, {0.55f, 0.85f, 1.0f, 0.35f + 0.3f * std::sin(tempo_ * 2.0f + i)});
+                else r.retangulo({x, y}, {tam, tam}, {0.72f, 0.7f, 0.68f, eraTitulo_ == 0 ? 0.55f : 0.2f});
+            }
+    } else r.retangulo({0, 0}, {640, 360}, {0.03f, 0.03f, 0.04f, 0.25f});
+    for (int i = 0; i < 60; ++i) r.retangulo({0, 300.0f + i}, {640, 1}, {0.02f, 0.02f, 0.03f, i / 60.0f * (fundo ? 0.55f : 0.8f)});
     const float brilho = 0.85f + 0.15f * std::sin(tempo_ * 1.5f);
-    f.desenharCentralizado(r, "KINGDOM OF ASHES", {320, 80}, {cor::ouro.r * brilho, cor::ouro.g * brilho, cor::ouro.b * brilho, 1}, true, 6);
-    f.desenharCentralizado(r, "The Last Crown", {320, 112}, cor::texto, true, 3);
-    f.desenharCentralizado(r, "— O último herdeiro retorna às terras das cinzas —", {320, 136}, cor::apagado);
+    f.desenharCentralizado(r, "KINGDOM OF ASHES", {320, 46}, {cor::ouro.r * brilho, cor::ouro.g * brilho, cor::ouro.b * brilho, 1}, true, 6);
+    f.desenharCentralizado(r, "The Last Crown", {320, 78}, cor::texto, true, 3);
+    f.desenharCentralizado(r, "— O último herdeiro retorna às terras das cinzas —", {320, 100}, cor::texto);
 
     // Uma camada por vez: opções/controles, espaços de save ou o menu principal
     const bool menu = slots_ == Slots::Fechado && !telaOpcoes_.aberta();
@@ -190,12 +214,13 @@ void TitleScene::renderizar(float) {
         for (size_t i = 0; i < ops.size(); ++i) {
             const bool s = static_cast<int>(i) == sel_;
             const float y = 186.0f + i * 20.0f;
-            cliques_.area({250, y - 9}, {140, 18}, static_cast<int>(i));
+            const float xm = fundo ? 24.0f : 250.0f;  // com a ilustração, o menu fica à esquerda, fora do castelo
+            cliques_.area({xm, y - 9}, {140, 18}, static_cast<int>(i));
             if (s) {
-                r.retangulo({250, y - 8}, {140, 16}, {0.45f, 0.36f, 0.22f, 0.45f});
-                r.contorno({250, y - 8}, {140, 16}, cor::borda);
+                r.retangulo({xm, y - 8}, {140, 16}, {0.45f, 0.36f, 0.22f, 0.45f});
+                r.contorno({xm, y - 8}, {140, 16}, cor::borda);
             }
-            f.desenharCentralizado(r, ops[i], {320, y}, s ? cor::ouro : cor::texto, true, 2);
+            f.desenharCentralizado(r, ops[i], {xm + 70, y}, s ? cor::ouro : cor::texto, true, 2);
         }
     } else {
         const glm::vec2 p{150, 170}, s{340, 130};

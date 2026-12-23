@@ -94,6 +94,8 @@ public:
     // 1.15: a Guarda Real. Linhas: "p:<esq>" posto, "t:" treinar, "r:" reforçar, "d:" dispensar, "f:<tipo>" formar (ids = índice)
     std::vector<std::string> acoesGuarda(const World& w) const;
     void painelGuarda(ke::Renderer2D& r, const World& w, int sel, int confirmar, float tempo);
+    // 1.31: ilustração de Assets/UI/cenas/<nome>.png (480×270 px = 240×135 na tela), sem escala: se `tam` for menor, mostra o meio
+    bool cena(ke::Renderer2D& r, const std::string& nome, glm::vec2 pos, glm::vec2 tam, float alfa = 1.0f);
     void abasLivro(ke::Renderer2D& r, const std::vector<std::string>& nomes, const std::vector<std::string>& teclas, int ativa);
     // Dicas ao passar o mouse: as áreas entram enquanto a interface é desenhada; a dica vai por cima de tudo no fim
     void areaDica(glm::vec2 pos, glm::vec2 tam, std::string texto) { dicas_.push_back({pos, pos + tam, std::move(texto)}); }
@@ -119,6 +121,9 @@ private:
     float fita(ke::Renderer2D& r, float x, float y, const std::string& texto, glm::vec4 lado, bool direita = false, const std::string& nomeTecla = "",
                float alfa = 1.0f);
     bool retrato(ke::Renderer2D& r, const std::string& nome, glm::vec2 pos, float lado);  // Assets/UI/retratos/<nome>.png; false = não existe
+    bool item(ke::Renderer2D& r, const std::string& id, glm::vec2 pos);  // Assets/UI/itens/<id>.png (relíquias e equipamentos)
+    void colunaCena(ke::Renderer2D& r, const std::string& nome, glm::vec2 pos, const std::string& texto);  // cena com um texto embaixo
+    std::string retratoDe(const World& w, const Membro& m) const;  // o rosto de alguém da família
     void rodapeTeclas(ke::Renderer2D& r, const std::string& texto, float y);
     bool barraEmbaixo(const World& w) const;  // há barra de chefe ou de batalha no pé da tela
 

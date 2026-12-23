@@ -361,7 +361,7 @@ Os quatro estágios do plano casam com as quatro eras que o jogo já tinha (a co
 - **Cor dos chãos:** cada textura é levada a uma cor média (`cor` no JSON) entre a do chão antigo e a da textura nova, para a mudança não clarear demais a era das cinzas.
 - **Luzes das obras nos dados:** `luzes` em `Data/Buildings/construcoes.json` dá, por nível, os pontos do sprite que brilham à noite (janelas, a fornalha da forja, o cristal da torre). Substitui as posições fixas do código e o campo `janelas`. As bandeiras do castelo (`bandeirasCastelo`) foram realinhadas à arte nova.
 - **Teste:** `Estilos.ChaosEmBlocoELuzesDentroDasObras` confere os 16 pedaços de cada chão em toda era e se as luzes caem dentro do sprite.
-- **Continuam procedurais:** brasões, panos e símbolos (são máscaras que recebem as cores da linhagem), os estandartes e o mastro (o pano se encaixa neles por código), a luz e a sombra.
+- **Continuam procedurais:** os brasões, panos e símbolos até a 1.30 (na 1.31 viraram máscaras importadas, que seguem recebendo as cores da linhagem), os estandartes e o mastro (o pano se encaixa neles por código), a luz e a sombra.
 
 ## Medir o desempenho (versão 1.29.1)
 
@@ -385,3 +385,14 @@ Os quatro estágios do plano casam com as quatro eras que o jogo já tinha (a co
 - **Obras em grade:** `Hud::COLUNAS_OBRAS` colunas; A/D anda uma obra e W/S uma fileira. O desenho é o sprite de nível 1 da obra. `efeitosDaObra` traduz os efeitos para a língua do jogador; os internos (`nivel_guilda`...) ficam de fora.
 - **Retratos:** `Assets/UI/retratos/<id>.png`, 136×136 px (68×68 unidades), para os moradores, e `aldeao_0..7` para a ficha dos habitantes. Morador sem retrato usa o sprite ampliado.
 - **Figura do habitante (1.30.1):** 0 a 3 são homens e 4 a 7 mulheres. `figuraDoNome` escolhe pelo nome (lista `femininos` do `povo.json`) mantendo a roupa sorteada, ao gerar a pessoa e ao carregar o save, então saves antigos se acertam sozinhos. Nome feminino novo entra em `nomes` e em `femininos`.
+
+## As ilustrações das telas (versão 1.31)
+
+- **De onde vêm:** as mesmas pranchas do Higgsfield. `arte_fonte/cenas.json` diz o que há em cada uma, e `ferramentas/importar_cenas.ps1 -Origem <pasta>` (com `Cenas.cs`) recorta, reduz para o tamanho exato e grava com 256 cores, sem pontilhado (206 imagens, 9 MB).
+- **Tamanhos** (px; na tela vale a metade): `Assets/UI/telas` 1280×720, `cenas` 480×270, `cenas/mini` 128×72, `retratos` 136×136, `retratos/mini` 72×72, `itens` 64×64 (relíquias) e 44×44 (equipamentos). Nada é ampliado: `Hud::cena` corta as beiradas quando o espaço é menor.
+- **Nome = dado:** `decisao_<id>`, `escolha_<id>`, `pista_<id>`, `destino_<id>`, `evento_<id>`, `estacao_<id>`, `ala_<id>`, `regiao_<id>`, `aldeia_<id>`. Decisão ou fragmento novo só precisa do PNG com o nome certo; `Cenas.TudoQueOsDadosPedemTemImagem` acusa o que faltar.
+- **Imagem que falta:** a tela continua funcionando sem ela, e o `ResourceManager` guarda a falta para não procurar o arquivo a cada quadro.
+- **Relatório da manhã:** `RelatorioDia::cena` é decidida na virada do dia. O que vem depois vale mais: estação, noite rara, festival, batalha, nascimento, coroação e, por último, desmaio. Vazio = `manha`.
+- **Cartões:** `EventoJogo::Tipo::Cartao` (alvo = cena, texto = título, recurso = legenda) mostra a ilustração no canto por 6 s, sem parar o jogo; com um painel aberto, espera ele fechar. Casamento, coroação, festival e noites raras usam.
+- **Título:** `telas/era_N`, com N = era do save mais recente. Sem a imagem, volta o vilarejo à noite desenhado pelo motor.
+- **Herdeira:** `World::herdeira()` olha o nome de quem reina na lista `femininos` e troca `heroi_*` por `heroina_*`.

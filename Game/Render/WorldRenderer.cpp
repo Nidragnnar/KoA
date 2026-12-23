@@ -363,10 +363,11 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
     {
         const Jogador& j = w.jogador;
         const char* dir = j.dir == Direcao::Baixo ? "baixo" : j.dir == Direcao::Cima ? "cima" : "lado";
+        const char* quem = w.herdeira() ? "heroina" : "heroi";  // 1.31
         std::string nome;
-        if (j.acao > 0.0f && j.atacando) nome = std::format("heroi_{}_espada_{}", dir, j.acao > Jogador::DURACAO_ATAQUE * 0.5f ? 0 : 1);
-        else if (j.acao > 0.0f) nome = std::format("heroi_{}_golpe_{}", dir, j.acao > Jogador::DURACAO_ACAO * 0.5f ? 0 : 1);
-        else nome = std::format("heroi_{}_{}", dir, j.andando ? static_cast<int>(j.tempoAnim * 8.0f) % 4 : 0);
+        if (j.acao > 0.0f && j.atacando) nome = std::format("{}_{}_espada_{}", quem, dir, j.acao > Jogador::DURACAO_ATAQUE * 0.5f ? 0 : 1);
+        else if (j.acao > 0.0f) nome = std::format("{}_{}_golpe_{}", quem, dir, j.acao > Jogador::DURACAO_ACAO * 0.5f ? 0 : 1);
+        else nome = std::format("{}_{}_{}", quem, dir, j.andando ? static_cast<int>(j.tempoAnim * 8.0f) % 4 : 0);
         const ke::SpriteRegion& s = rec_.regiao(nome);
         // Invulnerável depois de um golpe: pisca
         const bool some = j.invulneravel > 0.0f && static_cast<int>(tempo * 20.0f) % 2 == 0;

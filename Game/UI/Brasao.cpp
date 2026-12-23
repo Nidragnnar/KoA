@@ -13,7 +13,7 @@ const glm::vec4 CONTORNO{0.086f, 0.067f, 0.059f, 1.0f};
 void simbolo(ke::Renderer2D& r, ke::ResourceManager& rec, const DadosCastelo& d, const Brasao& b, glm::vec2 pos, float escala, float alfa) {
     const ke::SpriteRegion& s = rec.regiao("simbolo_" + b.simbolo);
     for (const glm::vec2 o : {glm::vec2(-1, 0), glm::vec2(1, 0), glm::vec2(0, -1), glm::vec2(0, 1)})
-        r.sprite(s, pos + o * escala, CONTORNO * glm::vec4(1, 1, 1, alfa), false, escala);
+        r.sprite(s, pos + o * escala * 0.5f, CONTORNO * glm::vec4(1, 1, 1, alfa), false, escala);
     glm::vec4 c = corTintura(d, b.corSimbolo);
     c.a = alfa;
     r.sprite(s, pos, c, false, escala);

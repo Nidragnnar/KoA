@@ -247,6 +247,7 @@ void World::resolverHordaSemHeroi(const std::string& motivo) {
 void World::manhaDaDefesa() {
     const DadosDefesa& dd = dados().defesa;
     auto& notas = ultimoRelatorio.notas;
+    if (!notasDefesa.empty()) ultimoRelatorio.cena = "batalha";
     for (const auto& n : notasDefesa) notas.push_back(n);
     notasDefesa.clear();
     // O Mestre das Obras conserta parte do portão durante a noite

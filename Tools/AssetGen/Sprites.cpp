@@ -3290,6 +3290,11 @@ std::vector<std::pair<std::string, Img>> gerarTodos() {
         for (int q = 0; q < 4; ++q) l.emplace_back(std::format("heroi_{}_{}", dirs[d], q), heroi(d, q));
         for (int q = 0; q < 2; ++q) l.emplace_back(std::format("heroi_{}_golpe_{}", dirs[d], q), heroi(d, 4 + q));
     }
+    for (int d = 0; d < 3; ++d) {  // 1.31: a herdeira usa o mesmo molde; a figura dela vem de Assets/Arte
+        for (int q = 0; q < 4; ++q) l.emplace_back(std::format("heroina_{}_{}", dirs[d], q), heroi(d, q));
+        for (int q = 0; q < 2; ++q) l.emplace_back(std::format("heroina_{}_golpe_{}", dirs[d], q), heroi(d, 4 + q));
+        for (int q = 0; q < 2; ++q) l.emplace_back(std::format("heroina_{}_espada_{}", dirs[d], q), heroi(d, 4 + q, true));
+    }
     const char* icones[] = {"icone_madeira", "icone_pedra", "icone_ouro"};
     for (int i = 0; i < 3; ++i) l.emplace_back(icones[i], icone(i));
     l.emplace_back("luz", luz());

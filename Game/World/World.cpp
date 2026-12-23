@@ -1215,6 +1215,7 @@ void World::dormir(bool desmaio) {
     noiteDoMundo(ultimoRelatorio.notas);    // 1.14: aldeias, caravanas, viajantes e a terra tomada (até 2 notícias)
     noiteDaCoroa(ultimoRelatorio.notas);    // 1.18: a Quinta Era
     if (perda > 0) ultimoRelatorio.variacoes.push_back({"ouro (desmaio)", -perda});
+    if (desmaio) ultimoRelatorio.cena = "desmaio";
     for (auto it = prontas.rbegin(); it != prontas.rend(); ++it) ultimoRelatorio.notas.insert(ultimoRelatorio.notas.begin(), "Obra concluída: " + *it + "!");
     bloqueio_.clear();
     posicionarMoradores();

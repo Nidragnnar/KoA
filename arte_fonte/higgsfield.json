@@ -433,6 +433,27 @@
                          "igual":  "heroi"
                      },
                      {
+                         "arquivo":  "heroina",
+                         "modo":  "pessoa",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "heroina_baixo_0 heroina_baixo_1 heroina_baixo_2 heroina_baixo_3",
+                                        "heroina_cima_0 heroina_cima_1 heroina_cima_2 heroina_cima_3",
+                                        "heroina_lado_0 heroina_lado_1 heroina_lado_2 heroina_lado_3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "heroina_ataque",
+                         "modo":  "pessoa",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "heroina_baixo_espada_0 heroina_baixo_espada_1 heroina_cima_espada_0 heroina_cima_espada_1 heroina_lado_espada_0 heroina_lado_espada_1",
+                                        "heroina_baixo_golpe_0 heroina_baixo_golpe_1 heroina_cima_golpe_0 heroina_cima_golpe_1 heroina_lado_golpe_0 heroina_lado_golpe_1"
+                                    ],
+                         "alturaRef":  0,
+                         "igual":  "heroina"
+                     },
+                     {
                          "arquivo":  "bichos_vila",
                          "modo":  "animacao",
                          "contorno":  true,

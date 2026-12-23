@@ -206,6 +206,11 @@ float World::forcaInimigos() const {
 void World::notasDaManha(int ontem) {
     auto& notas = ultimoRelatorio.notas;
     const DadosEstacoes& de = dados().estacoes;
+    // 1.31: a cena do relatório. No outono e no inverno, a da estação; no resto do ano ela só abre a estação
+    if (relogio.diaDaEstacao() == 1 || relogio.estacao() == Estacao::Outono || relogio.estacao() == Estacao::Inverno)
+        ultimoRelatorio.cena = "estacao_" + estacaoAtual().id;
+    if (const EventoDef* ev = eventoDoDia(ontem)) ultimoRelatorio.cena = "evento_" + ev->id;
+    if (festivalNoDia(ontem)) ultimoRelatorio.cena = "festival";
     // O que a noite de ontem deixou
     if (festivalNoDia(ontem)) {
         estado.felicidade = std::min(100.0f, estado.felicidade + de.festival.felicidade);

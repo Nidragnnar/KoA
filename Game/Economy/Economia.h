@@ -44,6 +44,7 @@ struct RelatorioDia {
     int populacaoAntes = 0, populacaoDepois = 0;
     float felicidadeAntes = 0.0f, felicidadeDepois = 0.0f;
     std::vector<std::string> notas;
+    std::string cena;  // 1.31: a ilustração do dia (Assets/UI/cenas); vazio = uma manhã comum
 };
 
 // `mod`: efeito da estação (hortas, consumo, comércio, ânimo, viajantes)

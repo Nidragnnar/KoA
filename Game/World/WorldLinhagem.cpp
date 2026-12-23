@@ -26,6 +26,8 @@ const Membro& World::herdeiro() const {
     return m ? *m : vazio;
 }
 
+bool World::herdeira() const { return dados_ && dados().povo.femininos.contains(herdeiro().nome); }
+
 EfeitosTracos World::efeitosHerdeiro() const { return dados_ ? efeitosDe(dados().linhagem, herdeiro().tracos) : EfeitosTracos{}; }
 
 void World::aplicarTracos() {
@@ -98,6 +100,7 @@ bool World::casar(const std::string& id) {
     }
     eventos_.push_back({EventoJogo::Tipo::Aviso, jogador.pos, "bom", "", 0,
                         std::format("{} e {} se casaram. Valdren inteira foi à festa (+5 de felicidade).", herdeiro().nome, m.nome)});
+    eventos_.push_back({EventoJogo::Tipo::Cartao, jogador.pos, "casamento", herdeiro().nome + " e " + m.nome, 0, "Casamento em Valdren"});
     marcar("casamento:" + id, m.nome);
     marcar("casou", m.nome, true);
     return true;
@@ -166,9 +169,12 @@ bool World::passarCoroa(int filho, bool natural) {
     jogador.vida = jogador.vidaMax;
     const std::string texto = std::format("{} {} depois de {} ano{} de reinado. {} anos se passaram: {} é {} de Valdren ({}).", antigo.nome,
                                           natural ? "morreu em paz" : "passou a coroa", anosReinou, anosReinou == 1 ? "" : "s", d.saltoAnos, novo.nome,
-                                          linhagem.reinado == 2 ? "a segunda geração" : "o novo herdeiro", textoTracos(d, novo.tracos));
+                                          linhagem.reinado == 2 ? "a segunda geração" : herdeira() ? "a nova herdeira" : "o novo herdeiro", textoTracos(d, novo.tracos));
     ultimoRelatorio.notas.push_back(texto);
     eventos_.push_back({EventoJogo::Tipo::Aviso, jogador.pos, "bom", "", 0, texto});
+    ultimoRelatorio.cena = "coroacao";
+    if (!natural)
+        eventos_.push_back({EventoJogo::Tipo::Cartao, jogador.pos, "coroacao", std::format("{}, {}º reinado", novo.nome, linhagem.reinado), 0, "A coroa passa adiante"});
     marcar(std::format("sucessao:{}", linhagem.reinado), novo.nome);
     return true;
 }
@@ -191,7 +197,9 @@ void World::noiteDaLinhagem(std::vector<std::string>& notas) {
             f.nasceu = relogio.dia;
             f.reinado = linhagem.reinado;
             f.adulto = false;
-            notas.push_back(std::format("Nasceu {}, filho de {} e {}. Escolha um tutor no conselho (Y: a família).", f.nome, h.nome, c->nome));
+            notas.push_back(std::format("Nasceu {}, {} de {} e {}. Escolha um tutor no conselho (Y: a família).", f.nome,
+                                        dados().povo.femininos.contains(f.nome) ? "filha" : "filho", h.nome, c->nome));
+            ultimoRelatorio.cena = "nascimento";
             const std::string nome = f.nome;
             const int id = f.id;
             linhagem.membros.push_back(std::move(f));

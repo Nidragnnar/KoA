@@ -22,6 +22,8 @@ Referência visual de tudo que existe hoje: as pranchas em `capturas/catalogo/hu
 
 > Pacotes desenhados maiores (ex.: 128 px por objeto, 112 px por quadro de personagem) entram com `.\ferramentas\importar_arte.ps1 -Origem <pasta do pacote>`: ele corta a margem, reduz para o dobro do tamanho da tabela, põe o contorno e iguala a cor das variantes de chão.
 > Pranchas com vários desenhos numa imagem (fundo transparente) entram com `.\ferramentas\importar_pranchas.ps1 -Origem <pasta>`; o que há em cada prancha fica em `arte_fonte/higgsfield.json`.
+>
+> As ilustrações das telas (cenas, retratos, itens, brasões e o ícone) entram com `.\ferramentas\importar_cenas.ps1 -Origem <pasta>`; o que há em cada prancha fica em `arte_fonte/cenas.json`.
 
 ## 3. O que desenhar
 

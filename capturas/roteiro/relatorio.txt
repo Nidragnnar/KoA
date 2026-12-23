@@ -34,6 +34,9 @@ captura: 09_titulo_continuar
 captura: 09b_carregar_espacos
 captura: 09c_opcoes
 captura: 09d_controles
+captura: 09e_titulo_era_1
+captura: 09e_titulo_era_2
+captura: 09e_titulo_era_3
 [OK] inventário igual ao salvo
 [OK] casa continua no nível 2 após carregar
 [OK] 9 árvores/rochas esgotadas restauradas
@@ -289,6 +292,8 @@ captura: 36_carta_selada
 [OK] o Memorial ficou pronto durante a noite
 [OK] E no Memorial mostra a inscrição
 captura: 37_memorial
+[OK] o cartão do festival aparece quando ele começa
+captura: 37b_cartao_festival
 [OK] às 17:00 o Festival da Colheita começa e entra nas Crônicas
 [OK] os moradores foram para a praça (12 perto da fogueira)
 captura: 38_festival
@@ -473,6 +478,13 @@ captura: 101_sucessao
 [OK] as Crônicas abrem o segundo reinado
 captura: 102_cronicas_reinados
 [OK] Esc fecha as Crônicas
+[OK] o cartão da sucessão aparece no canto
+captura: 102b_cartao_coroacao
+[OK] Petra é a herdeira
+captura: 102c_familia_herdeira
+[OK] a forja abre
+captura: 102e_forja
+captura: 102d_herdeira_no_mundo
 [OK] 2 notícia(s) no relatório da manhã (de 2 da noite)
 captura: 103_noticias_manha
 [OK] R abre as Terras com o pedido do Vau Cinzento

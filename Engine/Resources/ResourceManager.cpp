@@ -12,7 +12,7 @@ namespace ke {
 const Texture* ResourceManager::textura(const std::string& relativo) {
     if (auto it = texturas_.find(relativo); it != texturas_.end()) return it->second.get();
     auto t = std::make_unique<Texture>();
-    if (!t->carregar(caminho(relativo))) return nullptr;
+    if (!t->carregar(caminho(relativo))) t.reset();  // falta: fica guardado, para não procurar de novo a cada quadro
     return texturas_.emplace(relativo, std::move(t)).first->second.get();
 }
 

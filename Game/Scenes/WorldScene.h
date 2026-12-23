@@ -58,6 +58,8 @@ public:
     // Fase 6
     bool diarioAberto() const { return aberto(Painel::Diario); }
     bool forjaAberta() const { return aberto(Painel::Forja); }
+    void abrirForja() { abrir(Painel::Forja), selForja_ = 0; }  // para o roteiro
+    std::string cartao() const { return cartao_.tempo > 0.0f ? cartao_.cena : ""; }
     std::vector<std::string> opcoesForja() const;
     // Fase 7
     void chamarDragao() { proximoDragao_ = 0.0f; }
@@ -175,6 +177,12 @@ private:
     // Fase 7
     float tituloEra_ = 0.0f;     // anúncio da nova era
     std::string nomeEra_;
+    int eraAnunciada_ = 0;
+    // 1.31: ilustração no canto por alguns segundos (casamento, coroação, festival, noites raras)
+    struct Cartao {
+        std::string cena, titulo, legenda;
+        float tempo = 0.0f;
+    } cartao_;
     float tempoAtmosfera_ = 0.0f;
     bool dragaoAtivo_ = false;  // sobrevoo na Alta Fantasia
     float dragaoX_ = 0.0f, dragaoY_ = 0.0f, proximoDragao_ = 20.0f;
