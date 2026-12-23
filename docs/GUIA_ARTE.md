@@ -139,6 +139,7 @@ Cada pessoa anda em 3 direções (`baixo`, `cima`, `lado`), com 4 quadros de cam
 | `heroi_baixo_espada_N`, `heroi_cima_espada_N`, `heroi_lado_espada_N` | 2 cada | Atacando com a espada |
 | `npc_bram_*`, `npc_edda_*`, `npc_maelis_*`, `npc_oswin_*`, `npc_tilda_*`, `npc_corvin_*` | 4 por direção | Os 6 moradores com nome |
 | `aldeao_0_*` a `aldeao_3_*` | 4 por direção | Os 4 aldeões |
+| `aldeao_4_*` a `aldeao_7_*` | 4 por direção | As 4 aldeãs |
 | `soldado_0`, `soldado_1` | 2 | O soldado (andando) |
 | `galinha_0`, `_1` | 2 (12×11) | Galinha |
 | `vaca_0`, `_1` | 2 (24×17) | Vaca |

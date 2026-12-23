@@ -105,6 +105,32 @@ TEST(Povo, QuemChegaJuntoEhDaMesmaFamilia) {
     EXPECT_EQ(ids.size(), w.povo.size()) << "ids únicos";
 }
 
+TEST(Povo, AFiguraSegueONome) {
+    const DadosPovo& p = dados().povo;
+    EXPECT_EQ(p.femininos.size(), 20u);
+    for (const std::string& n : p.femininos) EXPECT_EQ(std::ranges::count(p.nomes, n), 1) << n << " não está entre os nomes";
+    std::set<int> figuras;
+    for (uint32_t s = 1; s < 400; ++s) {
+        const Habitante h = gerarHabitante(p, 1, "X", 1, s, {});
+        EXPECT_EQ(h.variante >= 4, p.femininos.contains(h.nome)) << h.nome;
+        figuras.insert(h.variante);
+    }
+    EXPECT_EQ(figuras.size(), 8u) << "4 homens e 4 mulheres";
+    // Save antigo: Petra tinha figura de homem; ao carregar vira mulher, no povo e na rua
+    World w = vilarejo();
+    w.povo[0].nome = "Petra";
+    w.povo[0].variante = 2;
+    w.povo[1].nome = "Hugo";
+    w.povo[1].variante = 3;
+    const DadosSave d = w.capturar();
+    World w2 = vilarejo();
+    w2.aplicar(d);
+    EXPECT_EQ(w2.povo[0].variante, 6);
+    EXPECT_EQ(w2.povo[1].variante, 3);
+    for (auto [e, a] : w2.reg.view<const Aldeao>().each())
+        if (const Habitante* h = w2.habitante(a.habitante)) EXPECT_EQ(a.variante, h->variante) << h->nome;
+}
+
 TEST(Povo, ProfissaoSoComAObraPronta) {
     const DadosPovo& p = dados().povo;
     std::set<std::string> semNada, comForja{"forja"};

@@ -402,7 +402,7 @@ std::optional<DadosSave> SaveSystem::lerPasta(const std::filesystem::path& dir, 
         for (const auto& jp : jpov.value("habitantes", json::array()))
             d.povo.push_back({jp.value("id", 0), jp.value("nome", ""), jp.value("familia", ""), jp.value("profissao", ""), jp.value("traco", ""),
                               jp.value("desejo", ""), jp.value("cumprido", false), jp.value("chegou", 1), std::max(0, jp.value("esperando", 0)),
-                              std::clamp(jp.value("variante", 0), 0, 3)});
+                              std::clamp(jp.value("variante", 0), 0, 7)});
         const json& jfac = tudo["factions"];
         d.temFaccoes = !jfac.value("padrao", false);
         d.relacoes = jfac.value("relacoes", std::map<std::string, float>{});

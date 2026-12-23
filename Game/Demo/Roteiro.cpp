@@ -1538,7 +1538,25 @@ void Roteiro::noMundo(WorldScene& cena) {
                 relatorio_.push_back("medida (Debug, sem meta): " + medida);
 #endif                // Uma aldeã num lugar livre, parada para conversar
                 if (auto vista = w.reg.view<Posicao, Aldeao>(); vista.begin() != vista.end()) {
-                    const entt::entity e = *vista.begin();
+                    entt::entity e = *vista.begin();
+                    for (const entt::entity o : vista)
+                        if (vista.get<Aldeao>(o).variante >= 4) e = o;
+                    int certas = 0, mulheres = 0, lugar = 0;
+                    for (auto [o, a] : w.reg.view<const Aldeao>().each())
+                        if (const Habitante* h = w.habitante(a.habitante)) {
+                            const bool mulher = ctx_.dados.povo.femininos.contains(h->nome);
+                            certas += (a.variante >= 4) == mulher;
+                            mulheres += mulher;
+                        }
+                    verificar(mulheres > 0 && certas == std::min(16, static_cast<int>(w.povo.size())),
+                              std::format("a figura segue o nome: {} mulheres entre {} na rua", mulheres, certas));
+                    for (const entt::entity o : vista) {  // os outros em fila, para a foto
+                        if (o == e || lugar >= 10) continue;
+                        vista.get<Posicao>(o).v = {30.0f * 16 + 8 + (lugar / 2 + 1) * (lugar % 2 ? 24.0f : -24.0f), 25.0f * 16};
+                        vista.get<Aldeao>(o).espera = 99.0f;
+                        if (auto* mv = w.reg.try_get<Movimento>(o)) mv->caminho.clear();
+                        ++lugar;
+                    }
                     Posicao& p = vista.get<Posicao>(e);
                     p.v = {30.0f * 16 + 8, 25.0f * 16};
                     vista.get<Aldeao>(e).espera = 99.0f;
@@ -1553,6 +1571,12 @@ void Roteiro::noMundo(WorldScene& cena) {
                 capturar("90_ficha");
             }
             if (quadro_ == 662) in.simularToque(SDL_SCANCODE_ESCAPE);
+            if (quadro_ == 664)  // a Irmã Maelis entra na foto
+                if (const entt::entity m = w.morador("maelis"); m != entt::null) {
+                    w.reg.get<Posicao>(m).v = {30.0f * 16 + 8, 23.0f * 16};
+                    w.reg.get<Movimento>(m).caminho.clear();
+                }
+            if (quadro_ == 668) capturar("90b_povo_na_rua");
             if (quadro_ == 670) in.simularToque(SDL_SCANCODE_P);
             if (quadro_ == 680) {
                 verificar(cena.aberto(Painel::Povo), "P abre a lista do povo");

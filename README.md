@@ -104,6 +104,7 @@ criaturas, chefes, ícones e os chãos do vilarejo, do Pântano, da Torre e da C
 A 1.29.1 trouxe o modo `--medir` (custo de cada quadro), levou a meta de 100 quadros por segundo para o jogo otimizado e tirou o dragão dos lugares fechados.
 A 1.30 refez a interface: letra nova e nítida (Jersey 10, licença OFL), molduras de madeira e bronze, o brasão da linhagem na tela, a grade de obras
 com o desenho de cada uma, retratos pintados dos moradores, e a cor da era só no mundo (os painéis ficam legíveis em qualquer era).
+A 1.30.1 deu 4 figuras de mulher ao povo, escolhidas de acordo com o nome, e refez a Irmã Maelis, que aparecia no mapa como um homem de barba.
 
 As 8 fases do plano de arquitetura da 1.0 estão feitas:
 

@@ -261,6 +261,7 @@ void World::aplicar(const DadosSave& d) {
     // Fase 18: o povo com nome (saves antigos: gerado agora, pela sorte do save, do tamanho da população)
     if (d.temPovoNomeado) {
         povo = d.povo;
+        for (Habitante& h : povo) h.variante = figuraDoNome(dados().povo, h.nome, h.variante);  // antes da 1.30.1 só havia figuras de homem
         proximoHabitante = std::max(d.proximoHabitante, 1);
         for (const Habitante& h : povo) proximoHabitante = std::max(proximoHabitante, h.id + 1);
         std::vector<std::string> notas;

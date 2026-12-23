@@ -1094,16 +1094,20 @@ void construcoesFase5(Lista& l) {
         for (int n = 1; n <= 3; ++n) l.emplace_back(std::format("{}_n{}", nomes[i], n), tipos[i](n));
     for (const auto& [w, h] : {std::pair{3, 2}, {4, 3}, {5, 3}, {3, 3}, {2, 2}}) l.emplace_back(std::format("obra_{}x{}", w, h), obra(w, h));
     l.emplace_back("icone_comida", iconeComida());
-    // Aldeões: 4 variações de roupa
-    const char* cores[4][4] = {{"#d0a080", "#4a3020", "#5a6a4a", "#3a2a1a"},
+    // Aldeões: 4 homens e, desde a 1.30.1, 4 mulheres (4 a 7)
+    const char* cores[8][4] = {{"#d0a080", "#4a3020", "#5a6a4a", "#3a2a1a"},
                                {"#e0b898", "#8a5a2a", "#6a4a5a", "#c8b890"},
                                {"#b08060", "#2a2020", "#4a5a6a", "#5a4030"},
-                               {"#c89878", "#7a7a7a", "#6a5a3a", "#3a3a4a"}};
+                               {"#c89878", "#7a7a7a", "#6a5a3a", "#3a3a4a"},
+                               {"#e0b898", "#5a3a22", "#5a6a4a", "#5a4030"},
+                               {"#e8c0a0", "#c8a050", "#6a4a5a", "#c8b890"},
+                               {"#8a5a3a", "#1a1616", "#4a5a6a", "#5a4030"},
+                               {"#d0a890", "#9a9a9a", "#7a5a30", "#5a4030"}};
     const char* dirs[] = {"baixo", "cima", "lado"};
-    for (int v = 0; v < 4; ++v) {
+    for (int v = 0; v < 8; ++v) {
         AparenciaNpc a{hex(cores[v][0]), hex(cores[v][1]), hex(cores[v][2]), hex(cores[v][3])};
-        a.saia = v % 2 == 1;
-        a.chapeu = v == 2;
+        a.saia = v % 2 == 1 || v >= 4;
+        a.chapeu = v == 2 || v == 6;
         a.capuz = v == 3;
         for (int d = 0; d < 3; ++d)
             for (int q = 0; q < 4; ++q) l.emplace_back(std::format("aldeao_{}_{}_{}", v, dirs[d], q), morador(a, d, q));

@@ -42,6 +42,7 @@ struct DesejoDef {
 
 struct DadosPovo {
     std::vector<std::string> nomes, sobrenomes;
+    std::set<std::string> femininos;  // 1.30.1: quais dos nomes são de mulher (escolhe a figura)
     std::vector<ProfissaoDef> profissoes;
     std::vector<TracoDef> tracos;
     std::vector<DesejoDef> desejos;
@@ -60,7 +61,7 @@ struct Habitante {
     bool cumprido = false;  // o desejo já se realizou
     int chegou = 1;         // dia em que chegou ao vilarejo
     int esperando = 0;      // noites com o desejo esperando
-    int variante = 0;       // roupa (aldeao_<variante>_...)
+    int variante = 0;       // figura (aldeao_<variante>_...): 0 a 3 homens, 4 a 7 mulheres
 
     std::string nomeCompleto() const { return nome + " " + familia; }
 };
@@ -71,6 +72,8 @@ uint32_t misturar(uint32_t a, uint32_t b);
 // Uma pessoa nova: profissões só das obras prontas, sorteio fixo pela sorte
 Habitante gerarHabitante(const DadosPovo& d, int id, const std::string& familia, int dia, uint32_t sorte, const std::set<std::string>& obrasProntas);
 std::string sobrenomeSorteado(const DadosPovo& d, uint32_t sorte);
+// 1.30.1: a figura de acordo com o nome, mantendo a roupa sorteada (também acerta quem vem de um save antigo)
+int figuraDoNome(const DadosPovo& d, const std::string& nome, int variante);
 // O que o povo rende numa noite, somado (profissão × traço) e a alegria dos desejos cumpridos (+0,2 cada, até +5)
 EfeitosPovo efeitosDoPovo(const DadosPovo& d, const std::vector<Habitante>& povo);
 

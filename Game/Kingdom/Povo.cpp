@@ -54,6 +54,10 @@ std::string sobrenomeSorteado(const DadosPovo& d, uint32_t sorte) {
     return d.sobrenomes.empty() ? std::string("do Vale") : d.sobrenomes[misturar(sorte, 11u) % d.sobrenomes.size()];
 }
 
+int figuraDoNome(const DadosPovo& d, const std::string& nome, int variante) {
+    return variante % 4 + (d.femininos.contains(nome) ? 4 : 0);
+}
+
 Habitante gerarHabitante(const DadosPovo& d, int id, const std::string& familia, int dia, uint32_t sorte, const std::set<std::string>& obrasProntas) {
     Habitante h;
     h.id = id;
@@ -77,7 +81,7 @@ Habitante gerarHabitante(const DadosPovo& d, int id, const std::string& familia,
     }
     if (!d.tracos.empty()) h.traco = d.tracos[misturar(sorte, 3u) % d.tracos.size()].id;
     if (!d.desejos.empty()) h.desejo = d.desejos[misturar(sorte, 4u) % d.desejos.size()].id;
-    h.variante = static_cast<int>(misturar(sorte, 5u) % 4u);
+    h.variante = figuraDoNome(d, h.nome, static_cast<int>(misturar(sorte, 5u) % 4u));
     return h;
 }
 
@@ -101,6 +105,7 @@ EfeitosPovo efeitosDoPovo(const DadosPovo& d, const std::vector<Habitante>& povo
 bool lerPovo(const nlohmann::json& j, DadosPovo& d, std::string* erro) {
     try {
         d.nomes = j.at("nomes").get<std::vector<std::string>>();
+        d.femininos = j.value("femininos", std::set<std::string>{});
         d.sobrenomes = j.at("sobrenomes").get<std::vector<std::string>>();
         for (const auto& jp : j.at("profissoes"))
             d.profissoes.push_back({jp.at("id").get<std::string>(), jp.value("nome", jp.at("id").get<std::string>()), jp.value("peso", 1),

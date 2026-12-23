@@ -372,6 +372,46 @@
                                     ]
                      },
                      {
+                         "arquivo":  "aldeao_4",
+                         "modo":  "pessoa",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "aldeao_4_baixo_0 aldeao_4_baixo_1 aldeao_4_baixo_2 aldeao_4_baixo_3",
+                                        "aldeao_4_cima_0 aldeao_4_cima_1 aldeao_4_cima_2 aldeao_4_cima_3",
+                                        "aldeao_4_lado_0 aldeao_4_lado_1 aldeao_4_lado_2 aldeao_4_lado_3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "aldeao_5",
+                         "modo":  "pessoa",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "aldeao_5_baixo_0 aldeao_5_baixo_1 aldeao_5_baixo_2 aldeao_5_baixo_3",
+                                        "aldeao_5_cima_0 aldeao_5_cima_1 aldeao_5_cima_2 aldeao_5_cima_3",
+                                        "aldeao_5_lado_0 aldeao_5_lado_1 aldeao_5_lado_2 aldeao_5_lado_3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "aldeao_6",
+                         "modo":  "pessoa",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "aldeao_6_baixo_0 aldeao_6_baixo_1 aldeao_6_baixo_2 aldeao_6_baixo_3",
+                                        "aldeao_6_cima_0 aldeao_6_cima_1 aldeao_6_cima_2 aldeao_6_cima_3",
+                                        "aldeao_6_lado_0 aldeao_6_lado_1 aldeao_6_lado_2 aldeao_6_lado_3"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "aldeao_7",
+                         "modo":  "pessoa",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "aldeao_7_baixo_0 aldeao_7_baixo_1 aldeao_7_baixo_2 aldeao_7_baixo_3",
+                                        "aldeao_7_cima_0 aldeao_7_cima_1 aldeao_7_cima_2 aldeao_7_cima_3",
+                                        "aldeao_7_lado_0 aldeao_7_lado_1 aldeao_7_lado_2 aldeao_7_lado_3"
+                                    ]
+                     },
+                     {
                          "arquivo":  "aldeao_0b",
                          "modo":  "pessoa",
                          "contorno":  true,
