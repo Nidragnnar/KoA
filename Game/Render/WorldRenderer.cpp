@@ -1,8 +1,11 @@
 #include "Game/Render/WorldRenderer.h"
 
+#include "Game/Render/Animacao.h"
+
 #include <algorithm>
 #include <cmath>
 #include <format>
+#include <optional>
 #include <functional>
 
 #include "Game/Exploration/Components.h"
@@ -131,6 +134,7 @@ struct Desenhavel {
     std::function<void()> desenho;  // fase 16: peças compostas (estandartes com o brasão), no lugar do sprite
     glm::vec4 cor{1.0f};  // 1.16: criaturas tingidas
     float escala = 1.0f;
+    std::optional<Pose> pose{};  // 1.32: gesto (os pés ficam no meio da base do sprite)
 };
 
 // Fase 16: bandeiras penduradas nas muralhas do castelo (canto do pano no sprite, a partir do canto de cima)
@@ -293,19 +297,29 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
     }
     for (auto [e, p, m, mv, a] : w.reg.view<const Posicao, const Morador, const Movimento, const Agenda>().each()) {
         if (a.dormindo || !visivel(p.v)) continue;
-        const char* dir = mv.dir == Direcao::Baixo ? "baixo" : mv.dir == Direcao::Cima ? "cima" : "lado";
+        // 1.32: no lugar da rotina, o gesto do que está fazendo; à toa, olha em volta
+        const float fase = static_cast<float>(entt::to_integral(e) % 97u);
+        const std::string acao = w.acaoDoMorador(e);
+        const Pose pose = mv.andando ? Pose{} : poseAcao(acao, mv.dir, tempo, fase);
+        const Direcao olha = acao == "conversar" || acao == "contar histórias" || acao == "vigiar" || acao == "patrulhar" || acao == "vender" ? olharEmVolta(mv.dir, tempo, fase) : mv.dir;
+        const char* dir = olha == Direcao::Baixo ? "baixo" : olha == Direcao::Cima ? "cima" : "lado";
         const ke::SpriteRegion& s =
             rec_.regiao(std::format("npc_{}_{}_{}", m.id, dir, mv.andando ? static_cast<int>(mv.tempoAnim * 7.0f) % 4 : 0));
         r.sprite(sombra, {std::floor(p.v.x) - 8, std::floor(p.v.y) - 3});
-        lista.push_back({p.v.y, &s, glm::floor(p.v - glm::vec2(8, 22)), mv.dir == Direcao::Esquerda});
+        lista.push_back({p.v.y, &s, glm::floor(p.v - glm::vec2(8, 22)), olha == Direcao::Esquerda});
+        lista.back().pose = pose;
     }
     for (auto [e, p, mv, a] : w.reg.view<const Posicao, const Movimento, const Aldeao>().each()) {
         if (a.dormindo || !visivel(p.v)) continue;
-        const char* dir = mv.dir == Direcao::Baixo ? "baixo" : mv.dir == Direcao::Cima ? "cima" : "lado";
+        const float fase = static_cast<float>(entt::to_integral(e) % 97u);
+        const Pose pose = mv.andando ? Pose{} : poseParado(tempo, fase);
+        const Direcao olha = mv.andando ? mv.dir : olharEmVolta(mv.dir, tempo, fase);
+        const char* dir = olha == Direcao::Baixo ? "baixo" : olha == Direcao::Cima ? "cima" : "lado";
         const ke::SpriteRegion& s =
             rec_.regiao(std::format("aldeao_{}_{}_{}", a.variante, dir, mv.andando ? static_cast<int>(mv.tempoAnim * 7.0f) % 4 : 0));
         r.sprite(sombra, {std::floor(p.v.x) - 8, std::floor(p.v.y) - 3});
-        lista.push_back({p.v.y, &s, glm::floor(p.v - glm::vec2(8, 22)), mv.dir == Direcao::Esquerda});
+        lista.push_back({p.v.y, &s, glm::floor(p.v - glm::vec2(8, 22)), olha == Direcao::Esquerda});
+        lista.back().pose = pose;
     }
     // Fase 15: galinhas e vacas passeando no terreiro
     for (auto [e, p, a] : w.reg.view<const Posicao, const Animal>().each()) {
@@ -313,6 +327,8 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
         const ke::SpriteRegion& s = rec_.regiao(std::format("{}_{}", a.tipo, a.andando ? static_cast<int>(a.tempoAnim * 6.0f) % 2 : 0));
         r.sprite(sombra, {std::floor(p.v.x) - 8, std::floor(p.v.y) - 3});
         lista.push_back({p.v.y, &s, glm::floor(p.v - glm::vec2(s.tamanho.x / 2.0f, s.tamanho.y - 1.0f)), a.olhaEsquerda});
+        lista.back().pose = poseAnimal(a.tipo, a.andando, a.tempoAnim, tempo, static_cast<float>(entt::to_integral(e) % 97u));
+        if (a.olhaEsquerda) lista.back().pose->giro *= -1.0f;
     }
     // Inimigos: sprite de 2 quadros, virado para o lado em que andam; piscam ao levar golpe
     std::vector<std::pair<glm::vec2, float>> barras;  // vida dos feridos (desenhada por cima)
@@ -322,6 +338,7 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
         const ke::SpriteRegion& sp = rec_.regiao(std::format("soldado_{}", s.andando ? static_cast<int>(s.tempoAnim * 7.0f) % 2 : 0));
         r.sprite(sombra, {std::floor(p.v.x) - 8, std::floor(p.v.y) - 3});
         lista.push_back({p.v.y, &sp, glm::floor(p.v - glm::vec2(8, 22)), s.dir == Direcao::Esquerda, s.piscar});
+        lista.back().pose = poseSoldado(s, tempo, static_cast<float>(entt::to_integral(e) % 97u));
         if (s.vida < s.vidaMax) barras.push_back({p.v - glm::vec2(0, 27), static_cast<float>(s.vida) / s.vidaMax});
     }
     // 1.25: sentinelas do dia fazendo a ronda
@@ -330,13 +347,14 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
         const ke::SpriteRegion& sp = rec_.regiao(std::format("soldado_{}", s.andando ? static_cast<int>(s.tempoAnim * 7.0f) % 2 : 0));
         r.sprite(sombra, {std::floor(p.v.x) - 8, std::floor(p.v.y) - 3});
         lista.push_back({p.v.y, &sp, glm::floor(p.v - glm::vec2(8, 22)), s.dir == Direcao::Esquerda});
+        if (!s.andando) lista.back().pose = poseParado(tempo, static_cast<float>(entt::to_integral(e) % 97u));
     }
     for (auto [e, p, i] : w.reg.view<const Posicao, const Inimigo>().each()) {
         if (!visivel(p.v)) continue;
         // 1.16: criatura nova pode usar o desenho de outra, tingido e noutro tamanho; queimando, fica alaranjada; na fase 2, avermelhada
         const InimigoDef* def = w.defInimigo(i.tipo);
         const std::string aparencia = def && !def->aparencia.empty() ? def->aparencia : i.tipo;
-        const ke::SpriteRegion& s = rec_.regiao(std::format("inimigo_{}_{}", aparencia, static_cast<int>(i.tempoAnim * 6.0f + p.v.x) % 2));
+        const ke::SpriteRegion& s = rec_.regiao(std::format("inimigo_{}_{}", aparencia, def ? quadroInimigo(i, *def) : 0));
         const float esc = def ? def->escala : 1.0f;
         glm::vec4 tinta = def ? glm::vec4(def->tinta, 1.0f) : glm::vec4(1.0f);
         if (i.queimando > 0.0f) tinta *= glm::vec4(1.0f, 0.75f, 0.55f, 1.0f);
@@ -358,7 +376,18 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
         }
         r.sprite(sombra, {std::floor(p.v.x) - 8, std::floor(p.v.y) - 3});
         lista.push_back({p.v.y, &s, glm::floor(p.v - glm::vec2(tam.x / 2, tam.y - 2.0f)), i.dir == Direcao::Esquerda, piscar, {}, tinta, esc});
+        if (def) lista.back().pose = poseInimigo(i, *def, tempo, static_cast<float>(entt::to_integral(e) % 97u));
         if (i.vida < i.vidaMax) barras.push_back({p.v - glm::vec2(0, tam.y + 3.0f), static_cast<float>(i.vida) / i.vidaMax});
+    }
+    // 1.32: os derrotados caindo
+    for (auto [e, p, c] : w.reg.view<const Posicao, const Caindo>().each()) {
+        if (!visivel(p.v)) continue;
+        const InimigoDef* def = w.defInimigo(c.tipo);
+        const ke::SpriteRegion& s = rec_.regiao(def ? std::format("inimigo_{}_0", def->aparencia.empty() ? c.tipo : def->aparencia) : "soldado_0");
+        const float esc = def ? def->escala : 1.0f, cai = c.vel.x < -1.0f || (std::abs(c.vel.x) <= 1.0f && c.dir == Direcao::Direita) ? -1.0f : 1.0f;
+        const glm::vec2 tam = glm::vec2(s.tamanho) * esc;
+        lista.push_back({p.v.y, &s, glm::floor(p.v - glm::vec2(tam.x / 2, tam.y - 2.0f)), c.dir == Direcao::Esquerda, 0.0f, {}, def ? glm::vec4(def->tinta, 1.0f) : glm::vec4(1.0f), esc});
+        lista.back().pose = poseQueda(def ? def->anima : "", c.tempo / c.duracao, cai, tam);
     }
     {
         const Jogador& j = w.jogador;
@@ -370,15 +399,24 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
         else nome = std::format("{}_{}_{}", quem, dir, j.andando ? static_cast<int>(j.tempoAnim * 8.0f) % 4 : 0);
         const ke::SpriteRegion& s = rec_.regiao(nome);
         // Invulnerável depois de um golpe: pisca
-        const bool some = j.invulneravel > 0.0f && static_cast<int>(tempo * 20.0f) % 2 == 0;
+        // 1.32: derrotado, cai e fica no chão até a tela escurecer
+        if (j.vida > 0) ultimoDePe_ = tempo;
+        const Pose pose = j.vida > 0 ? poseHeroi(j, tempo) : poseQueda("", std::clamp((tempo - ultimoDePe_) / 0.5f, 0.0f, 1.0f) * 0.5f, j.empurrao.x < 0.0f ? -1.0f : 1.0f, glm::vec2(s.tamanho));
+        const bool some = j.vida > 0 && j.invulneravel > 0.0f && static_cast<int>(tempo * 20.0f) % 2 == 0;
         // 1.16: na esquiva, o herói fica translúcido e azulado; carregando o golpe, brilha cada vez mais
         glm::vec4 corHeroi{1.0f};
         if (j.esquiva > 0.0f) corHeroi = {0.7f, 0.85f, 1.0f, 0.55f};
-        if (!some) lista.push_back({j.pos.y, &s, glm::floor(j.pos - glm::vec2(8, 22)), j.dir == Direcao::Esquerda, 0.0f, {}, corHeroi});
+        if (!some) lista.push_back({j.pos.y, &s, glm::floor(j.pos - glm::vec2(8, 22)), j.dir == Direcao::Esquerda, 0.0f, {}, corHeroi}), lista.back().pose = pose;
+        if (j.esquiva > 0.0f)  // o rastro da esquiva
+            for (int k = 1; k <= 2; ++k) {
+                lista.push_back({j.pos.y - 0.1f * k, &s, glm::floor(j.pos - j.dirEsquiva * (8.0f * k) - glm::vec2(8, 22)), j.dir == Direcao::Esquerda, 0.0f, {}, {0.55f, 0.75f, 1.0f, 0.32f / k}});
+                lista.back().pose = pose;
+            }
         if (j.carga > 0.15f) {
             const float c = std::min(1.0f, j.carga / Jogador::CARGA_CHEIA);
             lista.push_back({j.pos.y + 0.1f, &s, glm::floor(j.pos - glm::vec2(8, 22)), j.dir == Direcao::Esquerda, c >= 1.0f ? 0.05f : 0.0f, {},
                              {1.0f, 0.85f, 0.4f, 0.25f + 0.35f * c}});
+            lista.back().pose = pose;
         }
     }
     // 1.16: o chão em brasa do Golem (por baixo de tudo, pulsando)
@@ -395,6 +433,17 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
     for (const auto& d : lista) {
         if (d.desenho) {
             d.desenho();
+            continue;
+        }
+        if (d.pose) {
+            const glm::vec2 tam = glm::vec2(d.sprite->tamanho) * d.escala;
+            const auto cantos = cantosDaPose(*d.pose, d.pos + glm::vec2(tam.x * 0.5f, tam.y), tam);
+            r.spriteCantos(*d.sprite, cantos, {d.cor.r, d.cor.g, d.cor.b, d.cor.a * d.pose->alfa}, d.espelhar);
+            if (d.piscar > 0.0f) {
+                r.definirMistura(ke::Mistura::Aditiva);
+                r.spriteCantos(*d.sprite, cantos, {1, 1, 1, 0.7f}, d.espelhar);
+                r.definirMistura(ke::Mistura::Normal);
+            }
             continue;
         }
         r.sprite(*d.sprite, d.pos, d.cor, d.espelhar, d.escala);

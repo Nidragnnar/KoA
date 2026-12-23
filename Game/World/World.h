@@ -402,6 +402,7 @@ public:
         const auto it = dados_->inimigos.find(tipo);
         return it == dados_->inimigos.end() ? nullptr : &it->second;
     }
+    std::string acaoDoMorador(entt::entity e) const;  // 1.32: o que ele faz no lugar da rotina ("" = a caminho, conversando ou à toa)
     // Fase 21: a linhagem (família, casamento, filhos, tutores e sucessão com salto de anos)
     Linhagem linhagem;
     void iniciarLinhagem();  // jogo novo e saves de antes da família: o fundador, primeira geração
@@ -501,6 +502,7 @@ private:
     void atualizarInimigos(float dt, const std::vector<ke::AABB>& obst);
     void atualizarProjeteis(float dt);  // 1.16
     void atualizarBrasas(float dt);     // 1.16
+    void atualizarQuedas(float dt);     // 1.32
     void ferirHeroi(int dano, glm::vec2 de);
     void verificarSaidas();
     void atualizarMissoes();

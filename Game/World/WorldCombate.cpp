@@ -161,11 +161,28 @@ void World::derrotarInimigo(entt::entity e) {
     // Cada criatura vencida enfraquece a corrupção da região
     if (const auto it = estadoRegioes.find(regiaoAtual); it != estadoRegioes.end()) registrarAbate(it->second, transformacao(regiaoAtual));
     eventos_.push_back({EventoJogo::Tipo::InimigoDerrotado, p, i.tipo, "ouro", o, d.nome});
+    // 1.32: fica o corpo caindo, no lugar de sumir de repente
+    Caindo q{i.tipo, i.dir, i.empurrao, 0.0f, d.chefe ? 1.8f : 0.8f};
     if (d.chefe) {
         reino.magiaLiberta = true;  // com o Cavaleiro Caído derrotado, a magia pode voltar ao reino
         marcar("chefe_" + i.tipo, d.nome);
     }
     reg.destroy(e);
+    const auto c = reg.create();
+    reg.emplace<Posicao>(c, p);
+    reg.emplace<Caindo>(c, std::move(q));
+}
+
+void World::atualizarQuedas(float dt) {
+    std::vector<entt::entity> fim;
+    for (auto [e, p, c] : reg.view<Posicao, Caindo>().each()) {
+        const glm::vec2 q = p.v + c.vel * dt;
+        const glm::ivec2 t = glm::ivec2(glm::floor(q / static_cast<float>(LADO)));
+        if (t.x >= 0 && t.y >= 0 && t.x < mapa.largura() && t.y < mapa.altura() && !mapa.em(t.x, t.y).solido) p.v = q;  // não escorrega para dentro da parede
+        c.vel *= std::max(0.0f, 1.0f - 9.0f * dt);
+        if ((c.tempo += dt) >= c.duracao) fim.push_back(e);
+    }
+    reg.destroy(fim.begin(), fim.end());
 }
 
 void World::ferirHeroi(int dano, glm::vec2 de) {
@@ -206,6 +223,8 @@ void World::atualizarInimigos(float dt, const std::vector<ke::AABB>& obst) {
     std::vector<std::pair<std::string, glm::vec2>> chamados;  // bando: quem viu o herói chama os iguais por perto
     for (auto [e, p, i] : reg.view<Posicao, Inimigo>().each()) {
         const InimigoDef& d = dados().inimigos.at(i.tipo);
+        i.dor = i.piscar >= 0.1f ? Inimigo::DURACAO_DOR : std::max(0.0f, i.dor - dt);  // 1.32
+        i.ataque = std::max(0.0f, i.ataque - dt);
         i.piscar = std::max(0.0f, i.piscar - dt);
         i.recarga = std::max(0.0f, i.recarga - dt);
         // 1.16: queimando (Lâmina da Chama); o chefe que se rende não morre queimado antes da escolha
@@ -265,6 +284,7 @@ void World::atualizarInimigos(float dt, const std::vector<ke::AABB>& obst) {
             if (!persegue && portaoDePe() && p.v.x - g.max.x < 14.0f && p.v.y > g.min.y && p.v.y < g.max.y + 6.0f && i.recarga <= 0.0f) {
                 portaoVida = std::max(0, portaoVida - static_cast<int>(std::round(d.dano * forcaInimigos())));
                 i.recarga = 1.2f;
+                i.atacar({-1.0f, 0.0f});
                 eventos_.push_back({EventoJogo::Tipo::PortaoGolpeado, {g.max.x, p.v.y - 8.0f}, i.tipo, "", portaoVida});
                 if (portaoVida == 0) {
                     eventos_.push_back({EventoJogo::Tipo::PortaoCaiu, (g.min + g.max) * 0.5f, "", "", 0, "O portão leste caiu! As criaturas avançam para a praça!"});
@@ -284,6 +304,7 @@ void World::atualizarInimigos(float dt, const std::vector<ke::AABB>& obst) {
                 } else {
                     ferirHeroi(dano, p.v);
                 }
+                i.atacar(alvo - p.v);
                 i.recarga = 1.0f;
             }
             continue;
@@ -320,6 +341,7 @@ void World::atualizarInimigos(float dt, const std::vector<ke::AABB>& obst) {
                             i.preparo = 0.0f;
                             if (dist < d.golpe.raio && jogador.vida > 0) ferirHeroi(static_cast<int>(std::round(d.golpe.dano * forcaInimigos())), p.v);
                             eventos_.push_back({EventoJogo::Tipo::GolpeChefe, p.v, i.tipo, "", static_cast<int>(d.golpe.raio)});
+                            i.atacar(paraHeroi, true);
                             i.recargaGolpe = d.golpe.recarga * (i.fase == 2 ? 0.65f : 1.0f);  // enfurecido, golpeia mais vezes
                         }
                     } else if (i.recargaGolpe <= 0.0f && dist < d.golpe.raio * 0.85f && jogador.vida > 0) {
@@ -338,6 +360,7 @@ void World::atualizarInimigos(float dt, const std::vector<ke::AABB>& obst) {
                     const glm::vec2 mira = glm::normalize(jogador.pos - glm::vec2(0, 7) - boca);
                     tiros.push_back({boca, {mira * d.tiro.velocidade, static_cast<int>(std::round(d.tiro.dano * forcaInimigos())), d.tiro.alcance / d.tiro.velocidade, i.tipo}});
                     i.recargaTiro = d.tiro.recarga;
+                    i.atacar(-paraHeroi);  // o tranco do tiro
                 }
                 if (std::abs(paraHeroi.x) > std::abs(paraHeroi.y)) i.dir = paraHeroi.x < 0 ? Direcao::Esquerda : Direcao::Direita;
             }
@@ -379,6 +402,7 @@ void World::atualizarInimigos(float dt, const std::vector<ke::AABB>& obst) {
         const float alcance = d.tamanho.x * 0.45f + 6.0f;
         if (dist < alcance && i.recarga <= 0.0f) {
             ferirHeroi(static_cast<int>(std::round(d.dano * forcaInimigos())), p.v);
+            if (i.ataque <= 0.0f) i.atacar(paraHeroi);
             i.recarga = 1.0f;
         }
     }
@@ -407,7 +431,12 @@ void World::atualizarInimigos(float dt, const std::vector<ke::AABB>& obst) {
     }
     for (const entt::entity s : soldadosCaidos) {
         eventos_.push_back({EventoJogo::Tipo::SoldadoCaiu, reg.get<Posicao>(s).v, "", "", 0, "Um soldado caiu ferido."});
+        const glm::vec2 onde = reg.get<Posicao>(s).v;
+        const Direcao dir = reg.get<Soldado>(s).dir;
         reg.destroy(s);
+        const auto c = reg.create();
+        reg.emplace<Posicao>(c, onde);
+        reg.emplace<Caindo>(c, Caindo{"soldado", dir, {0.0f, 0.0f}, 0.0f, 1.0f});
     }
 }
 

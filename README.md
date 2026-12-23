@@ -108,6 +108,8 @@ A 1.30.1 deu 4 figuras de mulher ao povo, escolhidas de acordo com o nome, e ref
 A 1.31 pôs ilustrações nas telas: a vista do reino no título (muda com a era do save), os três finais, a cena do dia no relatório da manhã, as decisões do
 conselho, os fragmentos da Queda, as regiões, as alas e as lojas. Também deu rosto a líderes, aventureiros, cônjuges e filhos, figura própria à herdeira e arte nova aos brasões.
 A 1.31.1 pôs os textos no feminino: títulos, Crônicas e falas para a herdeira, e ofícios, jeitos e traços para as mulheres do povo, da família e da guilda.
+A 1.32 deu movimento aos personagens: todos respiram, as criaturas armam o bote e recuam ao apanhar, os chefes têm gesto para o golpe em área, os derrotados tombam
+antes de sumir, e os moradores trabalham e conversam com o corpo. Também parou de chover dentro da Torre do Selo.
 
 As 8 fases do plano de arquitetura da 1.0 estão feitas:
 

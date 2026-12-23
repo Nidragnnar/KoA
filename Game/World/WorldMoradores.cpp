@@ -298,4 +298,12 @@ void World::encerrarConversa(const std::string& id) {
     if (const entt::entity e = morador(id); e != entt::null) reg.get<Agenda>(e).conversando = false;
 }
 
+std::string World::acaoDoMorador(entt::entity e) const {
+    const auto [m, mv, a] = reg.get<const Morador, const Movimento, const Agenda>(e);
+    const auto it = dados().npcs.find(m.id);
+    if (it == dados().npcs.end() || mv.andando || !mv.caminho.empty() || a.conversando || a.dormindo) return "";
+    const auto& rotina = it->second.rotina;
+    return a.itemAtual >= 0 && a.itemAtual < static_cast<int>(rotina.size()) ? rotina[a.itemAtual].acao : "";
+}
+
 }

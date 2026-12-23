@@ -48,6 +48,8 @@ private:
     std::vector<glm::vec2> nevoaBorda_;
     std::string nevoaChave_;
 
+    float ultimoDePe_ = 0.0f;  // 1.32: quando o herói foi visto de pé pela última vez (a queda conta daí)
+
     ke::ResourceManager& rec_;
     std::array<std::array<std::array<const ke::SpriteRegion*, 4>, VARIANTES_CHAO>, T_QTD> tiles_{};  // [terreno][variante][era]
     std::unordered_map<std::string, std::array<const ke::SpriteRegion*, 4>> cacheEra_;

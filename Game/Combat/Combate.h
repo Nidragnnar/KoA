@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 #include <map>
 #include <set>
 #include <string>
@@ -33,6 +34,7 @@ struct InimigoDef {
     std::string aparencia;    // sprite de outra criatura ("" = o próprio)
     glm::vec3 tinta{1.0f};
     float escala = 1.0f;
+    std::string anima;        // 1.32: jeito de se mexer: "" (anda), "flutua", "quatro" (patas) ou "pesado"
     float fase2 = 0.0f;       // chefe: fração da vida em que muda de padrão (0 = nunca)
     std::string efeitoFase2;  // "investida" ou "brasa"
     // 1.19: chefes mais duros. postura = golpes que aguenta sem recuar (o carregado conta 2; 0 = recua a cada golpe);
@@ -98,6 +100,16 @@ struct Inimigo {
     int golpesSofridos = 0;       // chefe: golpes desde o último recuo (cambaleia ao chegar na postura)
     float preparo = 0.0f;         // chefe preparando o golpe em área (> 0 = parado, brilhando)
     float recargaGolpe = 1.5f;
+    // 1.32: só para o desenho (gesto do ataque e o tranco de quem apanhou, em segundos restantes)
+    float ataque = 0.0f, dor = 0.0f;
+    glm::vec2 mira{0.0f, 1.0f};   // para onde foi o último ataque
+    bool pancada = false;         // o gesto é o do golpe em área
+    static constexpr float DURACAO_ATAQUE = 0.36f, DURACAO_DOR = 0.22f;
+    void atacar(glm::vec2 para, bool area = false) {
+        const float t = std::sqrt(para.x * para.x + para.y * para.y);
+        ataque = DURACAO_ATAQUE, pancada = area;
+        mira = t > 0.1f ? para / t : glm::vec2(0.0f, 1.0f);
+    }
 };
 
 // 1.16: tiro de quem ataca de longe (o herói pode esquivar)
@@ -121,6 +133,17 @@ struct Soldado {
     Direcao dir = Direcao::Baixo;
     bool andando = false;
     float tempoAnim = 0.0f, piscar = 0.0f;
+    float ataque = 0.0f;          // 1.32: gesto da lança
+    glm::vec2 mira{0.0f, 1.0f};
+    static constexpr float DURACAO_ATAQUE = 0.3f;
+};
+
+// 1.32: quem foi derrotado cai e some aos poucos (só desenho: não fere, não bloqueia, não vai para o save)
+struct Caindo {
+    std::string tipo;             // a criatura, ou "soldado"
+    Direcao dir = Direcao::Baixo;
+    glm::vec2 vel{0.0f};          // ainda escorrega com o último golpe
+    float tempo = 0.0f, duracao = 0.8f;
 };
 
 // 1.25: sentinela do dia (figurante): vai e volta entre dois pontos enquanto o reino tem soldados nos postos; não luta

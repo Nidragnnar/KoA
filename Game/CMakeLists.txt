@@ -33,6 +33,7 @@ add_library(KingdomGame STATIC
     World/WorldGuarda.cpp
     World/Regioes.cpp
     Save/SaveSystem.cpp
+    Render/Animacao.cpp
     Lore/Lore.cpp)
 target_link_libraries(KingdomGame PUBLIC KingdomEngineCore)
 configurar_alvo(KingdomGame)

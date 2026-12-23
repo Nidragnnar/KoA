@@ -254,6 +254,10 @@ captura: 24_ferido
 captura: 25_cripta
 captura: 26_chefe
 [OK] o Cavaleiro Caído foi derrotado
+[OK] o chefe derrotado tomba antes de sumir (1.32)
+captura: 26b_chefe_de_joelhos
+captura: 26c_chefe_tombado
+[OK] o corpo some depois da queda
 [OK] derrotado, acorda em casa no dia seguinte com a vida cheia
 captura: 27_derrota_relatorio
 captura: 28_anuncio_era
@@ -433,7 +437,7 @@ captura: 88_mensagens
 [OK] 41 pessoas com nome; 16 andando pela vila, cada uma com a sua ficha
 [OK] hoje chove (a horta foi regada pela chuva)
 captura: 89_chuva
-[OK] 120 quadros por segundo com 46 pessoas e chuva
+[OK] 109 quadros por segundo com 46 pessoas e chuva
 [OK] a figura segue o nome: 11 mulheres entre 16 na rua
 [OK] E perto de uma aldeã abre a ficha dela
 captura: 90_ficha
@@ -507,6 +511,12 @@ captura: 107_combate_distancia
 [OK] segurar o botão do mouse carrega o golpe
 captura: 108_golpe_carregando
 [OK] com a carga cheia, o golpe forte sai sem soltar o mouse
+[OK] quatro tipos de criatura na floresta
+captura: 108b_queda_antes
+[OK] as quatro criaturas tombam antes de sumir
+captura: 108c_queda_meio
+captura: 108d_queda_fim
+[OK] os corpos somem depois da queda
 [OK] com o primeiro ato, a floresta leva ao Pântano das Cinzas
 [OK] o pântano usa a arte própria (1.20)
 captura: 109_pantano
@@ -516,6 +526,8 @@ captura: 109_pantano
 captura: 110_torre_selo
 [OK] Varek avisa o golpe em área (para e marca o chão)
 captura: 113_chefe_golpe_area
+[OK] o golpe em área de Varek tem gesto próprio
+captura: 113b_chefe_pancada
 [OK] o final da Queda abre a Quinta Era, Coroa Eterna
 [OK] o epílogo abre na tela
 captura: 111_coroa_epilogo

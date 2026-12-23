@@ -1,4 +1,5 @@
 #pragma once
+#include <array>
 #include <vector>
 
 #include <glm/mat4x4.hpp>
@@ -24,6 +25,8 @@ public:
     void quad(const Texture& t, glm::vec2 pos, glm::vec2 tam, glm::vec4 uv, glm::vec4 cor = glm::vec4(1.0f));
     // Sprite com o canto superior esquerdo em `pos`; espelhar inverte na horizontal
     void sprite(const SpriteRegion& r, glm::vec2 pos, glm::vec4 cor = glm::vec4(1.0f), bool espelhar = false, float escala = 1.0f);
+    // 1.32: sprite deformado: cantos cima-esquerda, cima-direita, baixo-direita, baixo-esquerda
+    void spriteCantos(const SpriteRegion& r, const std::array<glm::vec2, 4>& cantos, glm::vec4 cor = glm::vec4(1.0f), bool espelhar = false);
     void retangulo(glm::vec2 pos, glm::vec2 tam, glm::vec4 cor);
     void contorno(glm::vec2 pos, glm::vec2 tam, glm::vec4 cor);
     void definirMistura(Mistura m);

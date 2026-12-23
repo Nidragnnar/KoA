@@ -386,6 +386,16 @@ Os quatro estágios do plano casam com as quatro eras que o jogo já tinha (a co
 - **Retratos:** `Assets/UI/retratos/<id>.png`, 136×136 px (68×68 unidades), para os moradores, e `aldeao_0..7` para a ficha dos habitantes. Morador sem retrato usa o sprite ampliado.
 - **Figura do habitante (1.30.1):** 0 a 3 são homens e 4 a 7 mulheres. `figuraDoNome` escolhe pelo nome (lista `femininos` do `povo.json`) mantendo a roupa sorteada, ao gerar a pessoa e ao carregar o save, então saves antigos se acertam sozinhos. Nome feminino novo entra em `nomes` e em `femininos`.
 
+## Gestos dos personagens (versão 1.32)
+
+- **Sem arte nova:** os quadros desenhados são os mesmos (4 passos por direção em gente, 2 por criatura). `Game/Render/Animacao.*` devolve uma `Pose` (deslocar, esticar, inclinar, girar, transparência) para cada um, e `Renderer2D::spriteCantos` desenha o sprite com os 4 cantos livres. São funções puras, testadas sem janela.
+- **Os pés não saem do lugar:** a pose deforma em volta da base. Posição, colisão, alcance e dano não mudam.
+- **Estado de desenho:** `Inimigo::ataque`, `mira`, `pancada` e `dor`, e `Soldado::ataque`. Quem fere chama `Inimigo::atacar(direção)`; o golpe em área passa `true`. Nada disso vai para o save.
+- **Queda:** `derrotarInimigo` conta o abate na hora e deixa uma entidade `Caindo`, que tomba e some (0,8 s; chefe, 1,8 s). Ela não fere nem bloqueia. O herdeiro usa a mesma `poseQueda`, contada no renderer.
+- **Jeito de cada criatura:** campo `anima` do `inimigos.json`: `flutua`, `quatro` (patas), `pesado` ou nada (anda).
+- **Moradores:** `poseAcao` liga a `acao` da rotina (`npcs.json`) a um gesto. Ação nova sem gesto só respira; para dar um, some o nome à lista de trabalho ou de conversa.
+- **Tempo em lugar coberto:** `tempoAqui()` usa `aCeuAberto()`, então não chove nem neva em lugar `subterranea` ou `coberta`.
+
 ## Textos no feminino (versão 1.31.1)
 
 - **Quem é mulher:** o povo, os filhos e quem reina, pelo nome (`femininos` do `povo.json`); moradores (`npcs.json`), cônjuges de fora (`linhagem.json`) e aventureiros (`guilda.json`), pelo campo `"feminino": true`. `World::mulher(membro)` responde para a família e `World::herdeira()` para quem reina.

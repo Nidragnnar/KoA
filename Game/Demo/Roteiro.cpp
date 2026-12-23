@@ -1,6 +1,7 @@
 #include "Game/Demo/Roteiro.h"
 
 #include <format>
+#include <set>
 #include <fstream>
 
 #include <glm/geometric.hpp>
@@ -537,12 +538,24 @@ void Roteiro::noMundo(WorldScene& cena) {
                         in.simularToque(SDL_SCANCODE_J);
                     }
                     if (quadro_ == 80) capturar("26_chefe");
-                } else {
+                } else if (quadro_ < 5000) {
                     verificar(w.marcos.contains("chefe_cavaleiro_caido"), "o Cavaleiro Caído foi derrotado");
-                    proxima();
+                    bool caindo = false;
+                    for (auto [e, c] : w.reg.view<const Caindo>().each()) caindo |= c.tipo == "cavaleiro_caido";
+                    verificar(caindo, "o chefe derrotado tomba antes de sumir (1.32)");
+                    w.jogador.pos.y += 34;  // abre espaço para ver a queda
+                    quadro_ = 5000;
+                } else {
+                    w.jogador.vida = w.jogador.vidaMax;
+                    if (quadro_ == 5012) capturar("26b_chefe_de_joelhos");
+                    if (quadro_ == 5060) capturar("26c_chefe_tombado");
+                    if (quadro_ >= 5240) {
+                        verificar(w.reg.view<Caindo>().empty(), "o corpo some depois da queda");
+                        proxima();
+                    }
                 }
             }
-            if (quadro_ > 4000) verificar(false, "luta com o chefe terminou"), terminar();
+            if (quadro_ > 4000 && quadro_ < 5000) verificar(false, "luta com o chefe terminou"), terminar();
             return;
         }
         case 14: {  // cair em combate: acorda em casa no dia seguinte
@@ -1916,7 +1929,31 @@ void Roteiro::noMundo(WorldScene& cena) {
             }
             if (quadro_ == 241) verificar(w.jogador.carregado && w.jogador.acao > 0.0f, "com a carga cheia, o golpe forte sai sem soltar o mouse");
             if (quadro_ == 242) in.simularSegurarMouse(ke::BotaoMouse::Esquerdo, false);
-            if (quadro_ == 260) {
+            // 1.32: no pátio das ruínas, ao meio-dia, uma criatura de cada jeito cai e some
+            if (quadro_ == 330) {
+                w.relogio.minutos = 12 * 60;
+                w.jogador.pos = {23 * 16 + 8, 11 * 16 + 12};
+                w.jogador.dir = Direcao::Cima;
+                w.jogador.invulneravel = 99.0f;
+                std::set<std::string> postos;
+                for (auto [e, p, i] : w.reg.view<Posicao, Inimigo>().each())
+                    if (postos.size() < 4 && postos.insert(i.tipo).second) {
+                        p.v = {(20 + 3 * postos.size()) * 16.0f, 14 * 16.0f + 10};
+                        i.vida = 1;
+                        i.recarga = i.recargaTiro = 99.0f;
+                    }
+                verificar(postos.size() == 4, "quatro tipos de criatura na floresta");
+            }
+            if (quadro_ == 336) capturar("108b_queda_antes");
+            if (quadro_ == 338)
+                for (auto [e, i] : w.reg.view<Inimigo>().each())
+                    if (i.vida == 1) i.queimando = 1.0f, i.tickQueima = 0.0f;
+            if (quadro_ == 342) verificar(w.reg.view<Caindo>().size() == 4, "as quatro criaturas tombam antes de sumir");
+            if (quadro_ == 350) capturar("108c_queda_meio");
+            if (quadro_ == 364) capturar("108d_queda_fim");
+            if (quadro_ == 410) {
+                verificar(w.reg.view<Caindo>().empty(), "os corpos somem depois da queda");
+                w.jogador.invulneravel = 0.0f;
                 w.entrarRegiao("vilarejo", {31, 21}, Direcao::Baixo);
                 w.jogador.vida = w.jogador.vidaMax;
                 proxima();
@@ -1972,7 +2009,17 @@ void Roteiro::noMundo(WorldScene& cena) {
                 verificar(preparando, "Varek avisa o golpe em área (para e marca o chão)");
                 capturar("113_chefe_golpe_area");
             }
-            if (quadro_ == 250) {
+            if (quadro_ > 220 && quadro_ < 400) {  // 1.32: o golpe cai e o chefe desaba junto
+                for (auto [e, i] : w.reg.view<const Inimigo>().each())
+                    if (i.tipo == "varek" && i.pancada && i.ataque > 0.0f && i.ataque < Inimigo::DURACAO_ATAQUE * 0.85f) {
+                        verificar(true, "o golpe em área de Varek tem gesto próprio");
+                        capturar("113b_chefe_pancada");
+                        quadro_ = 400;
+                        break;
+                    }
+                if (quadro_ == 399) verificar(false, "o golpe em área de Varek tem gesto próprio");
+            }
+            if (quadro_ == 430) {
                 w.jogador.invulneravel = 0.0f;
                 w.entrarRegiao("vilarejo", {31, 21}, Direcao::Baixo);
                 proxima();

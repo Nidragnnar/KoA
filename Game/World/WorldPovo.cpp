@@ -44,7 +44,7 @@ const TempoDef& World::tempoDoDia(int dia) const { return koa::tempoDoDia(dados(
 
 const TempoDef& World::tempoAqui() const {
     static const TempoDef limpo{"limpo", "céu limpo", ""};
-    return infoAtual().subterranea ? limpo : tempoHoje();
+    return aCeuAberto() ? tempoHoje() : limpo;  // 1.32: na Torre, que é coberta, também não chove
 }
 
 bool World::desejoCumprido(const DesejoDef& d) const {

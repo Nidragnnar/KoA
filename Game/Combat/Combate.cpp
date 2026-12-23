@@ -30,6 +30,7 @@ bool lerCombate(const nlohmann::json& ji, const nlohmann::json& je, const nlohma
             d.aparencia = i.value("aparencia", "");
             if (i.contains("tinta")) d.tinta = {i["tinta"][0].get<float>(), i["tinta"][1].get<float>(), i["tinta"][2].get<float>()};
             d.escala = i.value("escala", 1.0f);
+            d.anima = i.value("anima", "");
             d.fase2 = i.value("fase2", 0.0f);
             d.efeitoFase2 = i.value("efeito_fase2", "");
             d.postura = i.value("postura", 0);

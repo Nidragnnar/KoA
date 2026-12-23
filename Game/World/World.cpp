@@ -998,6 +998,7 @@ void World::passo(float dt, const EntradaMundo& in) {
     atualizarInimigos(dt, obst);
     atualizarProjeteis(dt);  // 1.16: tiros de quem ataca de longe
     atualizarBrasas(dt);     // 1.16: o chão em brasa do Golem
+    atualizarQuedas(dt);     // 1.32: os derrotados terminam de cair
     // Fase 13: a horda chega na hora avisada; sem o herdeiro no vilarejo, as defesas lutam sozinhas
     if (hordaDia == relogio.dia && !batalha_ && relogio.minutos >= dados().defesa.hora * 60) {
         if (noVilarejo()) iniciarBatalha();

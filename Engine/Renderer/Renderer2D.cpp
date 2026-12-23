@@ -99,6 +99,12 @@ void Renderer2D::sprite(const SpriteRegion& r, glm::vec2 pos, glm::vec4 cor, boo
     quad(*r.textura, pos, glm::vec2(r.tamanho) * escala, uv, cor);
 }
 
+void Renderer2D::spriteCantos(const SpriteRegion& r, const std::array<glm::vec2, 4>& cantos, glm::vec4 cor, bool espelhar) {
+    if (!r.textura) return;
+    sprite(r, cantos[0], cor, espelhar);  // abre o lote e põe cor e recorte; aqui só mudam os lugares
+    for (size_t k = 0; k < 4; ++k) vertices_[vertices_.size() - 4 + k].pos = cantos[k];
+}
+
 void Renderer2D::retangulo(glm::vec2 pos, glm::vec2 tam, glm::vec4 cor) { quad(branca_, pos, tam, {0, 0, 1, 1}, cor); }
 
 void Renderer2D::contorno(glm::vec2 p, glm::vec2 s, glm::vec4 c) {

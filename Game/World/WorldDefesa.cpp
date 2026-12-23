@@ -108,6 +108,7 @@ void World::atualizarSoldados(float dt) {
     for (auto [e, p, s] : reg.view<Posicao, Soldado>().each()) {
         s.recarga = std::max(0.0f, s.recarga - dt);
         s.piscar = std::max(0.0f, s.piscar - dt);
+        s.ataque = std::max(0.0f, s.ataque - dt);
         // A criatura da horda mais perto (dentro da vista); sem nenhuma, volta para o posto
         entt::entity alvo = entt::null;
         float dist = sd.visao;
@@ -132,6 +133,8 @@ void World::atualizarSoldados(float dt) {
             i.vida -= dano;
             i.piscar = 0.12f;
             s.recarga = sd.recarga;
+            s.ataque = Soldado::DURACAO_ATAQUE;
+            s.mira = dist > 0.1f ? dirv / dist : glm::vec2(1.0f, 0.0f);
             eventos_.push_back({EventoJogo::Tipo::AcertouInimigo, reg.get<Posicao>(alvo).v - glm::vec2(0, 8), i.tipo, "", dano});
             if (i.vida <= 0 && std::ranges::find(mortos, alvo) == mortos.end()) mortos.push_back(alvo);
         }
