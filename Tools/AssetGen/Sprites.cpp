@@ -2456,6 +2456,15 @@ void criaturasDosAtos(Lista& l) {
         {"cuspidora", cuspidora}, {"enxame", enxame}, {"sacerdotisa_cinzas", sacerdotisa}, {"varek", varek}};
     for (const auto& [id, f] : criaturas)
         for (int q = 0; q < 2; ++q) l.emplace_back(std::format("inimigo_{}_{}", id, q), f(q));
+    // 1.33: poses dos chefes, numa tela maior (a arma erguida não cabe na do passo); a arte vem de Assets/Arte
+    const std::pair<const char*, Img> chefes[] = {
+        {"cavaleiro_caido", inimigoCavaleiro(0)}, {"golem_cinzas", golem(0, false)}, {"sacerdotisa_cinzas", sacerdotisa(0)}, {"varek", varek(0)}};
+    for (const auto& [id, base] : chefes)
+        for (const char* pose : {"arma", "golpe", "abalo", "joelhos", "caido"}) {
+            Img t(48, 52);
+            t.colar(base, (t.w - base.w) / 2, t.h - base.h);
+            l.emplace_back(std::format("inimigo_{}_{}", id, pose), std::move(t));
+        }
 }
 
 // ---------- 1.20: estilos (Pântano das Cinzas, Torre do Selo e Coroa Eterna) ----------

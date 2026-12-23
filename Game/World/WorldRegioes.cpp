@@ -201,6 +201,11 @@ bool World::escolher(const std::string& id, const std::string& opcao) {
             remover.push_back(e);
         }
     reg.destroy(remover.begin(), remover.end());
+    if ((opcao == "derrotar" || opcao == "destruir") && !remover.empty()) {  // 1.33: o golem despedaçado e Varek, que morre em paz: o corpo fica um instante no chão
+        const auto c = reg.create();
+        reg.emplace<Posicao>(c, onde);
+        reg.emplace<Caindo>(c, Caindo{d.inimigo, Direcao::Baixo, {0.0f, 0.0f}, 0.0f, 2.4f});
+    }
     eventos_.push_back({EventoJogo::Tipo::Esgotou, onde - glm::vec2(0, 10), opcao});
     for (const auto& [r, q] : o->recompensa) {
         inventario.adicionar(r, q);

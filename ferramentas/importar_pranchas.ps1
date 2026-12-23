@@ -33,6 +33,14 @@ foreach ($p in $lista.pranchas) {
         foreach ($s in $itens) { [Pranchas]::Gravar($s.peca, $t[0], $t[1], $e, $e, $true, $true, $false, "$Destino\$($s.nome).png"); $total++ }
         continue
     }
+    if ($p.modo -eq "poses") {  # 1.33: o primeiro desenho é o personagem parado e só dá a escala (a altura do sprite "igual")
+        $b = [Drawing.Bitmap]::FromFile("$Destino\$($p.igual).png")
+        $ys = foreach ($y in 0..($b.Height - 1)) { foreach ($x in 0..($b.Width - 1)) { if ($b.GetPixel($x, $y).A -gt 0) { $y; break } } }
+        $b.Dispose()
+        $e = ($ys[-1] - $ys[0] - 1) / $itens[0].peca.H
+        foreach ($s in $itens | Where-Object { $_.nome -ne '-' }) { $t = Tamanho $s.nome; [Pranchas]::Gravar($s.peca, $t[0], $t[1], $e, $e, $true, $true, $false, "$Destino\$($s.nome).png"); $total++ }
+        continue
+    }
     foreach ($grupo in $itens | Where-Object { $_.nome -ne '-' } | Group-Object { if ($p.modo -eq "animacao") { $_.linha } else { $_.nome } }) {
         $t = Tamanho ($grupo.Group[0].nome -split '[+~]')[0]
         $larg = ($grupo.Group | ForEach-Object { $_.peca.W } | Measure-Object -Maximum).Maximum

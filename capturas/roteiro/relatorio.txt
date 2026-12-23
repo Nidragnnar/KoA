@@ -437,7 +437,7 @@ captura: 88_mensagens
 [OK] 41 pessoas com nome; 16 andando pela vila, cada uma com a sua ficha
 [OK] hoje chove (a horta foi regada pela chuva)
 captura: 89_chuva
-[OK] 109 quadros por segundo com 46 pessoas e chuva
+[OK] 120 quadros por segundo com 46 pessoas e chuva
 [OK] a figura segue o nome: 11 mulheres entre 16 na rua
 [OK] E perto de uma aldeã abre a ficha dela
 captura: 90_ficha
@@ -528,6 +528,11 @@ captura: 110_torre_selo
 captura: 113_chefe_golpe_area
 [OK] o golpe em área de Varek tem gesto próprio
 captura: 113b_chefe_pancada
+captura: 113e_chefes_joelhos
+captura: 113c_chefes_arma
+captura: 113d_chefes_golpe
+[OK] os quatro chefes têm quadros de ataque e de queda (1.33)
+captura: 113f_chefes_caidos
 [OK] o final da Queda abre a Quinta Era, Coroa Eterna
 [OK] o epílogo abre na tela
 captura: 111_coroa_epilogo

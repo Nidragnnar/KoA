@@ -2,8 +2,11 @@
 #include <gtest/gtest.h>
 
 #include <cmath>
+#include <filesystem>
+#include <format>
 #include <glm/geometric.hpp>
 
+#include "Engine/Platform/FileSystem.h"
 #include "Game/Exploration/Components.h"
 #include "Game/Render/Animacao.h"
 #include "Game/World/World.h"
@@ -130,6 +133,52 @@ TEST(Animacao, AQuedaTerminaInvisivel) {
     for (const char* a : {"", "quatro", "pesado", "flutua"}) {
         EXPECT_FLOAT_EQ(poseQueda(a, 0.0f, 1.0f, {32, 48}).alfa, 1.0f) << a;
         EXPECT_FLOAT_EQ(poseQueda(a, 1.0f, 1.0f, {32, 48}).alfa, 0.0f) << a;
+    }
+}
+
+TEST(Animacao, CadaChefeTemOsQuadrosProprios) {
+    const auto atlas = ke::fs::lerTexto(std::filesystem::path(PASTA_DATA).parent_path() / "Assets/Sprites/atlas.json");
+    ASSERT_TRUE(atlas);
+    int chefes = 0;
+    for (const auto& [id, d] : dados().inimigos) {
+        if (!d.chefe) continue;
+        ++chefes;
+        for (const char* pose : {"arma", "golpe", "abalo", "joelhos", "caido"})
+            EXPECT_NE(atlas->find(std::format("\"inimigo_{}_{}\"", d.aparencia.empty() ? id : d.aparencia, pose)), std::string::npos) << id << " " << pose;
+    }
+    EXPECT_EQ(chefes, 4);
+}
+
+TEST(Animacao, OQuadroDoChefeSegueALuta) {
+    const InimigoDef& varek = dados().inimigos.at("varek");
+    Inimigo i;
+    EXPECT_EQ(poseDesenhada(i, varek, true), "") << "andando, os quadros do passo";
+    i.perseguindo = true;
+    i.recarga = 0.1f;
+    EXPECT_EQ(poseDesenhada(i, varek, true), "arma");
+    EXPECT_EQ(poseDesenhada(i, varek, false), "") << "longe do herói, não ergue a arma à toa";
+    i.atacar({1.0f, 0.0f});
+    i.ataque *= 0.5f;
+    EXPECT_EQ(poseDesenhada(i, varek, true), "golpe");
+    i.preparo = 0.3f;
+    EXPECT_EQ(poseDesenhada(i, varek, true), "arma") << "o aviso do golpe em área";
+    i.empurrao = {100.0f, 0.0f};
+    EXPECT_EQ(poseDesenhada(i, varek, true), "abalo");
+    i.rendido = true;
+    EXPECT_EQ(poseDesenhada(i, varek, true), "joelhos");
+    EXPECT_EQ(poseDesenhada(i, dados().inimigos.at("lobo"), true), "") << "só os chefes têm quadros próprios";
+}
+
+TEST(Animacao, OGolemDespedacadoFicaNoChao) {
+    for (const char* opcao : {"derrotar", "pacto"}) {
+        World w = floresta();
+        w.entrarRegiao("minas", {10, 10}, Direcao::Baixo);
+        const entt::entity g = primeiro(w, "golem_cinzas");
+        ASSERT_TRUE(w.reg.valid(g));
+        ASSERT_TRUE(w.escolher("golem_cinzas", opcao));
+        EXPECT_EQ(w.reg.view<Caindo>().size(), std::string(opcao) == "derrotar" ? 1u : 0u) << opcao;
+        passos(w, 160);
+        EXPECT_TRUE(w.reg.view<Caindo>().empty());
     }
 }
 

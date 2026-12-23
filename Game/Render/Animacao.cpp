@@ -186,6 +186,33 @@ Pose poseInimigo(const Inimigo& i, const InimigoDef& d, float tempo, float fase)
     return p;
 }
 
+std::string poseDesenhada(const Inimigo& i, const InimigoDef& d, bool perto) {
+    if (!d.chefe) return "";
+    if (i.rendido) return "joelhos";
+    if (glm::dot(i.empurrao, i.empurrao) > 225.0f) return "abalo";  // a postura quebrou
+    if (i.preparo > 0.0f) return "arma";
+    if (i.ataque > 0.0f) return i.pancada || i.ataque < Inimigo::DURACAO_ATAQUE * 0.8f ? "golpe" : "arma";
+    if (!i.perseguindo || !perto) return "";
+    const bool atira = d.comportamento == "distancia" && i.recargaTiro > 0.0f && i.recargaTiro < 0.4f;
+    return atira || (i.recarga > 0.0f && i.recarga < 0.22f) ? "arma" : "";
+}
+
+Pose poseChefe(const Inimigo& i, const InimigoDef& d, const std::string& quadro, float tempo) {
+    Pose p;
+    if (quadro == "joelhos") {
+        p.estica.y = 1.0f + 0.02f * std::sin(tempo * 4.5f);
+    } else if (quadro == "arma" && i.preparo > 0.0f && d.golpe.preparo > 0.0f) {
+        const float k = std::clamp(1.0f - i.preparo / d.golpe.preparo, 0.0f, 1.0f);
+        p.estica.y = 1.0f + 0.05f * k;
+        p.desloc.x = (std::sin(tempo * 45.0f) > 0.0f ? 0.5f : -0.5f) * k;
+    } else if (quadro == "golpe") {
+        const float f = bote(1.0f - i.ataque / Inimigo::DURACAO_ATAQUE);
+        if (i.pancada) p.estica = {1.0f + 0.06f * f, 1.0f - 0.08f * f};
+        else p.desloc = i.mira * 5.0f * f;
+    }
+    return p;
+}
+
 Pose poseQueda(const std::string& anima, float k, float lado, glm::vec2 tam) {
     k = std::clamp(k, 0.0f, 1.0f);
     Pose p;

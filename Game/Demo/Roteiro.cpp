@@ -2019,7 +2019,50 @@ void Roteiro::noMundo(WorldScene& cena) {
                     }
                 if (quadro_ == 399) verificar(false, "o golpe em área de Varek tem gesto próprio");
             }
-            if (quadro_ == 430) {
+            // 1.33: os quatro chefes lado a lado em cada quadro próprio
+            const char* chefes[] = {"cavaleiro_caido", "varek", "golem_cinzas", "sacerdotisa_cinzas"};
+            if (quadro_ == 560) {
+                std::vector<entt::entity> sai;
+                for (auto [e, i] : w.reg.view<Inimigo>().each()) sai.push_back(e);
+                w.reg.destroy(sai.begin(), sai.end());
+                w.jogador.pos = {14 * 16.0f + 8, 15 * 16.0f};
+                w.jogador.dir = Direcao::Cima;
+                for (int n = 0; n < 4; ++n) {
+                    const auto e = w.reg.create();
+                    w.reg.emplace<Posicao>(e, glm::vec2((8 + 4 * n) * 16.0f + 8, 13 * 16.0f));
+                    Inimigo& i = w.reg.emplace<Inimigo>(e);
+                    i.tipo = chefes[n];
+                    i.origem = i.destino = w.reg.get<Posicao>(e).v;
+                    i.vida = i.vidaMax = 100;
+                    i.rendido = true;
+                }
+            }
+            if (quadro_ == 610) capturar("113e_chefes_joelhos");
+            if (quadro_ == 612 || quadro_ == 616)
+                for (auto [e, i] : w.reg.view<Inimigo>().each()) {
+                    i.rendido = quadro_ == 616;  // na 616, parados para a câmera
+                    i.perseguindo = true;
+                    i.recarga = i.recargaTiro = i.recargaInvestida = i.recargaGolpe = 99.0f;
+                    if (quadro_ == 612) i.preparo = 0.3f;
+                }
+            if (quadro_ == 614) capturar("113c_chefes_arma");
+            if (quadro_ == 618)
+                for (auto [e, i] : w.reg.view<Inimigo>().each()) i.rendido = false, i.preparo = 0.0f, i.atacar({0.0f, 1.0f}, true);
+            if (quadro_ == 620) capturar("113d_chefes_golpe");
+            if (quadro_ == 622) {
+                std::vector<std::pair<std::string, glm::vec2>> caem;
+                std::vector<entt::entity> sai;
+                for (auto [e, p, i] : w.reg.view<const Posicao, const Inimigo>().each()) caem.push_back({i.tipo, p.v}), sai.push_back(e);
+                w.reg.destroy(sai.begin(), sai.end());
+                for (const auto& [tipo, onde] : caem) {
+                    const auto c = w.reg.create();
+                    w.reg.emplace<Posicao>(c, onde);
+                    w.reg.emplace<Caindo>(c, Caindo{tipo, Direcao::Baixo, {0.0f, 0.0f}, 1.2f, 2.4f});
+                }
+                verificar(caem.size() == 4, "os quatro chefes têm quadros de ataque e de queda (1.33)");
+            }
+            if (quadro_ == 626) capturar("113f_chefes_caidos");
+            if (quadro_ == 640) {
                 w.jogador.invulneravel = 0.0f;
                 w.entrarRegiao("vilarejo", {31, 21}, Direcao::Baixo);
                 proxima();

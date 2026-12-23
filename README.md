@@ -110,6 +110,7 @@ conselho, os fragmentos da Queda, as regiões, as alas e as lojas. Também deu r
 A 1.31.1 pôs os textos no feminino: títulos, Crônicas e falas para a herdeira, e ofícios, jeitos e traços para as mulheres do povo, da família e da guilda.
 A 1.32 deu movimento aos personagens: todos respiram, as criaturas armam o bote e recuam ao apanhar, os chefes têm gesto para o golpe em área, os derrotados tombam
 antes de sumir, e os moradores trabalham e conversam com o corpo. Também parou de chover dentro da Torre do Selo.
+A 1.33 deu aos quatro chefes quadros desenhados de ataque: arma erguida, golpe, cambaleio, joelho no chão e queda.
 
 As 8 fases do plano de arquitetura da 1.0 estão feitas:
 

@@ -1444,7 +1444,9 @@ void WorldScene::atualizar(double dtD) {
     tituloRegiao_ = std::max(0.0f, tituloRegiao_ - dt);
     tituloEra_ = std::max(0.0f, tituloEra_ - dt);
     if (pilha_.empty()) cartao_.tempo = std::max(0.0f, cartao_.tempo - dt);  // espera o painel fechar
-    if (tituloEra_ <= 0.0f) tituloNovo_ = std::max(0.0f, tituloNovo_ - dt);  // o título espera a era terminar de ser anunciada
+    bool chefeCaindo = false;  // 1.33: e também espera o chefe derrotado terminar de cair, para não cobrir a cena
+    for (auto [e, c] : mundo_.reg.view<const Caindo>().each()) chefeCaindo |= c.duracao > 2.0f;
+    if (tituloEra_ <= 0.0f && !chefeCaindo) tituloNovo_ = std::max(0.0f, tituloNovo_ - dt);  // o título espera a era terminar de ser anunciada
     // Música: a era do reino no vilarejo; trilha de perigo na floresta e na cripta
     ctx_.app.audio().definir(mundo_.noVilarejo() ? (mundo_.coroaEterna() ? 4.0f : mundo_.reino.eraVisual) : static_cast<float>(mundo_.eraEm(mundo_.jogador.pos)),
                              mundo_.relogio.escuridao(), mundo_.regiaoHostil() || mundo_.emBatalha() ? 1.0f : 0.0f);
@@ -1648,7 +1650,7 @@ void WorldScene::renderizar(float) {
     if (tituloNovo_ > 0.0f && tituloEra_ <= 0.0f) {
         const float a = std::min(1.0f, std::min(tituloNovo_, 4.5f - tituloNovo_) * 1.5f);
         r.retangulo({0, 130}, {640, 60}, {0.02f, 0.02f, 0.03f, 0.55f * a});
-        f.desenharCentralizado(r, "O povo agora o chama de", {320, 145}, {cor::texto.r, cor::texto.g, cor::texto.b, a}, true, 2);
+        f.desenharCentralizado(r, mundo_.herdeira() ? "O povo agora a chama de" : "O povo agora o chama de", {320, 145}, {cor::texto.r, cor::texto.g, cor::texto.b, a}, true, 2);
         f.desenharCentralizado(r, nomeTitulo_, {320, 168}, {cor::ouro.r, cor::ouro.g, cor::ouro.b, a}, true, 4);
     }
     if (aberto(Painel::Forja)) hud_.lojaForja(r, mundo_, opcoesForja(), selForja_);

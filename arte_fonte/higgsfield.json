@@ -521,6 +521,46 @@
                                     ]
                      },
                      {
+                         "arquivo":  "poses_cavaleiro",
+                         "modo":  "poses",
+                         "igual":  "inimigo_cavaleiro_caido_0",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "- inimigo_cavaleiro_caido_arma inimigo_cavaleiro_caido_golpe",
+                                        "inimigo_cavaleiro_caido_abalo inimigo_cavaleiro_caido_joelhos inimigo_cavaleiro_caido_caido"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "poses_varek",
+                         "modo":  "poses",
+                         "igual":  "inimigo_varek_0",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "- inimigo_varek_arma inimigo_varek_golpe",
+                                        "inimigo_varek_abalo inimigo_varek_joelhos inimigo_varek_caido"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "poses_golem",
+                         "modo":  "poses",
+                         "igual":  "inimigo_golem_cinzas_0",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "- inimigo_golem_cinzas_arma inimigo_golem_cinzas_golpe",
+                                        "inimigo_golem_cinzas_abalo inimigo_golem_cinzas_joelhos inimigo_golem_cinzas_caido"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "poses_sacerdotisa",
+                         "modo":  "poses",
+                         "igual":  "inimigo_sacerdotisa_cinzas_0",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "- inimigo_sacerdotisa_cinzas_arma inimigo_sacerdotisa_cinzas_golpe",
+                                        "inimigo_sacerdotisa_cinzas_abalo inimigo_sacerdotisa_cinzas_joelhos inimigo_sacerdotisa_cinzas_caido"
+                                    ]
+                     },
+                     {
                          "arquivo":  "dragao",
                          "modo":  "animacao",
                          "contorno":  true,
