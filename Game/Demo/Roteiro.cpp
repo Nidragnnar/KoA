@@ -2,6 +2,7 @@
 
 #include <format>
 #include <set>
+#include <tuple>
 #include <fstream>
 
 #include <glm/geometric.hpp>
@@ -2114,7 +2115,48 @@ void Roteiro::noMundo(WorldScene& cena) {
                 verificar(caem.size() == 4, "os quatro chefes têm quadros de ataque e de queda (1.33)");
             }
             if (quadro_ == 626) capturar("113f_chefes_caidos");
-            if (quadro_ == 640) {
+            // 1.35: as dez criaturas comuns em cada quadro próprio, no campo do vilarejo, ao meio-dia (na Torre é escuro demais)
+            if (quadro_ == 630) {
+                w.entrarRegiao("vilarejo", {31, 28}, Direcao::Cima);
+                while (w.tempoDoDia(w.relogio.dia).id != "limpo") ++w.relogio.dia;
+                w.relogio.minutos = 12 * 60;
+                w.jogador.invulneravel = 99.0f;
+            }
+            if (quadro_ == 931) {  // depois do letreiro do lugar
+                const char* comuns[] = {"lobo", "matilha", "esqueleto", "conjurador_ossos", "ossada", "aranha", "cuspidora", "enxame", "sombra", "arqueiro_espectral"};
+                for (int n = 0; n < 10; ++n) {
+                    const auto e = w.reg.create();
+                    w.reg.emplace<Posicao>(e, glm::vec2((25 + 3 * (n % 5)) * 16.0f + 8, (n < 5 ? 24.0f : 26.0f) * 16.0f));
+                    Inimigo& i = w.reg.emplace<Inimigo>(e);
+                    i.tipo = comuns[n];
+                    i.origem = i.destino = w.reg.get<Posicao>(e).v;
+                    i.vida = i.vidaMax = 100;
+                }
+            }
+            if (quadro_ >= 930 && quadro_ < 946) {
+                for (auto [e, i] : w.reg.view<Inimigo>().each()) {
+                    i.espera = 9.0f, i.recarga = i.recargaTiro = 99.0f;
+                    if (quadro_ == 932 || quadro_ == 936) i.atacar({w.jogador.pos.x < w.reg.get<Posicao>(e).v.x ? -1.0f : 1.0f, 0.0f}), i.ataque *= quadro_ == 932 ? 0.98f : 0.7f;
+                    if (quadro_ == 940) i.ataque = 0.0f, i.dor = Inimigo::DURACAO_DOR;
+                }
+                if (quadro_ == 934) capturar("113g_criaturas_arma");
+                if (quadro_ == 938) capturar("113h_criaturas_golpe");
+                if (quadro_ == 942) capturar("113i_criaturas_abalo");
+            }
+            if (quadro_ == 946) {
+                std::vector<std::tuple<std::string, glm::vec2, Direcao>> caem;
+                std::vector<entt::entity> sai;
+                for (auto [e, p, i] : w.reg.view<const Posicao, const Inimigo>().each()) caem.emplace_back(i.tipo, p.v, i.dir), sai.push_back(e);
+                w.reg.destroy(sai.begin(), sai.end());
+                for (const auto& [tipo, onde, dir] : caem) {
+                    const auto c = w.reg.create();
+                    w.reg.emplace<Posicao>(c, onde);
+                    w.reg.emplace<Caindo>(c, Caindo{tipo, dir, {0.0f, 0.0f}, 0.3f, 1.0f});
+                }
+                verificar(caem.size() == 10, "as dez criaturas comuns têm quadros de ataque e de queda (1.35)");
+            }
+            if (quadro_ == 950) capturar("113j_criaturas_caidas");
+            if (quadro_ == 970) {
                 w.jogador.invulneravel = 0.0f;
                 w.entrarRegiao("vilarejo", {31, 21}, Direcao::Baixo);
                 proxima();

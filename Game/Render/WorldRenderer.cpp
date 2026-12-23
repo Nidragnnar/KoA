@@ -354,10 +354,12 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
         // 1.16: criatura nova pode usar o desenho de outra, tingido e noutro tamanho; queimando, fica alaranjada; na fase 2, avermelhada
         const InimigoDef* def = w.defInimigo(i.tipo);
         const std::string aparencia = def && !def->aparencia.empty() ? def->aparencia : i.tipo;
-        const ke::SpriteRegion& parado = rec_.regiao(std::format("inimigo_{}_{}", aparencia, def ? quadroInimigo(i, *def) : 0));
-        // 1.33: os chefes têm quadros próprios de ataque, virados para o herói
+        const std::string base = std::format("inimigo_{}_", aparencia);
+        const int q = def ? quadroInimigo(i, *def) : 0;
+        const ke::SpriteRegion& parado = rec_.regiao(q == 1 && rec_.temRegiao(base + "passo") ? base + "passo" : base + std::to_string(q));  // 1.35: passo desenhado
+        // 1.33: quadros próprios de ataque (1.35: das criaturas comuns também), virados para o alvo
         const std::string pose = def ? poseDesenhada(i, *def, glm::distance(w.jogador.pos, p.v) < (def->comportamento == "distancia" ? def->tiro.alcance : 48.0f)) : "";
-        const std::string quadro = std::format("inimigo_{}_{}", aparencia, pose);
+        const std::string quadro = base + pose;
         const bool proprio = !pose.empty() && rec_.temRegiao(quadro);
         const ke::SpriteRegion& s = proprio ? rec_.regiao(quadro) : parado;
         const float esc = def ? def->escala : 1.0f;
@@ -365,6 +367,12 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
         if (i.queimando > 0.0f) tinta *= glm::vec4(1.0f, 0.75f, 0.55f, 1.0f);
         if (i.fase == 2) tinta *= glm::vec4(1.0f, 0.7f + 0.15f * std::sin(tempo * 8.0f), 0.65f, 1.0f);
         const glm::vec2 tam = glm::vec2(s.tamanho) * esc;
+        bool esquerda = i.dir == Direcao::Esquerda;
+        if (proprio) {
+            const bool noAlvo = !def->chefe && i.ataque > 0.0f && def->comportamento != "distancia";  // o alvo pode ser um soldado, e não o herói
+            if (noAlvo) esquerda = std::abs(i.mira.x) > 0.1f ? i.mira.x < 0.0f : esquerda;
+            else if (def->chefe || i.perseguindo) esquerda = w.jogador.pos.x < p.v.x;
+        }
         // 1.19: o golpe em área avisado: o círculo do alcance no chão, enchendo até o golpe cair, e o chefe piscando
         float piscar = i.piscar;
         if (i.preparo > 0.0f && def && def->golpe.preparo > 0.0f) {
@@ -380,10 +388,11 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
             if (static_cast<int>(tempo * 14.0f) % 2 == 0) piscar = std::max(piscar, 0.05f);
         }
         r.sprite(sombra, {std::floor(p.v.x) - 8, std::floor(p.v.y) - 3});
-        lista.push_back({p.v.y, &s, glm::floor(p.v - glm::vec2(tam.x / 2, tam.y - 2.0f)), proprio ? w.jogador.pos.x < p.v.x : i.dir == Direcao::Esquerda, piscar, {}, tinta, esc});
-        if (proprio) lista.back().pose = poseChefe(i, *def, pose, tempo);
-        else if (def) lista.back().pose = poseInimigo(i, *def, tempo, static_cast<float>(entt::to_integral(e) % 97u));
-        if (i.vida < i.vidaMax) barras.push_back({p.v - glm::vec2(0, parado.tamanho.y * esc + 3.0f), static_cast<float>(i.vida) / i.vidaMax});
+        lista.push_back({p.v.y, &s, glm::floor(p.v - glm::vec2(tam.x / 2, tam.y - 2.0f)), esquerda, piscar, {}, tinta, esc});
+        const float fase = static_cast<float>(entt::to_integral(e) % 97u);
+        if (proprio) lista.back().pose = poseDoQuadro(i, *def, pose, tempo, fase);
+        else if (def) lista.back().pose = poseInimigo(i, *def, tempo, fase);
+        if (i.vida < i.vidaMax) barras.push_back({p.v - glm::vec2(0, rec_.regiao(base + "0").tamanho.y * esc + 3.0f), static_cast<float>(i.vida) / i.vidaMax});
     }
     // 1.32: os derrotados caindo
     for (auto [e, p, c] : w.reg.view<const Posicao, const Caindo>().each()) {
@@ -391,12 +400,12 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
         const InimigoDef* def = w.defInimigo(c.tipo);
         const float k = c.tempo / c.duracao;
         const std::string nome = def ? std::format("inimigo_{}_", def->aparencia.empty() ? c.tipo : def->aparencia) : "soldado_";
-        const bool proprio = def && def->chefe && rec_.temRegiao(nome + "caido");  // 1.33: de joelhos e depois no chão, desenhados
-        const ke::SpriteRegion& s = rec_.regiao(nome + (!proprio ? "0" : k < 0.35f ? "joelhos" : "caido"));
+        const bool proprio = def && rec_.temRegiao(nome + "caido"), chefe = def && def->chefe;  // 1.33: o chefe cai de joelhos e depois no chão; 1.35: os outros cambaleiam e caem
+        const ke::SpriteRegion& s = rec_.regiao(nome + (!proprio ? "0" : k >= (chefe ? 0.35f : 0.2f) ? "caido" : chefe ? "joelhos" : "abalo"));
         const float esc = def ? def->escala : 1.0f, cai = c.vel.x < -1.0f || (std::abs(c.vel.x) <= 1.0f && c.dir == Direcao::Direita) ? -1.0f : 1.0f;
         const glm::vec2 tam = glm::vec2(s.tamanho) * esc;
         lista.push_back({p.v.y, &s, glm::floor(p.v - glm::vec2(tam.x / 2, tam.y - 2.0f)), c.dir == Direcao::Esquerda, 0.0f, {}, def ? glm::vec4(def->tinta, 1.0f) : glm::vec4(1.0f), esc});
-        if (proprio) lista.back().pose = Pose{.alfa = 1.0f - std::clamp((k - 0.75f) / 0.25f, 0.0f, 1.0f)};
+        if (proprio) lista.back().pose = Pose{.alfa = 1.0f - std::clamp((k - (chefe ? 0.75f : 0.6f)) / (chefe ? 0.25f : 0.4f), 0.0f, 1.0f)};
         else lista.back().pose = poseQueda(def ? def->anima : "", k, cai, tam);
     }
     {

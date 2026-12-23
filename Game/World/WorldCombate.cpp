@@ -162,7 +162,7 @@ void World::derrotarInimigo(entt::entity e) {
     if (const auto it = estadoRegioes.find(regiaoAtual); it != estadoRegioes.end()) registrarAbate(it->second, transformacao(regiaoAtual));
     eventos_.push_back({EventoJogo::Tipo::InimigoDerrotado, p, i.tipo, "ouro", o, d.nome});
     // 1.32: fica o corpo caindo, no lugar de sumir de repente
-    Caindo q{i.tipo, i.dir, i.empurrao, 0.0f, d.chefe ? 2.4f : 0.8f};
+    Caindo q{i.tipo, i.dir, i.empurrao, 0.0f, d.chefe ? 2.4f : 1.0f};
     if (d.chefe) {
         reino.magiaLiberta = true;  // com o Cavaleiro Caído derrotado, a magia pode voltar ao reino
         marcar("chefe_" + i.tipo, d.nome);

@@ -113,6 +113,7 @@ antes de sumir, e os moradores trabalham e conversam com o corpo. Também parou 
 A 1.33 deu aos quatro chefes quadros desenhados de ataque: arma erguida, golpe, cambaleio, joelho no chão e queda.
 A 1.34 transformou as Terras (R) num mapa: dá para ver as aldeias, as caravanas na estrada e as esquadras, e mandar a
 Guarda Real guardar uma terra, socorrer uma aldeia ou escoltar a caravana dela.
+A 1.35 deu às dez criaturas comuns quadros desenhados de passo, bote, golpe, tranco e queda.
 
 As 8 fases do plano de arquitetura da 1.0 estão feitas:
 

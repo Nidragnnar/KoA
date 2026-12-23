@@ -437,7 +437,7 @@ captura: 88_mensagens
 [OK] 41 pessoas com nome; 16 andando pela vila, cada uma com a sua ficha
 [OK] hoje chove (a horta foi regada pela chuva)
 captura: 89_chuva
-[OK] 120 quadros por segundo com 46 pessoas e chuva
+[OK] 112 quadros por segundo com 46 pessoas e chuva
 [OK] a figura segue o nome: 11 mulheres entre 16 na rua
 [OK] E perto de uma aldeã abre a ficha dela
 captura: 90_ficha
@@ -541,6 +541,11 @@ captura: 113c_chefes_arma
 captura: 113d_chefes_golpe
 [OK] os quatro chefes têm quadros de ataque e de queda (1.33)
 captura: 113f_chefes_caidos
+captura: 113g_criaturas_arma
+captura: 113h_criaturas_golpe
+captura: 113i_criaturas_abalo
+[OK] as dez criaturas comuns têm quadros de ataque e de queda (1.35)
+captura: 113j_criaturas_caidas
 [OK] o final da Queda abre a Quinta Era, Coroa Eterna
 [OK] o epílogo abre na tela
 captura: 111_coroa_epilogo

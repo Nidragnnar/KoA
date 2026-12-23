@@ -2465,6 +2465,17 @@ void criaturasDosAtos(Lista& l) {
             t.colar(base, (t.w - base.w) / 2, t.h - base.h);
             l.emplace_back(std::format("inimigo_{}_{}", id, pose), std::move(t));
         }
+    // 1.35: o mesmo para as criaturas comuns (com o quadro do passo)
+    const std::pair<const char*, Img> comuns[] = {
+        {"sombra", inimigoSombra(0)}, {"lobo", inimigoLobo(0)}, {"esqueleto", inimigoEsqueleto(0)}, {"aranha", aranha(0)},
+        {"arqueiro_espectral", arqueiroEspectral(0)}, {"matilha", loboMatilha(0)}, {"conjurador_ossos", conjuradorOssos(0)},
+        {"ossada", ossada(0)}, {"cuspidora", cuspidora(0)}, {"enxame", enxame(0)}};
+    for (const auto& [id, base] : comuns)
+        for (const char* pose : {"passo", "arma", "golpe", "abalo", "caido"}) {
+            Img t(28, 28);
+            t.colar(base, (t.w - base.w) / 2, t.h - base.h);
+            l.emplace_back(std::format("inimigo_{}_{}", id, pose), std::move(t));
+        }
 }
 
 // ---------- 1.20: estilos (Pântano das Cinzas, Torre do Selo e Coroa Eterna) ----------

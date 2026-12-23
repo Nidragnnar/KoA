@@ -468,8 +468,8 @@
                          "modo":  "animacao",
                          "contorno":  true,
                          "linhas":  [
-                                        "inimigo_aranha_0 inimigo_aranha_1",
-                                        "inimigo_cuspidora_0 inimigo_cuspidora_1",
+                                        "inimigo_aranha_0! inimigo_aranha_1!",
+                                        "inimigo_cuspidora_0! inimigo_cuspidora_1!",
                                         "inimigo_enxame_0 inimigo_enxame_1"
                                     ]
                      },
@@ -558,6 +558,116 @@
                          "linhas":  [
                                         "- inimigo_sacerdotisa_cinzas_arma inimigo_sacerdotisa_cinzas_golpe",
                                         "inimigo_sacerdotisa_cinzas_abalo inimigo_sacerdotisa_cinzas_joelhos inimigo_sacerdotisa_cinzas_caido"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "poses_lobo",
+                         "modo":  "poses",
+                         "igual":  "inimigo_lobo_0",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "- inimigo_lobo_passo inimigo_lobo_arma",
+                                        "inimigo_lobo_golpe inimigo_lobo_abalo! inimigo_lobo_caido"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "poses_matilha",
+                         "modo":  "poses",
+                         "igual":  "inimigo_matilha_0",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "- inimigo_matilha_passo inimigo_matilha_arma",
+                                        "inimigo_matilha_golpe inimigo_matilha_abalo inimigo_matilha_caido!"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "poses_esqueleto",
+                         "modo":  "poses",
+                         "igual":  "inimigo_esqueleto_0",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "- inimigo_esqueleto_passo inimigo_esqueleto_arma",
+                                        "- inimigo_esqueleto_abalo inimigo_esqueleto_caido"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "poses_esqueleto_golpe",
+                         "modo":  "poses",
+                         "igual":  "inimigo_esqueleto_0",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "- - -",
+                                        "inimigo_esqueleto_golpe - -"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "poses_aranha",
+                         "modo":  "poses",
+                         "igual":  "inimigo_aranha_0",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "- inimigo_aranha_passo inimigo_aranha_arma!",
+                                        "inimigo_aranha_golpe inimigo_aranha_abalo! inimigo_aranha_caido"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "poses_cuspidora",
+                         "modo":  "poses",
+                         "igual":  "inimigo_cuspidora_0",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "- inimigo_cuspidora_passo! inimigo_cuspidora_arma!",
+                                        "inimigo_cuspidora_golpe! inimigo_cuspidora_abalo! inimigo_cuspidora_caido"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "poses_ossada",
+                         "modo":  "poses",
+                         "igual":  "inimigo_ossada_0",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "- inimigo_ossada_passo inimigo_ossada_arma",
+                                        "inimigo_ossada_golpe inimigo_ossada_abalo inimigo_ossada_caido"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "poses_sombra",
+                         "modo":  "poses",
+                         "igual":  "inimigo_sombra_0",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "- inimigo_sombra_passo inimigo_sombra_arma",
+                                        "inimigo_sombra_golpe inimigo_sombra_abalo inimigo_sombra_caido"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "poses_arqueiro",
+                         "modo":  "poses",
+                         "igual":  "inimigo_arqueiro_espectral_0",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "- inimigo_arqueiro_espectral_passo inimigo_arqueiro_espectral_arma",
+                                        "inimigo_arqueiro_espectral_golpe inimigo_arqueiro_espectral_abalo inimigo_arqueiro_espectral_caido"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "poses_conjurador",
+                         "modo":  "poses",
+                         "igual":  "inimigo_conjurador_ossos_0",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "- inimigo_conjurador_ossos_passo inimigo_conjurador_ossos_arma",
+                                        "inimigo_conjurador_ossos_golpe inimigo_conjurador_ossos_abalo inimigo_conjurador_ossos_caido"
+                                    ]
+                     },
+                     {
+                         "arquivo":  "poses_enxame",
+                         "modo":  "poses",
+                         "igual":  "inimigo_enxame_0",
+                         "contorno":  true,
+                         "linhas":  [
+                                        "- inimigo_enxame_passo inimigo_enxame_arma",
+                                        "inimigo_enxame_golpe inimigo_enxame_abalo inimigo_enxame_caido"
                                     ]
                      },
                      {

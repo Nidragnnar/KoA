@@ -127,7 +127,7 @@ Pose poseSoldado(const Soldado& s, float tempo, float fase) {
     return p;
 }
 
-int quadroInimigo(const Inimigo& i, const InimigoDef& d) { return i.andando ? static_cast<int>(i.tempoAnim * ritmo(d.anima)) % 2 : 0; }
+int quadroInimigo(const Inimigo& i, const InimigoDef& d) { return i.andando && d.anima == "flutua" ? 1 : i.andando ? static_cast<int>(i.tempoAnim * ritmo(d.anima)) % 2 : 0; }
 
 Pose poseInimigo(const Inimigo& i, const InimigoDef& d, float tempo, float fase) {
     const bool flutua = d.anima == "flutua", pesado = d.anima == "pesado", quatro = d.anima == "quatro";
@@ -187,9 +187,8 @@ Pose poseInimigo(const Inimigo& i, const InimigoDef& d, float tempo, float fase)
 }
 
 std::string poseDesenhada(const Inimigo& i, const InimigoDef& d, bool perto) {
-    if (!d.chefe) return "";
     if (i.rendido) return "joelhos";
-    if (glm::dot(i.empurrao, i.empurrao) > 225.0f) return "abalo";  // a postura quebrou
+    if (d.chefe ? glm::dot(i.empurrao, i.empurrao) > 225.0f : i.dor > 0.0f) return "abalo";  // o chefe, só quando a postura quebra
     if (i.preparo > 0.0f) return "arma";
     if (i.ataque > 0.0f) return i.pancada || i.ataque < Inimigo::DURACAO_ATAQUE * 0.8f ? "golpe" : "arma";
     if (!i.perseguindo || !perto) return "";
@@ -197,7 +196,7 @@ std::string poseDesenhada(const Inimigo& i, const InimigoDef& d, bool perto) {
     return atira || (i.recarga > 0.0f && i.recarga < 0.22f) ? "arma" : "";
 }
 
-Pose poseChefe(const Inimigo& i, const InimigoDef& d, const std::string& quadro, float tempo) {
+Pose poseDoQuadro(const Inimigo& i, const InimigoDef& d, const std::string& quadro, float tempo, float fase) {
     Pose p;
     if (quadro == "joelhos") {
         p.estica.y = 1.0f + 0.02f * std::sin(tempo * 4.5f);
@@ -208,8 +207,13 @@ Pose poseChefe(const Inimigo& i, const InimigoDef& d, const std::string& quadro,
     } else if (quadro == "golpe") {
         const float f = bote(1.0f - i.ataque / Inimigo::DURACAO_ATAQUE);
         if (i.pancada) p.estica = {1.0f + 0.06f * f, 1.0f - 0.08f * f};
-        else p.desloc = i.mira * 5.0f * f;
+        else p.desloc = i.mira * (!d.chefe && d.comportamento == "distancia" ? 2.0f : 5.0f) * f;  // quem atira só leva o tranco
+        if (!d.chefe && d.anima == "quatro") p.desloc.y -= 3.0f * f;  // o bote sai do chão
+    } else if (quadro == "abalo" && !d.chefe) {
+        const float f = i.dor / Inimigo::DURACAO_DOR;
+        p.estica = {1.0f + 0.06f * f, 1.0f - 0.07f * f};
     }
+    if (d.anima == "flutua") p.desloc.y += -3.0f + 1.6f * std::sin(tempo * 2.4f + fase);
     return p;
 }
 

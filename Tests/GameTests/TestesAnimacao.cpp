@@ -166,7 +166,47 @@ TEST(Animacao, OQuadroDoChefeSegueALuta) {
     EXPECT_EQ(poseDesenhada(i, varek, true), "abalo");
     i.rendido = true;
     EXPECT_EQ(poseDesenhada(i, varek, true), "joelhos");
-    EXPECT_EQ(poseDesenhada(i, dados().inimigos.at("lobo"), true), "") << "só os chefes têm quadros próprios";
+}
+
+// 1.35: as criaturas comuns também têm quadros desenhados
+TEST(Animacao, CadaCriaturaTemOsQuadrosProprios) {
+    const auto atlas = ke::fs::lerTexto(std::filesystem::path(PASTA_DATA).parent_path() / "Assets/Sprites/atlas.json");
+    ASSERT_TRUE(atlas);
+    int comuns = 0;
+    for (const auto& [id, d] : dados().inimigos) {
+        if (d.chefe) continue;
+        ++comuns;
+        for (const char* pose : {"passo", "arma", "golpe", "abalo", "caido"}) {
+            const std::string nome = std::format("inimigo_{}_{}", d.aparencia.empty() ? id : d.aparencia, pose);
+            EXPECT_NE(atlas->find("\"" + nome + "\""), std::string::npos) << nome;
+            EXPECT_TRUE(std::filesystem::exists(std::filesystem::path(PASTA_DATA).parent_path() / "Assets/Arte" / (nome + ".png"))) << nome;
+        }
+    }
+    EXPECT_EQ(comuns, 10);
+}
+
+TEST(Animacao, OQuadroDaCriaturaSegueALuta) {
+    const InimigoDef& lobo = dados().inimigos.at("lobo");
+    Inimigo i;
+    EXPECT_EQ(poseDesenhada(i, lobo, true), "");
+    i.empurrao = {100.0f, 0.0f};
+    EXPECT_EQ(poseDesenhada(i, lobo, true), "") << "o tranco é dos chefes; nos outros vale a dor";
+    i.atacar({1.0f, 0.0f});
+    EXPECT_EQ(poseDesenhada(i, lobo, false), "arma") << "o ataque a um soldado aparece mesmo com o herói longe";
+    i.ataque *= 0.5f;
+    EXPECT_EQ(poseDesenhada(i, lobo, false), "golpe");
+    EXPECT_GT(poseDoQuadro(i, lobo, "golpe", 0.0f, 0.0f).desloc.x, 0.0f) << "o bote vai na direção do alvo";
+    i.dor = 0.1f;
+    EXPECT_EQ(poseDesenhada(i, lobo, true), "abalo");
+    // Quem flutua não troca de quadro a cada passo: desliza
+    const InimigoDef& sombra = dados().inimigos.at("sombra");
+    Inimigo s;
+    EXPECT_EQ(quadroInimigo(s, sombra), 0);
+    s.andando = true;
+    for (float t : {0.0f, 0.1f, 0.2f, 0.3f}) {
+        s.tempoAnim = t;
+        EXPECT_EQ(quadroInimigo(s, sombra), 1);
+    }
 }
 
 TEST(Animacao, OGolemDespedacadoFicaNoChao) {

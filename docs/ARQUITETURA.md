@@ -397,11 +397,12 @@ Os quatro estágios do plano casam com as quatro eras que o jogo já tinha (a co
 
 ## Gestos dos personagens (versão 1.32)
 
-- **Sem arte nova:** os quadros desenhados são os mesmos (4 passos por direção em gente, 2 por criatura). `Game/Render/Animacao.*` devolve uma `Pose` (deslocar, esticar, inclinar, girar, transparência) para cada um, e `Renderer2D::spriteCantos` desenha o sprite com os 4 cantos livres. São funções puras, testadas sem janela.
+- **Sem arte nova:** os quadros desenhados são os mesmos (4 passos por direção em gente, 2 por criatura; as criaturas ganharam quadros de luta na 1.33 e na 1.35). `Game/Render/Animacao.*` devolve uma `Pose` (deslocar, esticar, inclinar, girar, transparência) para cada um, e `Renderer2D::spriteCantos` desenha o sprite com os 4 cantos livres. São funções puras, testadas sem janela.
 - **Os pés não saem do lugar:** a pose deforma em volta da base. Posição, colisão, alcance e dano não mudam.
 - **Estado de desenho:** `Inimigo::ataque`, `mira`, `pancada` e `dor`, e `Soldado::ataque`. Quem fere chama `Inimigo::atacar(direção)`; o golpe em área passa `true`. Nada disso vai para o save.
-- **Queda:** `derrotarInimigo` conta o abate na hora e deixa uma entidade `Caindo`, que tomba e some (0,8 s; chefe, 2,4 s). Ela não fere nem bloqueia. O herdeiro usa a mesma `poseQueda`, contada no renderer.
+- **Queda:** `derrotarInimigo` conta o abate na hora e deixa uma entidade `Caindo`, que tomba e some (1 s; chefe, 2,4 s). Ela não fere nem bloqueia. O herdeiro usa a mesma `poseQueda`, contada no renderer.
 - **Quadros dos chefes (1.33):** `inimigo_<id>_arma`, `_golpe`, `_abalo`, `_joelhos` e `_caido`, numa tela de 48×52 unidades (a do passo é menor), com os pés no meio da base. `poseDesenhada` escolhe o quadro pelo estado da luta; sem o sprite no atlas, volta a pose por código. Virado para o herói, e não para `dir`. As pranchas `poses_*` entram pelo modo `poses` do `higgsfield.json`: o primeiro desenho é o chefe parado e só dá a escala.
+- **Quadros das criaturas comuns (1.35):** `_passo`, `_arma`, `_golpe`, `_abalo` e `_caido`, numa tela de 28×28 unidades. A escolha é a mesma `poseDesenhada`; o `_abalo` vem da `dor`, e não da postura. No ataque corpo a corpo, o desenho vira para `mira` (o alvo pode ser um soldado). `_passo` entra no lugar do quadro 1 do andar; quem flutua desliza nele, sem alternar. No `higgsfield.json`, `nome!` espelha o desenho: todos os quadros olham para a direita.
 - **Jeito de cada criatura:** campo `anima` do `inimigos.json`: `flutua`, `quatro` (patas), `pesado` ou nada (anda).
 - **Moradores:** `poseAcao` liga a `acao` da rotina (`npcs.json`) a um gesto. Ação nova sem gesto só respira; para dar um, some o nome à lista de trabalho ou de conversa.
 - **Tempo em lugar coberto:** `tempoAqui()` usa `aCeuAberto()`, então não chove nem neva em lugar `subterranea` ou `coberta`.

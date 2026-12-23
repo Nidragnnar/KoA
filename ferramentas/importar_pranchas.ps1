@@ -38,11 +38,11 @@ foreach ($p in $lista.pranchas) {
         $ys = foreach ($y in 0..($b.Height - 1)) { foreach ($x in 0..($b.Width - 1)) { if ($b.GetPixel($x, $y).A -gt 0) { $y; break } } }
         $b.Dispose()
         $e = ($ys[-1] - $ys[0] - 1) / $itens[0].peca.H
-        foreach ($s in $itens | Where-Object { $_.nome -ne '-' }) { $t = Tamanho $s.nome; [Pranchas]::Gravar($s.peca, $t[0], $t[1], $e, $e, $true, $true, $false, "$Destino\$($s.nome).png"); $total++ }
+        foreach ($s in $itens | Where-Object { $_.nome -ne '-' }) { $n = $s.nome.TrimEnd('!'); $t = Tamanho $n; [Pranchas]::Gravar($s.peca, $t[0], $t[1], $e, $e, $true, $true, ($n -ne $s.nome), "$Destino\$n.png"); $total++ }  # 1.35: "a!" = espelhado (todos olham para a direita)
         continue
     }
     foreach ($grupo in $itens | Where-Object { $_.nome -ne '-' } | Group-Object { if ($p.modo -eq "animacao") { $_.linha } else { $_.nome } }) {
-        $t = Tamanho ($grupo.Group[0].nome -split '[+~]')[0]
+        $t = Tamanho ($grupo.Group[0].nome -split '[+~!]')[0]
         $larg = ($grupo.Group | ForEach-Object { $_.peca.W } | Measure-Object -Maximum).Maximum
         $alt = ($grupo.Group | ForEach-Object { $_.peca.H } | Measure-Object -Maximum).Maximum
         $borda = if ($p.contorno) { 2 } else { 0 }
@@ -53,7 +53,7 @@ foreach ($p in $lista.pranchas) {
             if ($baixo) { [Pranchas]::Gravar($s.peca, $t[0], $t[1], $ex, ($ey * (1 - 2 / ($s.peca.H * $ey))), $false, [bool]$p.contorno, $false, "$Destino\$baixo.png"); $total++ }  # "a~b" = b 2 px mais baixo (respira)
             foreach ($nome in $nomes -split '\+') {  # "a+b" = o mesmo desenho em dois sprites
                 if ($p.modo -eq "emendar") { [Pranchas]::Emendar($s.peca, $t[0], $t[1], "$Destino\$nome.png") }
-                else { [Pranchas]::Gravar($s.peca, $t[0], $t[1], $ex, $ey, ($p.modo -eq "animacao"), [bool]$p.contorno, $false, "$Destino\$nome.png") }
+                else { [Pranchas]::Gravar($s.peca, $t[0], $t[1], $ex, $ey, ($p.modo -eq "animacao"), [bool]$p.contorno, $nome.EndsWith('!'), "$Destino\$($nome.TrimEnd('!')).png") }
                 $total++
             }
         }

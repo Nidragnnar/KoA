@@ -33,11 +33,12 @@ Pose poseAnimal(const std::string& tipo, bool andando, float tempoAnim, float te
 Pose poseHeroi(const Jogador& j, float tempo);
 Pose poseSoldado(const Soldado& s, float tempo, float fase);
 Pose poseInimigo(const Inimigo& i, const InimigoDef& d, float tempo, float fase);
-// 1.33: quadro próprio do chefe para o momento ("arma", "golpe", "abalo", "joelhos"; "" = os 2 do passo). perto = o herói está ao alcance
+// 1.33: quadro desenhado para o momento ("arma", "golpe", "abalo", "joelhos"; "" = os 2 do passo). perto = o herói está ao alcance
+// 1.35: vale para todas as criaturas, não só para os chefes
 std::string poseDesenhada(const Inimigo& i, const InimigoDef& d, bool perto);
 // Com quadro próprio, o corpo já está na pose: sobra só o tremor, o avanço e a respiração
-Pose poseChefe(const Inimigo& i, const InimigoDef& d, const std::string& quadro, float tempo);
-int quadroInimigo(const Inimigo& i, const InimigoDef& d);  // 0 ou 1; parado fica no 0
+Pose poseDoQuadro(const Inimigo& i, const InimigoDef& d, const std::string& quadro, float tempo, float fase);
+int quadroInimigo(const Inimigo& i, const InimigoDef& d);  // 0 ou 1; parado fica no 0, e quem flutua desliza no 1
 // A queda de quem foi derrotado: k de 0 (de pé) a 1 (sumiu)
 Pose poseQueda(const std::string& anima, float k, float lado, glm::vec2 tam);
 
