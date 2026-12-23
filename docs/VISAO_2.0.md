@@ -155,7 +155,8 @@ Escolhido pelo Nidragnnar entre os itens de depois do plano (P3.5 da auditoria).
 - **A terra tomada avança**: região com corrupção 85 ou mais empurra as vizinhas (+1,5 por noite) e castiga as aldeias perto.
 - **Notícias**: no máximo duas no relatório da manhã, as mais importantes primeiro (aldeia abandonada, pedido de ajuda, pedido ignorado, avanço, caravana atacada...); todas ficam no painel das Terras, que agora mostra as regiões, as aldeias, os pedidos (E ou clique atende, com ✓/✗) e as notícias.
 - **Balanceamento**: o jogador automático limpa a estrada no dia 5 e ajuda as aldeias quando sobra o dobro do pedido: cerca de 16 ajudas em 120 dias, as três aldeias de pé no fim, nunca mais de 2 notícias por manhã. Sem alarmes nos 4 ritmos.
-- Fica para depois: escoltar caravanas e guardar regiões com a Guarda Real, aldeias novas surgindo, caravanas visíveis na estrada.
+- **Mapa das Terras (1.34)**: as Terras (R) viraram um mapa com as regiões, as aldeias, as caravanas na estrada e as esquadras. A/D escolhe o lugar; E atende o pedido ou manda a esquadra: guardar a terra, proteger ou socorrer a aldeia, escoltar a caravana dela.
+- Fica para depois: aldeias novas surgindo, caravanas visíveis na estrada das regiões.
 ### Guarda Real (feita, versão 1.15)
 P3.4 da auditoria, militar sem microgestão: no máximo 3 esquadras e nada de mapa de batalha (`Data/Kingdom/guarda.json`).
 - **Esquadras** formadas no Quartel Real (ala do castelo; tecla U ou "Guarda Real" no castelo): lanceiros (80 de ouro, 30 de comida), arqueiros (melhores guardando as terras) e cavaleiros (melhores escoltando; pedem a forja no nível 2). Até 8 soldados cada; treino até o nível 3 (+25% de força por nível); reforço repõe os soldados.
@@ -187,7 +188,7 @@ P4.3 da auditoria, como ela recomendou: não um degrau a mais de desenvolvimento
 - A partida continua: o reinado é eterno, e a linhagem segue (fase 21).
 - **Limite assumido** na 1.18: não havia arte `_e4`. Na 1.20 o vilarejo da Coroa ganhou chão, muro, água e cristal próprios do NidraIA (estilo `coroa`); as construções seguem com a arte da Alta Fantasia, sob a cor de cada Coroa.
 ### Depois do plano da auditoria (para decidir mais tarde)
-- Todos os itens da auditoria estão feitos. A arte própria do que usava sprites emprestados ficou pronta (criaturas novas na 1.19; pântano, torre e Coroa Eterna na 1.20). Próximos passos naturais: escoltar e guardar com a Guarda a partir do mapa, e mais facções (elfos, tribos do norte).
+- Todos os itens da auditoria estão feitos. A arte própria do que usava sprites emprestados ficou pronta (criaturas novas na 1.19; pântano, torre e Coroa Eterna na 1.20). Próximos passos naturais: mais facções (elfos, tribos do norte). Escoltar e guardar com a Guarda a partir do mapa ficou pronto na 1.34.
 ### Depois da 2.0 (para decidir mais tarde)
 - Linhagem: casamento, herdeiros, envelhecimento e sucessão.
 - Mais facções e diplomacia (elfos, tribos do norte) e conflitos entre elas no mapa.

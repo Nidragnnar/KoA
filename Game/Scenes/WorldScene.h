@@ -70,6 +70,7 @@ public:
     const std::string& lojaAberta() const { return loja_; }
     // Fase 11
     bool painelRegioesAberto() const { return aberto(Painel::Regioes); }
+    const std::string& lugarNoMapa() const { return lugarTerras_; }
     const std::string& escolhaAberta() const { return escolha_; }
     // Fase 12
     bool conselhoAberto() const { return aberto(Painel::Conselho); }
@@ -159,7 +160,8 @@ private:
     int abaMercado_ = 0, selMercado_ = 0, rolagemMercado_ = 0;
     int abaLivro_ = 0;  // a última aba do Livro aberta
     int selGuarda_ = 0, confirmarDispensa_ = 0;  // 1.15
-    int selRegioes_ = 0;  // mundo vivo: o pedido escolhido nas Terras
+    int selRegioes_ = 0;  // a ordem escolhida no lugar do mapa das Terras
+    std::string lugarTerras_ = "valdren";  // 1.34
     int selFamilia_ = 0, confirmarSucessao_ = 0;  // fase 21: a linha escolhida; o filho cuja sucessão espera confirmação
     std::string painel_;  // id da construção com o painel aberto ("" = fechado)
     int selPainel_ = 0;

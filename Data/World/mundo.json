@@ -10,6 +10,31 @@
   "chance_viajante": 0.25,
   "avanco": { "pressao": 1.5, "aldeia": 3 },
   "vizinhanca": { "floresta": ["minas", "pantano"], "minas": ["floresta"], "pantano": ["floresta"] },
+  "_mapa": "O mapa das Terras (versão 1.34), em unidades de tela (344 x 194). lugares: na ordem de A/D, de oeste para leste; 'marco:' só aparece desenhado. rotas: o caminho da caravana de cada aldeia até Valdren. O fundo (Assets/UI/cenas/mapa_terras.png) sai daqui com ferramentas\\mapa_terras.ps1: mudou um lugar ou uma rota, rode de novo.",
+  "mapa": {
+    "lugares": [
+      { "id": "valdren", "pos": [58, 92] },
+      { "id": "aldeia:vau_cinzento", "pos": [126, 44] },
+      { "id": "regiao:pantano", "pos": [146, 154] },
+      { "id": "regiao:floresta", "pos": [198, 92] },
+      { "id": "aldeia:ermo_velas", "pos": [230, 34] },
+      { "id": "regiao:minas", "pos": [252, 146] },
+      { "id": "aldeia:pedra_alta", "pos": [304, 108] },
+      { "id": "marco:cripta", "pos": [304, 42] },
+      { "id": "marco:torre", "pos": [200, 170] }
+    ],
+    "rotas": {
+      "vau_cinzento": [[126, 44], [112, 66], [88, 82], [58, 92]],
+      "ermo_velas": [[230, 34], [220, 58], [198, 92], [160, 84], [124, 96], [88, 88], [58, 92]],
+      "pedra_alta": [[304, 108], [276, 116], [240, 104], [198, 92], [160, 84], [124, 96], [88, 88], [58, 92]]
+    },
+    "trilhas": [
+      [[230, 34], [266, 44], [304, 42]],
+      [[240, 104], [256, 124], [252, 146]],
+      [[198, 92], [176, 116], [162, 136], [146, 154]],
+      [[146, 154], [172, 168], [200, 170]]
+    ]
+  },
   "aldeias": [
     { "id": "vau_cinzento", "nome": "Vau Cinzento", "perto": "floresta", "povo": 30, "base": 60,
       "descricao": "Pescadores e moleiros no vau do rio, a oeste da floresta.",

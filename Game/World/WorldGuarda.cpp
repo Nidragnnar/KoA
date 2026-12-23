@@ -64,7 +64,7 @@ std::vector<std::string> World::postosPossiveis() const {
         if (visitadas.contains(id)) v.push_back("regiao:" + id);
     if (mundoVivoAtivo())
         for (const AldeiaDef& a : dados().mundo.aldeias)
-            if (const auto it = mundoVivo.aldeias.find(a.id); it != mundoVivo.aldeias.end() && !it->second.sumiu) v.push_back("aldeia:" + a.id);
+            if (const auto it = mundoVivo.aldeias.find(a.id); it != mundoVivo.aldeias.end() && !it->second.sumiu) v.push_back("aldeia:" + a.id), v.push_back("escolta:" + a.id);
     return v;
 }
 
@@ -74,6 +74,8 @@ std::string World::nomePosto(const std::string& posto) const {
     if (posto.starts_with("regiao:")) return "guardando " + nomeRegiao(posto.substr(7));
     if (posto.starts_with("aldeia:"))
         if (const AldeiaDef* a = dados().mundo.aldeia(posto.substr(7))) return "protegendo " + a->nome;
+    if (posto.starts_with("escolta:"))
+        if (const AldeiaDef* a = dados().mundo.aldeia(posto.substr(8))) return "escoltando a caravana de " + a->nome;
     return posto;
 }
 
@@ -92,6 +94,70 @@ bool World::definirPosto(int id, const std::string& posto) {
     if (!e || std::ranges::find(postos, posto) == postos.end()) return false;
     e->posto = posto;
     return true;
+}
+
+// ---------- 1.34: as ordens pelo mapa das Terras ----------
+
+std::vector<std::string> World::lugaresDoMapa() const {
+    std::vector<std::string> v;
+    const auto vivas = regioesComVida();
+    for (const LugarMapa& l : dados().mundo.lugares) {
+        if (l.id.starts_with("marco:")) continue;
+        if (l.id.starts_with("regiao:") && (!visitadas.contains(l.id.substr(7)) || std::ranges::find(vivas, l.id.substr(7)) == vivas.end())) continue;
+        if (l.id.starts_with("aldeia:") && !mundoVivoAtivo()) continue;
+        v.push_back(l.id);
+    }
+    return v;
+}
+
+// Primeiro os pedidos de quem mora ali (em Valdren, os dos viajantes); depois, o que cada esquadra pode fazer no lugar
+std::vector<World::OrdemMapa> World::ordensEm(const std::string& lugar) const {
+    std::vector<OrdemMapa> v;
+    const std::string aldeia = lugar.starts_with("aldeia:") ? lugar.substr(7) : "";
+    if (lugar == "valdren" || !aldeia.empty())
+        for (int k = 0; k < static_cast<int>(mundoVivo.pedidos.size()); ++k)
+            if (mundoVivo.pedidos[k].aldeia == aldeia) v.push_back({.pedido = k});
+    const std::vector<std::string> aqui = lugar == "valdren" ? std::vector<std::string>{"reserva", "escolta"}
+                                          : !aldeia.empty()  ? std::vector<std::string>{lugar, "escolta:" + aldeia}
+                                                             : std::vector<std::string>{lugar};
+    const auto postos = postosPossiveis();
+    for (const Esquadra& e : esquadras)
+        for (const std::string& p : aqui)
+            if (std::ranges::find(postos, p) != postos.end()) v.push_back({.esquadra = e.id, .posto = p, .aqui = e.posto == p});
+    return v;
+}
+
+bool World::cumprirOrdem(const OrdemMapa& o) {
+    if (o.pedido >= 0) return atenderPedido(o.pedido);
+    const Esquadra* e = esquadra(o.esquadra);
+    if (!e) return false;
+    const std::string novo = e->posto == o.posto ? "reserva" : o.posto;
+    if (e->posto == novo) {
+        eventos_.push_back({EventoJogo::Tipo::Aviso, jogador.pos, "", "", 0, std::format("{} já está de reserva no portão.", e->nome)});
+        return false;
+    }
+    if (!definirPosto(o.esquadra, novo)) return false;
+    eventos_.push_back({EventoJogo::Tipo::Aviso, jogador.pos, "bom", "", 0, std::format("{}: {}.", e->nome, nomePosto(novo))});
+    return true;
+}
+
+ResultadoLuta World::previsaoNoPosto(const Esquadra& e, const std::string& posto) const {
+    Esquadra la = e;
+    la.posto = posto;
+    const size_t i = posto.find(':');
+    const std::string id = i == std::string::npos ? "" : posto.substr(i + 1);
+    float corrupcao = 0.0f;
+    if (posto.starts_with("regiao:")) {
+        if (const auto it = estadoRegioes.find(id); it != estadoRegioes.end()) corrupcao = it->second.corrupcao;
+    } else if (const AldeiaDef* a = dados().mundo.aldeia(id)) {
+        corrupcao = corrupcaoPerto(*a);
+    }
+    return lutaNaRegiao(dados().guarda, forcaDaEsquadra(la), corrupcao);
+}
+
+bool World::pedidoDeSocorro(const PedidoAberto& p) const {
+    const AjudaDef* a = p.aldeia.empty() ? nullptr : dados().mundo.ajuda(p.def);
+    return a && a->quando != "prosperidade_abaixo";
 }
 
 Custo World::custoTreino(const Esquadra& e) const {
@@ -183,10 +249,32 @@ void World::noiteDaGuarda(std::vector<Noticia>& noticias) {
                                                    r.perdas ? std::format(" ({} baixa{})", r.perdas, r.perdas > 1 ? "s" : "") : "")});
             }
         } else if (e.posto.starts_with("aldeia:")) {
-            if (const auto it = mundoVivo.aldeias.find(e.posto.substr(7)); it != mundoVivo.aldeias.end() && !it->second.sumiu)
-                it->second.prosperidade = std::min(100.0f, it->second.prosperidade + d.protecaoProsperidade);
+            const std::string aldeia = e.posto.substr(7);
+            const auto it = mundoVivo.aldeias.find(aldeia);
+            if (it == mundoVivo.aldeias.end() || it->second.sumiu) continue;
+            it->second.prosperidade = std::min(100.0f, it->second.prosperidade + d.protecaoProsperidade);
+            // 1.34: criaturas ou bandidos que já estavam lá quando ela chegou: a esquadra resolve com luta, sem ouro
+            const auto pd = std::ranges::find_if(mundoVivo.pedidos, [&](const PedidoAberto& p) { return p.aldeia == aldeia && pedidoDeSocorro(p); });
+            if (pd == mundoVivo.pedidos.end()) continue;
+            const ResultadoLuta r = previsaoNoPosto(e, e.posto);
+            e.soldados = std::max(0, e.soldados - r.perdas);
+            const std::string conta = std::format("força {:.0f} contra {:.0f}{}", r.forca, r.ameaca,
+                                                  r.perdas ? std::format(", {} baixa{}", r.perdas, r.perdas > 1 ? "s" : "") : "");
+            const std::string& nome = dados().mundo.aldeia(aldeia)->nome;
+            if (r.vitoria) {
+                const PedidoAberto feito = *pd;
+                mundoVivo.pedidos.erase(pd);
+                ajudarAldeia(feito);
+                noticias.push_back({6, std::format("{} livrou {} do perigo ({}).", e.nome, nome, conta)});
+            } else {
+                noticias.push_back({6, std::format("{} lutou por {} e recuou ({}).", e.nome, nome, conta)});
+            }
         }
     }
+    recolherEsquadras(noticias);
+}
+
+void World::recolherEsquadras(std::vector<Noticia>& noticias) {
     // Esquadra sem ninguém se desfaz; posto que deixou de existir (aldeia abandonada) volta para a reserva
     for (const Esquadra& e : esquadras)
         if (e.soldados <= 0) noticias.push_back({7, e.nome + " foi desfeita: não sobrou ninguém."});

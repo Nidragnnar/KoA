@@ -223,6 +223,15 @@ O plano da 2.0 está em `docs/VISAO_2.0.md`.
 - **Save v18**: arquivo novo `guard.json`. Saves v1 a v17 começam sem esquadras.
 - **Testes**: 247 (7 novos: força, formar e limite, a conta da luta, guardar a região, soldo e deserção, reserva e proteção da aldeia, save v18) e o roteiro com a etapa 60.
 
+### Ordens pelo mapa das Terras (versão 1.34)
+
+- **Dados**: `mundo.json` → `mapa` (`lugares`, na ordem de A/D; `rotas` das caravanas até Valdren; `trilhas`, só desenhadas). O fundo `Assets/UI/cenas/mapa_terras.png` (688×388 px) sai de `ferramentas\mapa_terras.ps1`, que monta o desenho com as artes do jogo a partir desses pontos: mudou um lugar ou uma rota, rode de novo.
+- **No mundo**: `World::lugaresDoMapa` (só o que o herdeiro conhece), `ordensEm(lugar)` (pedidos e, para cada esquadra, o que ela pode fazer ali), `cumprirOrdem` (a ordem repetida chama de volta para a reserva) e `previsaoNoPosto` (a conta da luta mostrada na tela é a mesma da noite).
+- **Posto novo `escolta:<aldeia>`**: a caravana dela corre o risco inteiro, mas a esquadra luta (`lutaNaRegiao`). Vencendo, a caravana chega, a aldeia ganha 3 de prosperidade e a região perde 3 de corrupção; chegando com escolta, o pedágio é × `escolta_pedagio`. A escolta geral (`escolta`) continua como na 1.15.
+- **Socorro**: uma esquadra em `aldeia:<id>` resolve com luta, sem ouro, o pedido de criaturas ou bandidos que já estava aberto (`ajudarAldeia` é o mesmo efeito de pagar).
+- **Save**: a versão não mudou (o posto é um texto em `guard.json`). Um posto que não existe volta para a reserva.
+- **Roteiro**: `roteiro.ps1 -Release -Etapa 60` joga só uma etapa, em segundos, com as capturas em `build\etapa`.
+
 ## Combate com escolhas (versão 1.16)
 
 - **Dados**: `InimigoDef` ganhou `comportamento` (`distancia`/`bando`), `tiro`, `aparencia`/`tinta`/`escala` (desenho emprestado e tingido) e `fase2`/`efeitoFase2`; `EquipDef` ganhou `efeito` (`queima`/`atravessa`). Seis criaturas novas nos mapas (letras V, N, O, J, Y, H).

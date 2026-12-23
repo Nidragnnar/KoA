@@ -1,5 +1,5 @@
 {
-  "_como_funciona": "Guarda Real (versão 1.15). Precisa do Quartel Real (ala do castelo); no máximo 'esquadras_max' esquadras. Cada esquadra tem um tipo, até 'soldados_max' soldados e um nível de treino (0 a 3). Força = soldados × força do tipo × (1 + 0,25 por nível) × forja (+20% no nível 2, +40% no 3) × Marechal (+15% leal, -15% desleal) × herói presente (+50%, se o herdeiro esteve na região hoje). Soldo por noite (por soldado); sem dinheiro para pagar, um soldado de cada esquadra deserta. POSTOS: reserva (no portão: soma força/6 soldados à defesa da horda), guardar uma região (a corrupção cai força × 'limpeza' por noite e a segurança sobe; com corrupção alta, às vezes há luta: ameaça = corrupção × 'ameaca', com chance 'chance_luta' × corrupção/100 por noite; vencer limpa mais, perder custa soldados), escolta (as caravanas correm 'escolta_caravana' do risco e as expedições ganham força/5), proteger uma aldeia (prosperidade +'protecao_prosperidade' por noite e nada de pedidos por criaturas ou bandidos).",
+  "_como_funciona": "Guarda Real (versão 1.15). Precisa do Quartel Real (ala do castelo); no máximo 'esquadras_max' esquadras. Cada esquadra tem um tipo, até 'soldados_max' soldados e um nível de treino (0 a 3). Força = soldados × força do tipo × (1 + 0,25 por nível) × forja (+20% no nível 2, +40% no 3) × Marechal (+15% leal, -15% desleal) × herói presente (+50%, se o herdeiro esteve na região hoje). Soldo por noite (por soldado); sem dinheiro para pagar, um soldado de cada esquadra deserta. POSTOS: reserva (no portão: soma força/6 soldados à defesa da horda), guardar uma região (a corrupção cai força × 'limpeza' por noite e a segurança sobe; com corrupção alta, às vezes há luta: ameaça = corrupção × 'ameaca', com chance 'chance_luta' × corrupção/100 por noite; vencer limpa mais, perder custa soldados), escolta (as caravanas correm 'escolta_caravana' do risco e as expedições ganham força/5), escolta de uma aldeia (1.34: a esquadra vai com a caravana dela; atacada, luta: força contra corrupção × 'ameaca'; vencendo, a caravana chega e a aldeia agradece; chegando com escolta, o pedágio é × 'escolta_pedagio'), proteger uma aldeia (prosperidade +'protecao_prosperidade' por noite, nada de pedidos por criaturas ou bandidos, e um pedido desses que já estava aberto se resolve com luta, sem ouro).",
   "requer_ala": "quartel",
   "esquadras_max": 3,
   "soldados_max": 8,
@@ -11,6 +11,7 @@
   "ameaca": 0.25,
   "chance_luta": 0.6,
   "escolta_caravana": 0.4,
+  "escolta_pedagio": 2,
   "protecao_prosperidade": 1.5,
   "nomes": ["Primeira Lança", "Guarda do Portão", "Flechas da Coroa", "Cavaleiros de Cinza", "Escudo de Valdren", "Os Juramentados"],
   "tipos": [

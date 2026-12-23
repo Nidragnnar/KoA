@@ -1,6 +1,7 @@
 // Kingdom of Ashes: The Last Crown — protótipo 0.1 "The Forgotten Kingdom"
 // Argumentos: --saves <pasta>   usa outra pasta de saves (testes não mexem nos saves do jogador)
 //             --roteiro <pasta> joga sozinho o caminho do protótipo, tira capturas e confere tudo
+//             --etapa <n>       com --roteiro: joga só essa etapa (rápido; não vale como teste completo)
 //             --medir <segundos> abre o primeiro save na praça, às 10h, e mede o custo de cada quadro (veja kingdom.log)
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
@@ -46,10 +47,12 @@ std::filesystem::path pastaUsuario() {
 int main(int argc, char* argv[]) {
     std::filesystem::path pastaSaves, pastaRoteiro;
     double medir = 0.0;
+    int etapa = -1;
     for (int i = 1; i + 1 < argc; ++i) {
         const std::string a = argv[i];
         if (a == "--saves") pastaSaves = std::filesystem::path(reinterpret_cast<const char8_t*>(argv[++i]));
         else if (a == "--roteiro") pastaRoteiro = std::filesystem::path(reinterpret_cast<const char8_t*>(argv[++i]));
+        else if (a == "--etapa") etapa = std::atoi(argv[++i]);
         else if (a == "--medir") medir = std::atof(argv[++i]);
     }
     const std::filesystem::path usuario = pastaUsuario();
@@ -97,6 +100,7 @@ int main(int argc, char* argv[]) {
     if (!pastaRoteiro.empty()) {
         roteiro = std::make_unique<koa::Roteiro>(ctx, pastaRoteiro);
         ctx.roteiro = roteiro.get();
+        roteiro->soEtapa(etapa);
         app.input().ignorarMouseReal(true);  // a pessoa mexendo no mouse não muda o teste
     }
 

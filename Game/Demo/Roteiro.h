@@ -22,6 +22,7 @@ public:
 
     void naTitulo(TitleScene& t);
     void noMundo(WorldScene& w);
+    void soEtapa(int n) { so_ = n; }  // 1.34: joga só uma etapa da segunda partida (conferir uma tela em segundos)
 
 private:
     void capturar(const std::string& nome);
@@ -35,6 +36,7 @@ private:
     std::filesystem::path pasta_;
     int fase_ = 0;       // 0: primeira partida; 1: depois de voltar ao título e continuar
     int etapa_ = 0;
+    int so_ = -1;
     int quadro_ = 0;     // passos de lógica dentro da etapa
     int quadrosTotais_ = 0;
     bool aguardando_ = false;

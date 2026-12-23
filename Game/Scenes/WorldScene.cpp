@@ -1674,7 +1674,7 @@ void WorldScene::renderizar(float) {
     if (aberto(Painel::MenuObras)) hud_.menuObras(r, mundo_, opcoesObras(), selObra_);
     if (!colocando_.empty()) hud_.dicaColocacao(r, ctx_.dados.construcoes.at(colocando_).nivel(1)->nome, obraValida, motivoObra);
     if (aberto(Painel::Reino)) hud_.painelReino(r, mundo_);
-    if (aberto(Painel::Regioes)) hud_.painelRegioes(r, mundo_, selRegioes_, tempo_);
+    if (aberto(Painel::Regioes)) hud_.painelRegioes(r, mundo_, lugarTerras_, selRegioes_, tempo_);
     if (aberto(Painel::Conselho)) hud_.painelConselho(r, mundo_, selConselho_, propostoConselho(), tempo_);
     if (aberto(Painel::Guilda)) hud_.painelGuilda(r, mundo_, abaGuilda_, selGuilda_, passoExpedicao_, destinoSel_, grupoSel_, tempo_);
     if (aberto(Painel::Cozinha)) hud_.painelCozinha(r, mundo_, selCozinha_, tempo_);
@@ -1697,7 +1697,7 @@ void WorldScene::renderizar(float) {
     }
     if (aberto(Painel::Pausa)) hud_.menuPausa(r, OPCOES_PAUSA, selPausa_);
     if (aberto(Painel::Pausa) && telaOpcoes_.aberta()) telaOpcoes_.desenhar(r, f, ctx_);
-    if (!pilha_.empty()) hud_.desenharAvisos(r, conversa_ ? 232.0f : 326.0f);  // 1.30: o aviso do que acabou de ser feito no painel, por cima
+    if (!pilha_.empty()) hud_.desenharAvisos(r, conversa_ ? 232.0f : aberto(Painel::Regioes) ? 308.0f : 326.0f);  // 1.30: o aviso do que acabou de ser feito no painel, por cima
     if (!aberto(Painel::Pausa) && transicao_ < 0.0f) hud_.desenharDica(r, ctx_.app.input().mouse(), !pilha_.empty());  // fase 20: por cima de tudo
     if (transicao_ >= 0.0f) {
         const float a = transicao_ < 1.0f ? transicao_ : 2.0f - transicao_;
@@ -1793,7 +1793,11 @@ void WorldScene::abrirAba(int k) {
     switch (p) {
     case Painel::Vizinhos: selVizinhos_ = 0; break;
     case Painel::Familia: selFamilia_ = confirmarSucessao_ = 0; break;
-    case Painel::Regioes: selRegioes_ = 0; break;
+    case Painel::Regioes:  // 1.34: o mapa abre em quem está pedindo alguma coisa
+        selRegioes_ = 0;
+        lugarTerras_ = "valdren";
+        if (!mundo_.mundoVivo.pedidos.empty() && !mundo_.mundoVivo.pedidos.front().aldeia.empty()) lugarTerras_ = "aldeia:" + mundo_.mundoVivo.pedidos.front().aldeia;
+        break;
     case Painel::Povo: selPovo_ = rolagemPovo_ = 0; break;
     case Painel::Mensagens: rolagemMensagens_ = 0; break;
     case Painel::Cronicas: rolagem_ = std::max(0, static_cast<int>(mundo_.cronicas.size()) - Hud::paginasVisiveis()); break;
@@ -1869,16 +1873,31 @@ void WorldScene::entradaFamilia() {
     }
 }
 
-// Mundo vivo: os pedidos das aldeias e dos viajantes (E ou clique atende); R ou Esc fecha
+// 1.34: o mapa das Terras. A/D (ou clique) escolhe o lugar; W/S e E dão a ordem: atender um pedido ou mandar uma esquadra
 void WorldScene::entradaRegioes() {
     ke::Input& in = ctx_.app.input();
     if (in.pressionouAcao("terras") || in.pressionou(SDL_SCANCODE_ESCAPE) || cliqueFecha(in, hud_.cliques)) {
         fechar(Painel::Regioes);
         return;
     }
-    const int n = std::min(5, static_cast<int>(mundo_.mundoVivo.pedidos.size()));
+    const auto lugares = mundo_.lugaresDoMapa();
+    const int nl = static_cast<int>(lugares.size());
+    int l = std::max(0, static_cast<int>(std::ranges::find(lugares, lugarTerras_) - lugares.begin()));
+    if (l >= nl) l = 0;
+    const int antes = l;
+    if (in.pressionou(SDL_SCANCODE_A) || in.pressionou(SDL_SCANCODE_LEFT)) l = (l + nl - 1) % nl;
+    if (in.pressionou(SDL_SCANCODE_D) || in.pressionou(SDL_SCANCODE_RIGHT)) l = (l + 1) % nl;
+    if (in.clicou(ke::BotaoMouse::Esquerdo))
+        if (const int id = hud_.cliques.em(in.mouse()) - Hud::ID_LUGAR; id >= 0 && id < nl) l = id;
+    lugarTerras_ = lugares[l];
+    if (l != antes) {
+        selRegioes_ = 0;
+        return;  // as áreas de clique ainda são do lugar anterior
+    }
+    const auto ordens = mundo_.ordensEm(lugarTerras_);
+    const int n = static_cast<int>(ordens.size());
     if (n == 0) {
-        if (in.pressionou(SDL_SCANCODE_E)) fechar(Painel::Regioes);  // sem pedidos, E fecha como antes
+        if (in.pressionou(SDL_SCANCODE_E)) fechar(Painel::Regioes);  // sem nada a fazer ali, E fecha como antes
         return;
     }
     selRegioes_ = std::clamp(selRegioes_, 0, n - 1);
@@ -1886,7 +1905,7 @@ void WorldScene::entradaRegioes() {
     if (in.pressionou(SDL_SCANCODE_S) || in.pressionou(SDL_SCANCODE_DOWN)) selRegioes_ = (selRegioes_ + 1) % n;
     const bool clique = listaComMouse(in, hud_.cliques, selRegioes_, n);
     if (in.pressionou(SDL_SCANCODE_E) || in.pressionou(SDL_SCANCODE_RETURN) || in.pressionou(SDL_SCANCODE_SPACE) || clique)
-        mundo_.atenderPedido(selRegioes_);
+        mundo_.cumprirOrdem(ordens[selRegioes_]);
 }
 
 // 1.15: a Guarda Real. E troca o posto, treina, reforça, dispensa (com confirmação) ou forma uma esquadra

@@ -201,6 +201,10 @@ void Roteiro::noMundo(WorldScene& cena) {
         terminar();
         return;
     }
+    if (so_ >= 0) {  // --etapa: do jogo novo direto para ela, e acaba quando ela passa a vez
+        if (fase_ == 0) fase_ = 1, etapa_ = so_, quadro_ = 1;
+        if (etapa_ != so_) return terminar();
+    }
 
     if (fase_ == 1) {
         // Fase 12: um caso do conselho abre sozinho depois do relatório da manhã; antes da etapa dele, fica para depois
@@ -1899,7 +1903,55 @@ void Roteiro::noMundo(WorldScene& cena) {
                           std::format("de manhã, soldo cobrado e a floresta guardada ({:.0f} → {:.0f})", antes, w.estadoRegioes.at("floresta").corrupcao));
             }
             if (quadro_ == 50) in.simularToque(SDL_SCANCODE_E);  // fecha o relatório
-            if (quadro_ == 58) proxima();
+            // 1.34: as ordens pelo mapa das Terras: três esquadras, um pedido de socorro e uma caravana na estrada
+            if (quadro_ == 58) {
+                for (const char* r : {"madeira", "pedra", "ouro", "comida"}) w.inventario.definir(r, 900);
+                w.formarEsquadra("arqueiros");
+                w.formarEsquadra("lanceiros");
+                for (auto& [id, a] : w.mundoVivo.aldeias) a.sumiu = false, a.povo = 30, a.prosperidade = 60.0f, a.proximaCaravana = w.relogio.dia + (id == "ermo_velas" ? 2 : 4);
+                w.mundoVivo.pedidos = {{"bandidos", "vau_cinzento", w.relogio.dia + 2}};
+                w.visitadas.insert("minas");
+                w.marcar("missao:limpar_estrada", "", true);
+                xInicial_ = w.estadoRegioes.at("floresta").corrupcao;  // volta antes da noite: a próxima etapa quer a floresta cheia
+                w.estadoRegioes.at("floresta").corrupcao = 45.0f;
+            }
+            if (quadro_ == 62) in.simularToque(SDL_SCANCODE_R);
+            if (quadro_ == 70) {
+                verificar(cena.painelRegioesAberto() && cena.lugarNoMapa() == "aldeia:vau_cinzento", "o mapa das Terras abre em quem pediu socorro (1.34)");
+                capturar("107a_mapa_socorro");
+            }
+            // As ordens do Vau: o pedido, depois proteger e escoltar com cada esquadra. A segunda esquadra protege
+            if (quadro_ >= 72 && quadro_ < 78 && quadro_ % 2 == 0) in.simularToque(SDL_SCANCODE_S);
+            if (quadro_ == 80) in.simularToque(SDL_SCANCODE_E);
+            if (quadro_ == 84) verificar(w.esquadras.size() == 3 && w.esquadras[1].posto == "aldeia:vau_cinzento", "pelo mapa, a segunda esquadra foi proteger o Vau Cinzento");
+            // D anda pelo mapa até Pedra Alta; a última ordem é a terceira esquadra escoltar a caravana
+            if (quadro_ >= 86 && quadro_ < 110 && quadro_ % 4 == 2 && cena.lugarNoMapa() != "aldeia:pedra_alta") in.simularToque(SDL_SCANCODE_D);
+            if (quadro_ == 112) in.simularToque(SDL_SCANCODE_W);
+            if (quadro_ == 114) in.simularToque(SDL_SCANCODE_E);
+            if (quadro_ == 120) {
+                verificar(w.esquadras.size() == 3 && w.esquadras[2].posto == "escolta:pedra_alta", "a terceira escolta a caravana de Pedra Alta");
+                capturar("107b_mapa_escolta");
+            }
+            if (quadro_ == 121) in.simularClique(ke::BotaoMouse::Esquerdo, {170, 84});  // clique nas casas do Vau Cinzento
+            if (quadro_ == 124) {
+                verificar(cena.lugarNoMapa() == "aldeia:vau_cinzento", "o clique escolhe o lugar no mapa");
+                in.simularMouse({-1, -1});
+                in.simularToque(SDL_SCANCODE_ESCAPE);
+            }
+            if (quadro_ == 128) {
+                w.estadoRegioes.at("floresta").corrupcao = xInicial_;
+                w.esquadras[1].nivel = 3;  // treinada: vence mesmo com a terra tomada
+                w.dormir(false);
+                w.relogio.minutos = 10 * 60;
+                verificar(std::ranges::none_of(w.mundoVivo.pedidos, [&](const PedidoAberto& p) { return p.aldeia == "vau_cinzento" && p.def == "bandidos"; }),
+                          "de manhã, a Guarda livrou o Vau dos bandidos, sem ouro");
+            }
+            if (quadro_ == 134) capturar("107c_manha_da_guarda");
+            if (quadro_ == 136) in.simularToque(SDL_SCANCODE_E);
+            if (quadro_ == 144) {
+                w.esquadras.clear();
+                proxima();
+            }
             return;
         }
         // ---------- Combate com escolhas (1.16) ----------

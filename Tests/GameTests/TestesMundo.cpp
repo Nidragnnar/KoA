@@ -167,7 +167,7 @@ TEST(MundoVivo, CaravanasMexemNoMercado) {
         const int ouro = w.inventario.quantidade("ouro");
         w.dormir(false);
         const float p = w.mercado.pressao.contains("comida") ? w.mercado.pressao.at("comida") : 0.0f;
-        const bool chegou = std::ranges::any_of(w.mundoVivo.noticias, [](const std::string& n) { return n.starts_with("Chegou as carroças do Vau"); });
+        const bool chegou = std::ranges::any_of(w.mundoVivo.noticias, [](const std::string& n) { return n.starts_with("Chegaram as carroças do Vau"); });
         if (chegou) {
             ++chegaram;
             EXPECT_LT(p, 0.0f);

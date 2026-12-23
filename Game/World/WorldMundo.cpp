@@ -47,6 +47,19 @@ std::string World::podeAtender(int indice) const {
     return "";
 }
 
+void World::ajudarAldeia(const PedidoAberto& p) {
+    const AjudaDef& a = *dados().mundo.ajuda(p.def);
+    const AldeiaDef& al = *dados().mundo.aldeia(p.aldeia);
+    EstadoAldeia& e = mundoVivo.aldeias[p.aldeia];
+    e.prosperidade = std::min(100.0f, e.prosperidade + a.ajuda);
+    ++e.gratidao;
+    if (a.limpa > 0.0f)
+        if (const auto it = estadoRegioes.find(al.perto); it != estadoRegioes.end()) it->second.corrupcao = std::max(0.0f, it->second.corrupcao - a.limpa);
+    if (!al.faccao.empty()) mudarRelacao(al.faccao, 5.0f);
+    marcar("ajudou_aldeia:" + p.aldeia, al.nome);
+    reagirAoMarco("ajudou_aldeia:" + p.aldeia);  // a fama conta toda vez (o marco só na primeira)
+}
+
 bool World::atenderPedido(int indice) {
     const std::string falta = podeAtender(indice);
     if (!falta.empty()) {
@@ -59,17 +72,8 @@ bool World::atenderPedido(int indice) {
     inventario.pagar(custoPedido(p));
     std::string texto;
     if (!p.aldeia.empty()) {
-        const AjudaDef& a = *d.ajuda(p.def);
-        const AldeiaDef& al = *d.aldeia(p.aldeia);
-        EstadoAldeia& e = mundoVivo.aldeias[p.aldeia];
-        e.prosperidade = std::min(100.0f, e.prosperidade + a.ajuda);
-        ++e.gratidao;
-        if (a.limpa > 0.0f)
-            if (const auto it = estadoRegioes.find(al.perto); it != estadoRegioes.end()) it->second.corrupcao = std::max(0.0f, it->second.corrupcao - a.limpa);
-        if (!al.faccao.empty()) mudarRelacao(al.faccao, 5.0f);
-        texto = std::format("Valdren ajudou {}. Eles não vão esquecer.", al.nome);
-        marcar("ajudou_aldeia:" + p.aldeia, al.nome);
-        reagirAoMarco("ajudou_aldeia:" + p.aldeia);  // a fama conta toda vez (o marco só na primeira)
+        ajudarAldeia(p);
+        texto = std::format("Valdren ajudou {}. Eles não vão esquecer.", d.aldeia(p.aldeia)->nome);
     } else {
         const ViajanteDef& v = *d.viajante(p.def);
         estado.felicidade = std::clamp(estado.felicidade + v.felicidade, 0.0f, 100.0f);
@@ -153,8 +157,25 @@ void World::noiteDoMundo(std::vector<std::string>& notas) {
         if (relogio.dia >= e.proximaCaravana) {
             e.proximaCaravana = relogio.dia + a.caravana.aCada;
             if (e.prosperidade < 20.0f) continue;  // aldeia pobre não manda caravana
-            const float escolta = forcaNoPosto("escolta") > 0.0f ? dados().guarda.escoltaCaravana : 1.0f;  // 1.15: a Guarda escolta
-            const bool atacada = sorteMundo(sementeBase_, relogio.dia, a.id + "|caravana") < riscoCaravana(corr, seguranca) * escolta;
+            // 1.34: com escolta só dela, a caravana corre o risco inteiro, mas a esquadra luta: vencendo, ela chega
+            const auto propria = std::ranges::find_if(esquadras, [&](const Esquadra& q) { return q.posto == "escolta:" + a.id && q.soldados > 0; });
+            const bool escoltada = propria != esquadras.end();
+            const float escolta = !escoltada && forcaNoPosto("escolta") > 0.0f ? dados().guarda.escoltaCaravana : 1.0f;  // 1.15: a Guarda escolta
+            bool atacada = sorteMundo(sementeBase_, relogio.dia, a.id + "|caravana") < riscoCaravana(corr, seguranca) * escolta;
+            if (atacada && escoltada) {
+                const ResultadoLuta r = lutaNaRegiao(dados().guarda, forcaNoPosto(propria->posto), corr);
+                propria->soldados = std::max(0, propria->soldados - r.perdas);
+                const std::string conta = std::format("força {:.0f} contra {:.0f}{}", r.forca, r.ameaca,
+                                                      r.perdas ? std::format(", {} baixa{}", r.perdas, r.perdas > 1 ? "s" : "") : "");
+                if (r.vitoria) {
+                    atacada = false;
+                    e.prosperidade = std::min(100.0f, e.prosperidade + 3.0f);
+                    if (const auto it = estadoRegioes.find(a.perto); it != estadoRegioes.end()) it->second.corrupcao = std::max(0.0f, it->second.corrupcao - 3.0f);
+                    n.push_back({5, std::format("{} venceu uma emboscada contra {} ({}).", propria->nome, a.caravana.nome, conta)});
+                } else {
+                    n.push_back({5, std::format("{} não segurou a emboscada contra {} ({}).", propria->nome, a.caravana.nome, conta)});
+                }
+            }
             for (const auto& [bem, v] : a.caravana.mercado) {
                 float& p = mercado.pressao[bem];
                 p = std::clamp(p + (atacada ? -v : v), dados().mercado.pressaoMin, dados().mercado.pressaoMax);
@@ -164,13 +185,15 @@ void World::noiteDoMundo(std::vector<std::string>& notas) {
                 n.push_back({5, std::format("Atacaram {} na estrada perto de {}: o que ela trazia vai faltar no mercado.", a.caravana.nome,
                                             a.perto.empty() || !regioes.contains(a.perto) ? a.nome : nomeRegiao(a.perto))});
             } else {
+                const bool varios = a.caravana.nome.starts_with("as ") || a.caravana.nome.starts_with("os ");  // "as carroças do Vau"
                 std::string pedagio;
                 if (nivelMercado() > 0 && a.caravana.pedagio > 0) {
-                    inventario.adicionar("ouro", a.caravana.pedagio);
-                    ultimoRelatorio.variacoes.push_back({"ouro|pedágio", a.caravana.pedagio});
-                    pedagio = std::format(" e pagou {} de pedágio", a.caravana.pedagio);
+                    const int q = a.caravana.pedagio * (escoltada ? dados().guarda.escoltaPedagio : 1);  // com escolta, vem carregada
+                    inventario.adicionar("ouro", q);
+                    ultimoRelatorio.variacoes.push_back({"ouro|pedágio", q});
+                    pedagio = std::format(" e {} {} de pedágio", varios ? "pagaram" : "pagou", q);
                 }
-                n.push_back({2, std::format("Chegou {}{}: o mercado ficou mais farto.", a.caravana.nome, pedagio)});
+                n.push_back({2, std::format("{} {}{}: o mercado ficou mais farto.", varios ? "Chegaram" : "Chegou", a.caravana.nome, pedagio)});
             }
         }
     }
@@ -186,6 +209,7 @@ void World::noiteDoMundo(std::vector<std::string>& notas) {
             n.push_back({3, v->texto + " (só hoje; R: Terras)"});
         }
     }
+    recolherEsquadras(n);  // a emboscada pode ter acabado com uma escolta, e a aldeia dela pode ter sumido
     publicarNoticias(std::move(n), notas);
 }
 

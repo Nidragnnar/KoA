@@ -505,6 +505,14 @@ captura: 105_guarda
 [OK] a esquadra foi guardar a floresta (guardando Floresta Encantada)
 captura: 106_guarda_esquadra
 [OK] de manhã, soldo cobrado e a floresta guardada (100 → 100)
+[OK] o mapa das Terras abre em quem pediu socorro (1.34)
+captura: 107a_mapa_socorro
+[OK] pelo mapa, a segunda esquadra foi proteger o Vau Cinzento
+[OK] a terceira escolta a caravana de Pedra Alta
+captura: 107b_mapa_escolta
+[OK] o clique escolhe o lugar no mapa
+[OK] de manhã, a Guarda livrou o Vau dos bandidos, sem ouro
+captura: 107c_manha_da_guarda
 [OK] o Arqueiro Espectral atira de longe
 captura: 107_combate_distancia
 [OK] Shift esquiva

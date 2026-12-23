@@ -1294,121 +1294,211 @@ void Hud::painelGuilda(ke::Renderer2D& r, const World& w, int aba, int sel, int 
 
 // ---------- Fase 11: terras do reino e chefes com escolha ----------
 
-void Hud::painelRegioes(ke::Renderer2D& r, const World& w, int sel, float tempo) {
+// 1.34: o mapa das Terras: os lugares, as esquadras e as caravanas na estrada; à direita, o lugar escolhido e as ordens
+void Hud::painelRegioes(ke::Renderer2D& r, const World& w, const std::string& lugar, int sel, float tempo) {
     r.retangulo({0, 0}, {640, 360}, {0, 0, 0, 0.45f});
     const glm::vec2 p{30, 12}, s{580, 332};
     desenharPainel(r, p, s);
     painelClicavel(p, s);
     f_.desenharCentralizado(r, "Terras do Reino", {320, p.y + 11}, cor::ouro, true, 2);
-    f_.desenharCentralizado(r, w.concorda("O que acontece longe {do herdeiro|da herdeira}"), {320, p.y + 23}, cor::apagado);
-    // Esquerda: as regiões que o herdeiro já pisou (a dica de cada uma aparece com o mouse no nome)
-    const float xE = p.x + 14, xD = p.x + 300;
-    float y = p.y + 38;
-    f_.desenhar(r, "Regiões", {xE, y}, cor::ouro);
-    y += 13;
-    int mostradas = 0;
-    for (const auto& id : w.regioesComVida()) {
-        if (!w.visitadas.contains(id)) continue;
-        ++mostradas;
-        const EstadoRegiao& e = w.estadoRegioes.at(id);
-        const TransformacaoRegiao* t = w.transformacao(id);
-        const VidaRegiaoDef& v = w.regioes.at(id).vida;
-        std::string sit;
-        glm::vec4 cs = cor::bom;
-        if (e.corrupcao >= regra::INVASAO) sit = "tomada", cs = cor::ruim;
-        else if (e.corrupcao >= 60.0f) sit = t ? "ameaçada" : "dominada", cs = cor::ruim;
-        else if (e.corrupcao >= 30.0f) sit = "disputada", cs = cor::ouro;
-        else sit = t ? "em paz" : "calma";
-        if (abandonada(e, w.relogio.dia)) sit += std::format(", sem visita há {} dias", w.relogio.dia - e.ultimaVisita);
-        const std::string nome = w.nomeRegiao(id);
-        const float xT = cena(r, "mini/regiao_" + id, {xE + 1, y}, {60, 32}) ? xE + 68 : xE;  // 1.31
-        f_.desenhar(r, nome, {xT, y}, cor::texto);
-        f_.desenhar(r, caber(f_, sit, static_cast<int>(xE + 270 - xT) - f_.largura(nome) - 12), {xT + f_.largura(nome) + 8, y}, cs);
-        areaDica({xE, y - 2}, {270, 34}, t ? t->dica : v.dica);
-        y += 11;
-        f_.desenhar(r, "corrupção", {xT, y}, cor::apagado);
-        barra(r, {xT + 52, y + 1}, 110, e.corrupcao / 100.0f, e.corrupcao >= 60.0f ? cor::ruim : e.corrupcao >= 30.0f ? cor::ouro : cor::bom);
-        f_.desenhar(r, std::format("{:.0f}", e.corrupcao), {xT + 168, y}, cor::texto);
-        y += 11;
-        std::string rende;
-        for (const auto& [rec, q] : producaoRegiao(e, v, t)) rende += (rende.empty() ? "" : ", ") + std::format("+{} {}", q, minusculo(dados_.nomeRecurso(rec)));
-        f_.desenhar(r, caber(f_, "rende: " + (rende.empty() ? std::string("nada ainda") : rende), static_cast<int>(xE + 270 - xT)), {xT, y}, cor::apagado);
-        y += 15;
+    const DadosMundo& dm = dados_.mundo;
+    const glm::vec2 m{p.x + 14, p.y + 26}, tm{344, 194};
+    cena(r, "mapa_terras", m, tm);
+    const ke::SpriteRegion& luz = rec_.regiao("luz");
+    const auto conhecidos = w.lugaresDoMapa();
+    auto conhece = [&](const std::string& id) { return std::ranges::find(conhecidos, id) != conhecidos.end(); };
+    auto situacao = [&](const std::string& id) -> std::pair<std::string, glm::vec4> {
+        if (id.starts_with("regiao:")) {
+            const EstadoRegiao& e = w.estadoRegioes.at(id.substr(7));
+            const bool t = w.transformacao(id.substr(7)) != nullptr;
+            if (e.corrupcao >= regra::INVASAO) return {"tomada", cor::ruim};
+            if (e.corrupcao >= 60.0f) return {t ? "ameaçada" : "dominada", cor::ruim};
+            if (e.corrupcao >= 30.0f) return {"disputada", cor::ouro};
+            return {t ? "em paz" : "calma", cor::bom};
+        }
+        if (id.starts_with("aldeia:")) {
+            const EstadoAldeia& e = w.mundoVivo.aldeias.at(id.substr(7));
+            if (e.sumiu) return {"abandonada", cor::ruim};
+            const std::string grata = e.gratidao >= 2 ? ", grata" : "";
+            if (e.prosperidade < 30) return {"em perigo" + grata, cor::ruim};
+            if (e.prosperidade >= dm.cresceAcima) return {"prosperando" + grata, cor::bom};
+            return {"vivendo" + grata, cor::texto};
+        }
+        return {"", cor::texto};
+    };
+    auto nome = [&](const std::string& id) {
+        if (id == "valdren") return std::string("Valdren");
+        const std::string x = id.substr(id.find(':') + 1);
+        if (id.starts_with("aldeia:")) return dm.aldeia(x)->nome;
+        return id.starts_with("regiao:") ? w.nomeRegiao(x) : w.regioes.at(x).nome;
+    };
+    // A sombra vermelha da corrupção e a névoa do que o herdeiro ainda não conhece
+    for (const LugarMapa& l : dm.lugares) {
+        const bool marco = l.id.starts_with("marco:");
+        if (!(marco ? w.visitadas.contains(l.id.substr(6)) : conhece(l.id))) {
+            for (int k = 0; k < 2; ++k) r.sprite(luz, m + l.pos - glm::vec2(48, 52), {0.03f, 0.03f, 0.05f, 0.9f}, false, 1.5f);
+        } else if (l.id.starts_with("regiao:")) {
+            const float c = w.estadoRegioes.at(l.id.substr(7)).corrupcao / 100.0f;
+            r.sprite(luz, m + l.pos - glm::vec2(48, 52), {0.55f, 0.04f, 0.08f, (0.6f + 0.06f * std::sin(tempo * 2.0f)) * c}, false, 1.5f);
+        }
     }
-    if (mostradas == 0)
-        for (const auto& l : quebrarLinhas(f_, "Nenhuma terra explorada ainda. A estrada leste leva à floresta.", 264)) f_.desenhar(r, l, {xE, y}, cor::apagado), y += 11;
-    // Direita: as aldeias vizinhas
-    y = p.y + 38;
-    f_.desenhar(r, "Aldeias vizinhas", {xD, y}, cor::ouro);
-    y += 13;
-    if (!w.mundoVivoAtivo()) {
-        for (const auto& l : quebrarLinhas(f_, "Limpe a estrada leste: só então chegam notícias das aldeias.", 264)) f_.desenhar(r, l, {xD, y}, cor::apagado), y += 11;
-    } else {
-        for (const AldeiaDef& a : dados_.mundo.aldeias) {
+    // Os lugares: o nome numa plaquinha, a esquadra ao lado e um sinal em quem pediu ajuda
+    for (const LugarMapa& l : dm.lugares) {
+        const glm::vec2 c = m + l.pos;
+        const bool marco = l.id.starts_with("marco:");
+        const bool aberto = marco ? w.visitadas.contains(l.id.substr(6)) : conhece(l.id);
+        const std::string t = aberto ? nome(l.id) : "?";
+        const float lt = static_cast<float>(f_.largura(t)) + 8.0f;
+        const glm::vec2 o{std::clamp(c.x - lt / 2, m.x + 1, m.x + tm.x - lt - 1), std::min(c.y + (l.id == "valdren" ? 20.0f : 13.0f), m.y + tm.y - 13)};
+        const bool s1 = l.id == lugar;
+        r.retangulo(o, {lt, 12}, {0.07f, 0.05f, 0.04f, marco || !aberto ? 0.55f : 0.82f});
+        if (s1) r.contorno(o - 1.0f, {lt + 2, 14}, cor::ouro * glm::vec4(1, 1, 1, 0.75f + 0.25f * std::sin(tempo * 4.0f)));
+        const glm::vec4 cs = marco || !aberto ? cor::apagado : l.id == "valdren" ? cor::ouro : situacao(l.id).second;
+        f_.desenhar(r, t, {o.x + 4, o.y + 2}, cs);
+        if (marco || !aberto) continue;
+        const int k = static_cast<int>(std::ranges::find(conhecidos, l.id) - conhecidos.begin());
+        cliques.area({std::min(o.x, c.x - 22), c.y - 24}, {std::max(lt, 44.0f), o.y + 13 - (c.y - 24)}, ID_LUGAR + k);
+        const std::string dica = l.id.starts_with("regiao:")   ? (w.transformacao(l.id.substr(7)) ? w.transformacao(l.id.substr(7))->dica : w.regioes.at(l.id.substr(7)).vida.dica)
+                                 : l.id.starts_with("aldeia:") ? dm.aldeia(l.id.substr(7))->descricao
+                                                               : std::string("O portão, o castelo e a reserva da Guarda Real.");
+        areaDica({c.x - 22, c.y - 24}, {44, 36}, dica);
+        int n = 0;
+        for (const Esquadra& e : w.esquadras)
+            if (e.posto == l.id || (l.id == "valdren" && (e.posto == "reserva" || e.posto == "escolta")))
+                r.sprite(rec_.regiao("soldado_0"), glm::round(c + glm::vec2((l.id == "valdren" ? -26 : -30) + 9 * n++, l.id == "valdren" ? -2 : -12)));
+        if (std::ranges::any_of(w.mundoVivo.pedidos, [&](const PedidoAberto& q) { return q.aldeia.empty() ? l.id == "valdren" : l.id == "aldeia:" + q.aldeia; })) {
+            const glm::vec2 b{c.x + 15, c.y - 26 - std::round(1.5f + 1.5f * std::sin(tempo * 5.0f))};
+            r.retangulo(b, {9, 12}, cor::ouro);
+            r.contorno(b, {9, 12}, cor::carvao);
+            r.retangulo(b + glm::vec2(4, 2), {1, 5}, cor::carvao);
+            r.retangulo(b + glm::vec2(4, 8), {1, 1}, cor::carvao);
+        }
+    }
+    // As caravanas na estrada: quanto mais perto do dia, mais perto de Valdren. Saem de trás das plaquinhas e não se amontoam
+    if (w.mundoVivoAtivo()) {
+        std::vector<glm::vec2> postas;
+        for (const AldeiaDef& a : dm.aldeias) {
             const auto it = w.mundoVivo.aldeias.find(a.id);
-            if (it == w.mundoVivo.aldeias.end()) continue;
-            const EstadoAldeia& e = it->second;
-            std::string sit = e.sumiu ? "abandonada" : e.prosperidade < 30 ? "em perigo" : e.prosperidade >= dados_.mundo.cresceAcima ? "prosperando" : "vivendo";
-            if (!e.sumiu && e.gratidao >= 2) sit += ", grata";
-            const glm::vec4 cs = e.sumiu || e.prosperidade < 30 ? cor::ruim : e.prosperidade >= dados_.mundo.cresceAcima ? cor::bom : cor::texto;
-            const float xT = cena(r, "mini/aldeia_" + a.id, {xD + 1, y}, {60, 32}, e.sumiu ? 0.45f : 1.0f) ? xD + 68 : xD;
-            f_.desenhar(r, a.nome, {xT, y}, e.sumiu ? cor::apagado : cor::texto);
-            f_.desenhar(r, sit, {xT + f_.largura(a.nome) + 8, y}, cs);
-            areaDica({xD, y - 2}, {270, 34}, a.descricao + (a.faccao.empty() ? "" : " (" + dados_.faccoes.faccao(a.faccao)->nome + ")"));
-            y += 11;
-            if (e.sumiu) {
-                y += 26;
-                continue;
-            }
-            f_.desenhar(r, std::format("povo {}", e.povo), {xT, y}, cor::apagado);
-            barra(r, {xT + 52, y + 1}, 110, e.prosperidade / 100.0f, cs);
-            f_.desenhar(r, std::format("{:.0f}", e.prosperidade), {xT + 168, y}, cor::texto);
-            y += 11;
-            const int faltam = e.proximaCaravana - w.relogio.dia;
-            const std::string car = e.prosperidade < 20 ? "pobre demais para mandar caravana"
-                                    : faltam <= 1    ? "caravana chega amanhã"
-                                                     : std::format("caravana em {} dias", faltam);
-            f_.desenhar(r, caber(f_, car, static_cast<int>(xD + 270 - xT)), {xT, y}, cor::apagado);
-            y += 15;
+            const auto rota = dm.rotas.find(a.id);
+            if (it == w.mundoVivo.aldeias.end() || rota == dm.rotas.end() || it->second.sumiu || it->second.prosperidade < 20.0f) continue;
+            const float falta = static_cast<float>(it->second.proximaCaravana - w.relogio.dia) / static_cast<float>(a.caravana.aCada);
+            const float total = glm::distance(rota->second.front(), rota->second.back());
+            const float inicio = std::min(0.5f, 40.0f / std::max(1.0f, total));
+            float onde = inicio + (0.8f - inicio) * std::clamp(1.0f - falta, 0.0f, 1.0f);
+            glm::vec2 q = pontoDaRota(rota->second, onde);
+            for (int v = 0; v < 6 && std::ranges::any_of(postas, [&](glm::vec2 o) { return glm::distance(o, q) < 26.0f; }); ++v)
+                q = pontoDaRota(rota->second, onde -= 0.09f);  // a de trás espera na fila
+            postas.push_back(q);
+            q += m;
+            int n = 0;
+            for (const Esquadra& e : w.esquadras)
+                if (e.posto == "escolta:" + a.id) r.sprite(rec_.regiao("soldado_0"), glm::round(q + glm::vec2(6 + 8 * n++, -17)));
+            r.sprite(rec_.regiao("carroca"), glm::round(q - glm::vec2(10, 11)), glm::vec4(1.0f), true, 0.6f);
+            areaDica(q - glm::vec2(12, 14), {24, 18}, std::format("Caravana de {}: {}", a.nome, a.caravana.nome));
         }
     }
-    // Embaixo: os pedidos (E ou clique atende) e as notícias desta manhã
-    y = std::max(y, p.y + 168.0f);
-    r.retangulo({p.x + 12, y}, {s.x - 24, 1}, cor::borda);
-    y += 5;
-    f_.desenhar(r, "Pedidos", {xE, y}, cor::ouro);
+    // Embaixo do mapa: as notícias desta manhã
+    float y = m.y + tm.y + 9;
+    f_.desenhar(r, "Notícias desta manhã", {m.x, y}, cor::ouro);
     y += 13;
-    if (w.mundoVivo.pedidos.empty()) f_.desenhar(r, "Ninguém pediu nada.", {xE + 6, y}, cor::apagado), y += 13;
-    const float yPedidos = y;
-    if (sel >= 0 && sel < static_cast<int>(w.mundoVivo.pedidos.size())) {  // 1.31: quem faz o pedido escolhido
-        const PedidoAberto& pd = w.mundoVivo.pedidos[sel];
-        retrato(r, "mini/" + (pd.aldeia.empty() ? pd.def : pd.aldeia), {xE + 1, y}, 36);
+    if (w.mundoVivo.noticias.empty())
+        f_.desenhar(r, w.mundoVivoAtivo() ? "Nada de novo longe daqui." : "Limpe a estrada leste: só então chegam notícias das aldeias.", {m.x, y}, cor::apagado);
+    for (const auto& t : w.mundoVivo.noticias) {
+        const auto ls = quebrarLinhas(f_, t, static_cast<int>(tm.x));
+        if (y + 11.0f * ls.size() > p.y + s.y - 16) break;
+        for (const auto& lt : ls) f_.desenhar(r, lt, {m.x, y}, cor::texto), y += 11;
+        y += 2;
     }
-    for (int k = 0; k < static_cast<int>(w.mundoVivo.pedidos.size()) && k < 5; ++k, y += 14) {
-        const PedidoAberto& pd = w.mundoVivo.pedidos[k];
-        const bool s1 = k == sel;
-        const bool pode = w.podeAtender(k).empty();
-        if (s1) r.retangulo({p.x + 56, y - 2}, {s.x - 68, 13}, {0.45f, 0.36f, 0.22f, 0.4f + 0.05f * std::sin(tempo * 4.0f)});
-        cliques.area({p.x + 56, y - 2}, {s.x - 68, 13}, k);
-        marcaSimNao(r, {xE + 46, y}, pode);
-        f_.desenhar(r, caber(f_, w.textoPedido(pd), 320), {xE + 58, y}, s1 ? cor::ouro : cor::texto);
-        custoEmLinha(r, w.custoPedido(pd), w.inventario, {xE + 386, y});
-        const int dias = pd.prazo - w.relogio.dia;
-        const std::string prazo = dias <= 0 ? "só hoje" : dias == 1 ? "até amanhã" : std::format("{} dias", dias);
-        f_.desenhar(r, prazo, {p.x + s.x - 16 - f_.largura(prazo), y}, dias <= 0 ? cor::ruim : cor::apagado);
-    }
-    if (!w.mundoVivo.pedidos.empty()) y = std::max(y, yPedidos + 40);
-    y += 4;
-    if (!w.mundoVivo.noticias.empty()) {
-        f_.desenhar(r, "Notícias desta manhã", {xE, y}, cor::ouro);
-        y += 13;
-        for (const auto& t : w.mundoVivo.noticias) {
-            if (y > p.y + s.y - 24) break;
-            f_.desenhar(r, caber(f_, t, static_cast<int>(s.x) - 40), {xE + 6, y}, cor::apagado);
-            y += 11;
+    // À direita: o lugar escolhido
+    const float x = m.x + tm.x + 12, larg = p.x + s.x - 14 - x;
+    y = m.y;
+    f_.desenhar(r, nome(lugar), {x, y}, cor::ouro);
+    y += 12;
+    const std::string id = lugar.substr(lugar.find(':') + 1);
+    const float xT = cena(r, "mini/" + (lugar == "valdren" ? std::string("ala_quartel") : lugar.substr(0, lugar.find(':')) + "_" + id), {x + 1, y + 1}, {60, 32}) ? x + 68 : x;
+    const float lT = x + larg - xT;
+    if (lugar == "valdren") {
+        const int defesa = w.defesaDoReino();
+        f_.desenhar(r, std::format("defesa {}", defesa), {xT, y + 2}, cor::texto);
+        f_.desenhar(r, w.guardaDisponivel() ? std::format("{} de {} esquadras", w.esquadras.size(), dados_.guarda.esquadrasMax) : "sem Quartel Real", {xT, y + 13}, cor::apagado);
+    } else {
+        const auto [sit, cs] = situacao(lugar);
+        f_.desenhar(r, caber(f_, sit, static_cast<int>(lT)), {xT, y}, cs);
+        float v = 0.0f;
+        std::string l3;
+        if (lugar.starts_with("regiao:")) {
+            const EstadoRegiao& e = w.estadoRegioes.at(id);
+            v = e.corrupcao;
+            for (const auto& [rec, q] : producaoRegiao(e, w.regioes.at(id).vida, w.transformacao(id))) l3 += (l3.empty() ? "" : ", ") + std::format("+{} {}", q, minusculo(dados_.nomeRecurso(rec)));
+            l3 = !l3.empty() ? "rende " + l3 : abandonada(e, w.relogio.dia) ? std::format("sem visita há {} dias", w.relogio.dia - e.ultimaVisita) : "não rende nada ainda";
+            areaDica({xT, y + 10}, {lT, 12}, "Corrupção da região");
+        } else {
+            const EstadoAldeia& e = w.mundoVivo.aldeias.at(id);
+            v = e.prosperidade;
+            const int faltam = e.proximaCaravana - w.relogio.dia;
+            l3 = e.sumiu ? "" : e.prosperidade < 20 ? "sem caravana" : faltam <= 1 ? "caravana: esta noite" : std::format("caravana: {} dias", faltam);
+            areaDica({xT, y + 10}, {lT, 12}, std::format("Prosperidade da aldeia (povo: {})", e.povo));
         }
+        barra(r, {xT, y + 13}, lT - 24, v / 100.0f, cs == cor::texto ? cor::ouro : cs);
+        f_.desenhar(r, std::format("{:.0f}", v), {xT + lT - 19, y + 12}, cor::texto);
+        f_.desenhar(r, caber(f_, l3, static_cast<int>(lT)), {xT, y + 24}, cor::apagado);
     }
-    rodapeTeclas(r, "W/S ou mouse escolher   E ou clique atender   R ou Esc fechar", p.y + s.y - 10);
+    y += 42;
+    r.retangulo({x, y}, {larg, 1}, cor::borda);
+    y += 6;
+    // As ordens: atender o pedido de quem mora ali ou mandar uma esquadra, com a conta da luta à vista
+    const auto ordens = w.ordensEm(lugar);
+    auto paragrafo = [&](const std::string& t, glm::vec4 c) {
+        for (const auto& l : quebrarLinhas(f_, t, static_cast<int>(larg))) f_.desenhar(r, l, {x, y}, c), y += 11;
+    };
+    for (int k = 0; k < static_cast<int>(ordens.size()); ++k) {
+        const World::OrdemMapa& o = ordens[k];
+        const bool s1 = k == sel;
+        const glm::vec4 fundo{0.45f, 0.36f, 0.22f, 0.4f + 0.05f * std::sin(tempo * 4.0f)};
+        if (o.pedido >= 0) {
+            const PedidoAberto& pd = w.mundoVivo.pedidos[o.pedido];
+            const auto ls = quebrarLinhas(f_, w.textoPedido(pd), static_cast<int>(larg) - 44);
+            const float alt = std::max(42.0f, 11.0f * ls.size() + 15.0f);
+            if (s1) r.retangulo({x - 4, y - 3}, {larg + 8, alt}, fundo);
+            cliques.area({x - 4, y - 3}, {larg + 8, alt}, k);
+            retrato(r, "mini/" + (pd.aldeia.empty() ? pd.def : pd.aldeia), {x + 1, y}, 36);
+            float yl = y - 1;
+            for (const auto& l : ls) f_.desenhar(r, l, {x + 44, yl}, s1 ? cor::ouro : cor::texto), yl += 11;
+            marcaSimNao(r, {x + 44, yl + 1}, w.podeAtender(o.pedido).empty());
+            custoEmLinha(r, w.custoPedido(pd), w.inventario, {x + 56, yl + 1});
+            const int dias = pd.prazo - w.relogio.dia;
+            const std::string prazo = dias <= 0 ? "só hoje" : dias == 1 ? "até amanhã" : std::format("{} dias", dias);
+            f_.desenhar(r, prazo, {x + larg - f_.largura(prazo), yl + 1}, dias <= 0 ? cor::ruim : cor::apagado);
+            y += alt + 2;
+            continue;
+        }
+        const auto it = std::ranges::find(w.esquadras, o.esquadra, &Esquadra::id);
+        if (it == w.esquadras.end()) continue;
+        const ResultadoLuta luta = w.previsaoNoPosto(*it, o.posto);
+        const std::string conta = std::format("força {:.0f} contra {:.0f}", luta.forca, luta.ameaca);
+        const bool socorro = o.posto.starts_with("aldeia:") &&
+                             std::ranges::any_of(w.mundoVivo.pedidos, [&](const PedidoAberto& q) { return q.aldeia == id && w.pedidoDeSocorro(q); });
+        std::string faz, conta2;
+        glm::vec4 c2 = cor::apagado;
+        if (o.posto == "reserva") faz = "reserva no portão", conta2 = std::format("+{:.0f} soldados contra a horda", std::round(luta.forca / 6.0f));
+        else if (o.posto == "escolta") faz = "todas as caravanas", conta2 = std::format("{:.0f}% do risco; ajuda expedições", dados_.guarda.escoltaCaravana * 100.0f);
+        else if (o.posto.starts_with("escolta:")) faz = "escoltar a caravana", conta2 = conta + std::format(", pedágio ×{}", dados_.guarda.escoltaPedagio), c2 = luta.vitoria ? cor::bom : cor::ruim;
+        else if (o.posto.starts_with("regiao:")) faz = "guardar a terra", conta2 = conta, c2 = luta.vitoria ? cor::bom : cor::ruim;
+        else if (socorro) faz = "socorrer a aldeia", conta2 = conta + ", sem ouro", c2 = luta.vitoria ? cor::bom : cor::ruim;
+        else faz = "proteger a aldeia", conta2 = std::format("+{:.1f} de prosperidade por noite", dados_.guarda.protecaoProsperidade);
+        if (const size_t pt = conta2.find("+1.5"); pt != std::string::npos) conta2[pt + 2] = ',';
+        if (s1) r.retangulo({x - 4, y - 3}, {larg + 8, 25}, fundo);
+        if (o.aqui) r.retangulo({x - 4, y - 3}, {2, 25}, cor::bom);
+        cliques.area({x - 4, y - 3}, {larg + 8, 25}, k);
+        f_.desenhar(r, caber(f_, it->nome + ": " + faz, static_cast<int>(larg)), {x, y - 1}, s1 ? cor::ouro : cor::texto);
+        f_.desenhar(r, caber(f_, o.aqui && o.posto != "reserva" ? "já está aqui (E chama de volta)" : o.aqui ? "já está aqui" : conta2, static_cast<int>(larg)), {x, y + 10},
+                    o.aqui ? cor::bom : c2);
+        y += 27;
+    }
+    if (w.esquadras.empty())
+        paragrafo(w.guardaDisponivel() ? "Forme uma esquadra da Guarda Real (U) para dar ordens pelo mapa." : "Com o Quartel Real no castelo, a Guarda recebe ordens por aqui.", cor::apagado);
+    else if (lugar.starts_with("aldeia:") && w.mundoVivo.aldeias.at(id).sumiu) paragrafo("Não há mais ninguém para proteger aqui.", cor::apagado);
+    rodapeTeclas(r, ordens.empty() ? "A/D ou clique lugar   R ou Esc fechar" : "A/D ou clique lugar   W/S escolher   E ou clique dar a ordem   R ou Esc fechar", p.y + s.y - 10);
 }
 
 void Hud::painelEscolha(ke::Renderer2D& r, const World& w, const EscolhaDef& d, int sel, float tempo) {
@@ -2219,7 +2309,7 @@ void Hud::painelGuarda(ke::Renderer2D& r, const World& w, int sel, int confirmar
             f_.desenhar(r, "Custa:", {p.x + 18, p.y + s.y - 43}, cor::apagado);
             custoEmLinha(r, t->custo, w.inventario, {p.x + 18 + f_.largura("Custa:") + 6, p.y + s.y - 43});
         }
-    f_.desenhar(r, caber(f_, "Reserva soma soldados no portão; guardar limpa a região (e às vezes luta); escolta protege caravanas e expedições.",
+    f_.desenhar(r, caber(f_, "No mapa das Terras (R) dá para ver cada lugar e mandar a esquadra direto para lá.",
                          static_cast<int>(s.x) - 36),
                 {p.x + 18, p.y + s.y - 30}, cor::apagado);
     rodapeTeclas(r, "W/S ou mouse escolher   E ou clique fazer   U ou Esc fechar", p.y + s.y - 10);

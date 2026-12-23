@@ -62,6 +62,7 @@ TEST(Cenas, TudoQueOsDadosPedemTemImagem) {
     for (const char* n : {"regiao_pantano", "regiao_torre", "destino_oculto", "casamento", "nascimento", "coroacao", "manha", "batalha", "desmaio", "festival",
                           "conselho", "guilda", "forja", "cozinha", "mercado", "cronicas", "ala_quartel"})
         cena(n);
+    imagem("cenas/mapa_terras", 688, 388);  // 1.34
     for (const char* n : {"floresta", "cripta", "minas", "pantano", "torre"}) mini(std::string("regiao_") + n);
     for (const auto& x : d.mundo.aldeias) mini("aldeia_" + x.id), rostinho(x.id);
     for (const auto& x : d.castelo.alas) mini("ala_" + x.id);

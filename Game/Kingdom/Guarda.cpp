@@ -25,6 +25,7 @@ bool lerGuarda(const nlohmann::json& j, DadosGuarda& d, std::string* erro) {
         d.ameaca = j.value("ameaca", d.ameaca);
         d.chanceLuta = j.value("chance_luta", d.chanceLuta);
         d.escoltaCaravana = j.value("escolta_caravana", d.escoltaCaravana);
+        d.escoltaPedagio = std::max(1, j.value("escolta_pedagio", d.escoltaPedagio));
         d.protecaoProsperidade = j.value("protecao_prosperidade", d.protecaoProsperidade);
         d.nomes = j.value("nomes", std::vector<std::string>{});
         for (const auto& t : j.at("tipos"))
@@ -49,7 +50,7 @@ float forcaEsquadra(const DadosGuarda& d, const Esquadra& e, const BonusGuarda& 
     f *= 1.0f + b.marechal;
     if (b.heroiPresente) f *= 1.5f;
     if (e.posto.starts_with("regiao:")) f *= t->regiao;
-    if (e.posto == "escolta") f *= t->escolta;
+    if (e.posto.starts_with("escolta")) f *= t->escolta;
     return f;
 }
 

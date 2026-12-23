@@ -430,6 +430,7 @@ public:
     Custo custoPedido(const PedidoAberto& p) const;
     std::string podeAtender(int pedido) const;  // "" = pode
     bool atenderPedido(int pedido);
+    void ajudarAldeia(const PedidoAberto& p);  // o que muda quando a ajuda chega (paga em ouro ou pela Guarda)
     void noiteDoMundo(std::vector<std::string>& notas);
     void publicarNoticias(std::vector<Noticia> n, std::vector<std::string>& notas);
     // Guarda Real (1.15): até 3 esquadras do Quartel, com postos fora do castelo
@@ -453,7 +454,20 @@ public:
     bool dispensarEsquadra(int esquadra);
     bool regiaoGuardada(const std::string& regiao) const;
     bool aldeiaProtegida(const std::string& aldeia) const;
+    // 1.34: as ordens pelo mapa das Terras. Lugar: "valdren", "regiao:<id>" ou "aldeia:<id>"
+    struct OrdemMapa {
+        int pedido = -1;    // índice em mundoVivo.pedidos, ou...
+        int esquadra = 0;   // ...a esquadra que vai para o posto
+        std::string posto;
+        bool aqui = false;  // já está nesse posto: a ordem chama de volta para a reserva
+    };
+    std::vector<std::string> lugaresDoMapa() const;  // os que o herdeiro conhece, na ordem do mapa
+    std::vector<OrdemMapa> ordensEm(const std::string& lugar) const;
+    bool cumprirOrdem(const OrdemMapa& o);
+    ResultadoLuta previsaoNoPosto(const Esquadra& e, const std::string& posto) const;  // a conta da luta, se houver uma
+    bool pedidoDeSocorro(const PedidoAberto& p) const;  // criaturas ou bandidos: a Guarda resolve sem ouro
     void noiteDaGuarda(std::vector<Noticia>& noticias);
+    void recolherEsquadras(std::vector<Noticia>& noticias);  // desfaz as vazias; posto que sumiu volta para a reserva
     // 1.18: a Quinta Era, Coroa Eterna (o estado do reino depois do terceiro ato)
     std::string finalDaQueda() const;  // "aprisionar", "unir", "destruir" ou ""
     bool coroaEterna() const { return marcos.contains("era:coroa_eterna"); }

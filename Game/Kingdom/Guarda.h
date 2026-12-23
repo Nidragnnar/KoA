@@ -25,6 +25,7 @@ struct DadosGuarda {
     int esquadrasMax = 3, soldadosMax = 8, nivelMax = 3;
     Custo reforco, treino;  // reforço: por soldado; treino: × (nível + 1)
     float limpeza = 0.08f, seguranca = 0.5f, ameaca = 0.45f, chanceLuta = 0.6f, escoltaCaravana = 0.4f, protecaoProsperidade = 1.5f;
+    int escoltaPedagio = 2;  // 1.34: × no pedágio da caravana que chega com escolta própria
     std::vector<std::string> nomes;
     std::vector<TipoEsquadra> tipos;
 
@@ -33,7 +34,8 @@ struct DadosGuarda {
 
 bool lerGuarda(const nlohmann::json& j, DadosGuarda& d, std::string* erro);
 
-// Uma esquadra (o que vai para o save). Posto: "reserva", "regiao:<id>", "escolta" ou "aldeia:<id>"
+// Uma esquadra (o que vai para o save). Posto: "reserva", "regiao:<id>", "escolta" (todas as caravanas),
+// "escolta:<aldeia>" (1.34: só a dela, e luta por ela) ou "aldeia:<id>"
 struct Esquadra {
     int id = 0;
     std::string tipo, nome, posto = "reserva";

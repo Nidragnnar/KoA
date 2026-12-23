@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include <glm/vec2.hpp>
 #include <nlohmann/json_fwd.hpp>
 
 #include "Game/Inventory/Inventory.h"
@@ -42,6 +43,12 @@ struct ViajanteDef {
     std::map<std::string, float> corrupcao;  // região → mudança
 };
 
+// 1.34: o mapa das Terras. id: "valdren", "regiao:<id>", "aldeia:<id>" ou "marco:<id>" (só desenhado); pos em unidades de tela
+struct LugarMapa {
+    std::string id;
+    glm::vec2 pos{0.0f};
+};
+
 struct DadosMundo {
     std::string requer;
     int noticiasPorManha = 2, someAbaixo = 6, tributo = 10;
@@ -51,10 +58,13 @@ struct DadosMundo {
     std::vector<AldeiaDef> aldeias;
     std::vector<AjudaDef> ajudas;
     std::vector<ViajanteDef> viajantes;
+    std::vector<LugarMapa> lugares;                      // de oeste para leste
+    std::map<std::string, std::vector<glm::vec2>> rotas;  // aldeia → o caminho da caravana até Valdren
 
     const AldeiaDef* aldeia(const std::string& id) const;
     const AjudaDef* ajuda(const std::string& id) const;
     const ViajanteDef* viajante(const std::string& id) const;
+    const LugarMapa* lugar(const std::string& id) const;
 };
 
 bool lerMundo(const nlohmann::json& j, DadosMundo& d, std::string* erro);
@@ -95,6 +105,8 @@ void noiteDaAldeia(const DadosMundo& d, EstadoAldeia& e, const AldeiaDef& a, flo
 const AjudaDef* ajudaNecessaria(const DadosMundo& d, const EstadoAldeia& e, float corrupcao, float sorte);
 // Chance de a caravana ser atacada (de 5% a 60%)
 float riscoCaravana(float corrupcaoRota, int segurancaReino);
+// 1.34: o ponto do caminho depois de andar `fracao` dele (0 = começo, 1 = fim)
+glm::vec2 pontoDaRota(const std::vector<glm::vec2>& rota, float fracao);
 // As notícias da manhã, da mais importante para a menos (na mesma importância, na ordem em que aconteceram)
 std::vector<std::string> ordenarNoticias(std::vector<Noticia> n);
 

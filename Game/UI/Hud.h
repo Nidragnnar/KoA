@@ -45,8 +45,10 @@ public:
     void lojaMercador(ke::Renderer2D& r, const World& w, const NpcDef& npc, int sel);
     static int paginasVisiveis() { return 5; }  // quantas páginas das Crônicas cabem de uma vez
     // Fase 11
-    // Mundo vivo (1.14): as regiões, as aldeias, os pedidos (ids de clique = índice em World::mundoVivo.pedidos) e as notícias
-    void painelRegioes(ke::Renderer2D& r, const World& w, int sel, float tempo);
+    // 1.34: o mapa das Terras. `lugar` é o escolhido (ids de clique ID_LUGAR + índice em World::lugaresDoMapa);
+    // `sel` é a ordem (ids = índice em World::ordensEm)
+    static constexpr int ID_LUGAR = 300;
+    void painelRegioes(ke::Renderer2D& r, const World& w, const std::string& lugar, int sel, float tempo);
     void painelEscolha(ke::Renderer2D& r, const World& w, const EscolhaDef& d, int sel, float tempo);
     static bool mostraCristal(const World& w);  // a linha de cristal aparece depois das minas
     // Fase 12: `proposto` é quem o herdeiro está olhando para o cargo selecionado (A/D), antes de nomear
