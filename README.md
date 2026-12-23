@@ -102,6 +102,8 @@ entra com o dobro de detalhe, sem mudar mapa, colisão nem saves.
 A 1.29 refez a arte quase toda em 2x no Higgsfield: casas, castelo, muralha e obras de frente, objetos, natureza, pessoas, animais,
 criaturas, chefes, ícones e os chãos do vilarejo, do Pântano, da Torre e da Coroa Eterna, agora com pedras e tijolos contínuos.
 A 1.29.1 trouxe o modo `--medir` (custo de cada quadro), levou a meta de 100 quadros por segundo para o jogo otimizado e tirou o dragão dos lugares fechados.
+A 1.30 refez a interface: letra nova e nítida (Jersey 10, licença OFL), molduras de madeira e bronze, o brasão da linhagem na tela, a grade de obras
+com o desenho de cada uma, retratos pintados dos moradores, e a cor da era só no mundo (os painéis ficam legíveis em qualquer era).
 
 As 8 fases do plano de arquitetura da 1.0 estão feitas:
 
@@ -123,7 +125,7 @@ As 8 fases do plano de arquitetura da 1.0 estão feitas:
 | mouse | escolher e confirmar nos menus e painéis (clicar fora fecha) |
 | H | comer (o prato que mais cura, ou 3 de comida) |
 | F | na conversa, dar presente; no fogão, comer o prato escolhido |
-| Tab | Livro do Reino: todas as abas (Tab de novo passa para a próxima; também pelo botão no canto) |
+| Tab | Livro do Reino: todas as abas (Tab de novo passa para a próxima; também pelo botão na barra de teclas) |
 | B / K / V / R / G / L / C | obras / reino / mercado / terras, aldeias e pedidos / Conselho Real / diário / Crônicas |
 | N | mensagens (os últimos avisos, com dia e hora) |
 | P | o povo (todos os habitantes; clique para a ficha) |

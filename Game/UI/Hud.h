@@ -85,7 +85,8 @@ public:
     static int linhasMercado() { return 12; }
     void marcaSimNao(ke::Renderer2D& r, glm::vec2 pos, bool sim);  // ✓ ou ✗ desenhados (além da cor)
     // Fase 20: o Livro do Reino (faixa de abas embaixo do painel; ids de clique 7100+aba) e o botão no canto (id 7000)
-    static constexpr int ID_LIVRO = 7000, ID_ABA = 7100;
+    static constexpr int ID_LIVRO = 7000, ID_OBRAS = 7001, ID_AVISOS = 7002, ID_ABA = 7100;
+    static constexpr int COLUNAS_OBRAS = 5;  // 1.30: a grade das obras (a cena anda por ela com WASD)
     // Fase 21: a família. Linhas: "c:<cônjuge>" (casar), "t:<filho>" (tutor), "s:<filho>" (sucessão); ids de clique = índice.
     // confirmar: o filho cuja sucessão espera o segundo E
     std::vector<std::string> acoesFamilia(const World& w) const;
@@ -100,19 +101,26 @@ public:
     void limparDicas() { dicas_.clear(); }
     void definirEscalaTexto(int e) { escalaTexto_ = std::clamp(e, 1, 2); }
     int escalaTexto() const { return escalaTexto_; }
-    void definirTeclaLivro(std::string t) { teclaLivro_ = std::move(t); }
+    void definirPainel(bool aberto);  // 1.30: há painel aberto? (as fitas e as teclas somem de trás dele)
+    void desenharAvisos(ke::Renderer2D& r, float y);  // com painel aberto, a cena chama por último
+    void definirTeclas(std::string livro, std::string obras, std::string avisos, std::string conselho) {
+        teclaLivro_ = std::move(livro), teclaObras_ = std::move(obras), teclaAvisos_ = std::move(avisos), teclaConselho_ = std::move(conselho);
+    }
 
     // Onde cada opção dos painéis apareceu no último quadro (a cena limpa antes de desenhar)
     Cliques cliques;
 
 private:
-    void painelClicavel(glm::vec2 p, glm::vec2 s) { cliques.area(p, s, Cliques::PAINEL); }
-    void rodapeFechar(const std::string& texto, glm::vec2 centro) {
-        const float l = static_cast<float>(f_.largura(texto));
-        cliques.area(centro - glm::vec2(l / 2 + 4, 7), {l + 8, 14}, Cliques::FECHAR);
-    }
+    void painelClicavel(glm::vec2 p, glm::vec2 s) { cliques.area(p, s, Cliques::PAINEL), painelFim_ = p.y + s.y; }
     void custoEmLinha(ke::Renderer2D& r, const Custo& c, const Inventory& inv, glm::vec2 pos);
     void barra(ke::Renderer2D& r, glm::vec2 pos, float largura, float fracao, glm::vec4 cor);
+    // 1.30: as peças da interface nova. tecla e fita devolvem a largura; na fita, `direita` = x é a ponta direita
+    float tecla(ke::Renderer2D& r, glm::vec2 pos, const std::string& nome);
+    float fita(ke::Renderer2D& r, float x, float y, const std::string& texto, glm::vec4 lado, bool direita = false, const std::string& nomeTecla = "",
+               float alfa = 1.0f);
+    bool retrato(ke::Renderer2D& r, const std::string& nome, glm::vec2 pos, float lado);  // Assets/UI/retratos/<nome>.png; false = não existe
+    void rodapeTeclas(ke::Renderer2D& r, const std::string& texto, float y);
+    bool barraEmbaixo(const World& w) const;  // há barra de chefe ou de batalha no pé da tela
 
 public:
 
@@ -121,6 +129,7 @@ private:
         std::string texto;
         glm::vec4 cor;
         float vida;
+        bool antigo = false;  // 1.30: já existia quando o painel de agora abriu
     };
     ke::ResourceManager& rec_;
     const ke::BitmapFont& f_;
@@ -137,7 +146,9 @@ private:
     std::vector<Dica> dicas_;
     size_t dicasDoHud_ = 0;  // as primeiras são do HUD (recursos, data, botão do Livro)
     int escalaTexto_ = 1;  // fase 20: 2 = texto grande (conversas, avisos e dicas)
-    std::string teclaLivro_ = "Tab";
+    bool painel_ = false;
+    float painelFim_ = 0.0f;  // onde acaba o painel deste quadro (0 = nenhum)
+    std::string teclaLivro_ = "Tab", teclaObras_ = "B", teclaAvisos_ = "N", teclaConselho_ = "G";
 };
 
 }

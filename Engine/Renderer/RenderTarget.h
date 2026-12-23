@@ -32,6 +32,9 @@ public:
     ~RenderTarget();
     bool criar(int baseL, int baseA, int densidade, const std::filesystem::path& pastaShaders);
     void comecar();  // passa a desenhar na tela interna
+    // Aplica o ajuste de cor ao que já foi desenhado (o mundo); o que vier depois (a interface) sai com as cores próprias.
+    // Sem esta chamada no quadro, o ajuste vale para a tela toda em apresentar()
+    void aplicarCor(const ColorGrade& grade, float tempo);
     void apresentar(glm::ivec2 janela, const ColorGrade& grade, float tempo);
 
     int largura() const { return largura_; }  // em pixels (base × densidade)
@@ -40,7 +43,11 @@ public:
     const Retangulo& ultimaArea() const { return area_; }
 
 private:
-    unsigned fbo_ = 0, cor_ = 0, vao_ = 0;
+    void desenharTela(unsigned textura, const ColorGrade& grade, float tempo);
+
+    unsigned fbo_[2] = {}, cor_[2] = {}, vao_ = 0;  // duas telas: a cor é aplicada de uma para a outra
+    int atual_ = 0;
+    bool corAplicada_ = false;
     int largura_ = 0, altura_ = 0, baseL_ = 0, baseA_ = 0, densidade_ = 1;
     Shader posProcesso_;
     Retangulo area_;

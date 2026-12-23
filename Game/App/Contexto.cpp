@@ -1,5 +1,9 @@
 #include "Game/App/Contexto.h"
 
+#include <set>
+#include <sstream>
+#include <string>
+#include <vector>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -15,12 +19,77 @@
 namespace koa {
 
 void desenharPainel(ke::Renderer2D& r, glm::vec2 p, glm::vec2 s) {
+    p = glm::floor(p);
+    s = glm::floor(s);
+    r.retangulo(p + glm::vec2(-1, 3), s + glm::vec2(2, 1), {0.04f, 0.027f, 0.02f, 0.45f});  // sombra no chão
     r.retangulo(p, s, cor::painel);
+    // Tábuas: uma emenda a cada 24 unidades e o veio mais claro logo acima dela
+    for (float y = 21.0f; y < s.y - 6.0f; y += 24.0f) {
+        r.retangulo(p + glm::vec2(2, y), {s.x - 4, 0.5f}, {0.196f, 0.143f, 0.114f, 1.0f});
+        r.retangulo(p + glm::vec2(2, y + 0.5f), {s.x - 4, 0.5f}, {0.148f, 0.104f, 0.080f, 1.0f});
+    }
+    r.contorno(p - 1.0f, s + 2.0f, cor::carvao);
     r.contorno(p, s, cor::borda);
-    r.contorno(p + 1.0f, s - 2.0f, {0.18f, 0.14f, 0.10f, 1.0f});
-    // Cantos de ouro velho
-    for (const glm::vec2 c : {p, glm::vec2{p.x + s.x - 3, p.y}, glm::vec2{p.x, p.y + s.y - 3}, p + s - 3.0f})
-        r.retangulo(c, {3, 3}, cor::ouro);
+    r.contorno(p + 1.0f, s - 2.0f, cor::carvao);
+    for (const glm::vec2 c : {p, glm::vec2{p.x + s.x - 3, p.y}, glm::vec2{p.x, p.y + s.y - 3}, p + s - 3.0f}) {
+        r.retangulo(c - 2.0f, {7, 7}, cor::carvao);
+        r.retangulo(c - 1.0f, {5, 5}, {0.54f, 0.38f, 0.16f, 1.0f});
+        r.retangulo(c - 1.0f, {4, 4}, cor::ouro);
+    }
+}
+
+float desenharTecla(ke::Renderer2D& r, const ke::BitmapFont& f, glm::vec2 p, const std::string& nome) {
+    const float l = std::max(11.0f, f.largura(nome) + 6.0f);
+    r.retangulo(p + glm::vec2(0, 1), {l, 11}, {0.61f, 0.55f, 0.44f, 1});
+    r.retangulo(p, {l, 11}, cor::texto);
+    f.desenhar(r, nome, p + glm::vec2(std::floor((l - f.largura(nome)) / 2 + 0.5f), 2), cor::carvao, false);
+    return l;
+}
+
+glm::vec4 desenharRodape(ke::Renderer2D& r, const ke::BitmapFont& f, const std::string& texto, glm::vec2 c, bool fundo) {
+    static const std::set<std::string> TECLAS = {"W/S", "A/D", "WASD", "Enter", "Esc", "E", "F", "J", "H", "K", "L", "C", "G", "N", "P", "Q", "R", "T", "U", "V", "Y"};
+    static const std::set<std::string> MOUSE = {"mouse", "clique", "clique:", "roda", "setas", "<", ">"};  // o mouse serve em tudo: não precisa dizer
+    struct Parte {
+        std::vector<std::string> teclas;
+        std::string nome;
+    };
+    std::vector<Parte> partes;
+    for (size_t i = 0; i < texto.size();) {
+        size_t fim = texto.find("   ", i);
+        if (fim == std::string::npos) fim = texto.size();
+        std::istringstream palavras(texto.substr(i, fim - i));
+        i = fim;
+        while (i < texto.size() && texto[i] == ' ') ++i;
+        Parte p;
+        bool inicio = true;
+        for (std::string w; palavras >> w;) {
+            if (inicio && TECLAS.contains(w)) p.teclas.push_back(w);
+            else if (inicio && !p.teclas.empty() && (w == "ou" || MOUSE.contains(w))) continue;
+            else inicio = false, p.nome += (p.nome.empty() ? "" : " ") + w;
+        }
+        if (!p.teclas.empty() && !p.nome.empty() && p.nome[0] >= 'a' && p.nome[0] <= 'z') p.nome[0] = static_cast<char>(p.nome[0] - 'a' + 'A');
+        partes.push_back(std::move(p));
+    }
+    auto largura = [&](const Parte& p) {
+        float l = static_cast<float>(f.largura(p.nome));
+        for (const auto& t : p.teclas) l += std::max(11.0f, f.largura(t) + 6.0f) + 3.0f;
+        return l;
+    };
+    float total = (partes.size() - 1.0f) * 12.0f;
+    for (const Parte& p : partes) total += largura(p);
+    float x = std::floor(c.x - total / 2);
+    const float y = std::floor(c.y) - 6.0f;
+    if (fundo) r.retangulo({x - 7, y - 3}, {total + 14, 18}, {cor::carvao.r, cor::carvao.g, cor::carvao.b, 0.86f});
+    glm::vec4 fechar{0.0f};
+    for (const Parte& p : partes) {
+        const float x0 = x;
+        for (const auto& t : p.teclas) x += desenharTecla(r, f, {x, y}, t) + 3.0f;
+        f.desenhar(r, p.nome, {x, y + 2}, p.teclas.empty() ? cor::apagado : cor::texto);
+        x += f.largura(p.nome);
+        if (p.nome == "Fechar" || p.nome == "Voltar") fechar = {x0 - 5, y - 3, x - x0 + 10, 18};
+        x += 12.0f;
+    }
+    return fechar;
 }
 
 ke::ColorGrade gradeDaEra(float e) {

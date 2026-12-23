@@ -15,7 +15,7 @@ namespace koa {
 
 class Roteiro;
 
-constexpr const char* VERSAO_JOGO = "1.29.1";
+constexpr const char* VERSAO_JOGO = "1.30.0";
 constexpr const char* SLOTS[] = {"Save_001", "Save_002", "Save_003"};
 
 // Preferências do jogador (config.json na pasta do usuário)
@@ -48,17 +48,23 @@ struct Contexto {
 
 // Cores da interface
 namespace cor {
-inline const glm::vec4 texto{0.92f, 0.88f, 0.80f, 1.0f};
-inline const glm::vec4 apagado{0.55f, 0.52f, 0.48f, 1.0f};
-inline const glm::vec4 ouro{0.95f, 0.78f, 0.36f, 1.0f};
+inline const glm::vec4 texto{0.93f, 0.89f, 0.78f, 1.0f};
+inline const glm::vec4 apagado{0.70f, 0.63f, 0.54f, 1.0f};
+inline const glm::vec4 ouro{0.93f, 0.76f, 0.40f, 1.0f};
 inline const glm::vec4 bom{0.55f, 0.85f, 0.45f, 1.0f};
 inline const glm::vec4 ruim{0.92f, 0.38f, 0.32f, 1.0f};
-inline const glm::vec4 painel{0.07f, 0.06f, 0.06f, 0.88f};
-inline const glm::vec4 borda{0.45f, 0.36f, 0.22f, 1.0f};
+inline const glm::vec4 painel{0.172f, 0.122f, 0.094f, 1.0f};   // madeira queimada
+inline const glm::vec4 carvao{0.090f, 0.067f, 0.055f, 1.0f};   // contornos e fundos rebaixados
+inline const glm::vec4 borda{0.576f, 0.408f, 0.227f, 1.0f};
 }
 
-// Moldura de painel no estilo da interface
+// Moldura de painel: tábua de madeira queimada com friso de bronze e pregos de ouro (1.30)
 void desenharPainel(ke::Renderer2D& r, glm::vec2 pos, glm::vec2 tam);
+// 1.30: uma tecla desenhada; devolve a largura
+float desenharTecla(ke::Renderer2D& r, const ke::BitmapFont& f, glm::vec2 pos, const std::string& nome);
+// Rodapé de painel: "W/S escolher   Esc fechar" vira teclas desenhadas com o nome da ação ao lado (três espaços separam).
+// Devolve a área de "fechar/voltar" (x, y, largura, altura; largura 0 = não tem)
+glm::vec4 desenharRodape(ke::Renderer2D& r, const ke::BitmapFont& f, const std::string& texto, glm::vec2 centro, bool fundo = false);
 // Ajuste de cor da tela para a era (contínua de 0 a 3)
 ke::ColorGrade gradeDaEra(float eraVisual);
 std::string agoraTexto();

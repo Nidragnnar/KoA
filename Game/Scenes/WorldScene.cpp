@@ -211,8 +211,10 @@ void WorldScene::entradaJogo() {
     e.interagir = in.pressionouAcao("interagir") || in.pressionou(SDL_SCANCODE_SPACE);
     e.interagirSegurando = in.segurandoAcao("interagir") || in.segurando(SDL_SCANCODE_SPACE);
     e.atacar = in.pressionouAcao("atacar");
-    if (in.clicou(ke::BotaoMouse::Esquerdo) && hud_.cliques.em(in.mouse()) == Hud::ID_LIVRO) {  // fase 20: o botão do Livro
-        abrirAba(abaLivro_);
+    // Fase 20: o botão do Livro; 1.30: Obras e Avisos também são botões
+    const int botao = in.clicou(ke::BotaoMouse::Esquerdo) ? hud_.cliques.em(in.mouse()) : -1;
+    if (botao == Hud::ID_LIVRO || botao == Hud::ID_AVISOS) {
+        abrirAba(botao == Hud::ID_LIVRO ? abaLivro_ : N_ABAS - 1);
         return;
     }
     // Clique esquerdo: ataca virado para o cursor (o J ataca para onde o herói já olha)
@@ -255,7 +257,7 @@ void WorldScene::entradaJogo() {
         selGuarda_ = confirmarDispensa_ = 0;
         return;
     }
-    if (in.pressionouAcao("obras")) {
+    if (in.pressionouAcao("obras") || botao == Hud::ID_OBRAS) {
         if (!mundo_.noVilarejo()) hud_.aviso("Só dá para construir no vilarejo.", cor::ruim);
         else abrir(Painel::MenuObras);
         return;
@@ -434,8 +436,12 @@ void WorldScene::entradaMenuObras() {
         fechar(Painel::MenuObras);
         return;
     }
-    if (in.pressionou(SDL_SCANCODE_W) || in.pressionou(SDL_SCANCODE_UP)) selObra_ = (selObra_ + n - 1) % n;
-    if (in.pressionou(SDL_SCANCODE_S) || in.pressionou(SDL_SCANCODE_DOWN)) selObra_ = (selObra_ + 1) % n;
+    // 1.30: grade. A/D andam uma obra (dando a volta); W/S mudam de fileira
+    constexpr int COL = Hud::COLUNAS_OBRAS;
+    if (in.pressionou(SDL_SCANCODE_A) || in.pressionou(SDL_SCANCODE_LEFT)) selObra_ = (selObra_ + n - 1) % n;
+    if (in.pressionou(SDL_SCANCODE_D) || in.pressionou(SDL_SCANCODE_RIGHT)) selObra_ = (selObra_ + 1) % n;
+    if ((in.pressionou(SDL_SCANCODE_W) || in.pressionou(SDL_SCANCODE_UP)) && selObra_ >= COL) selObra_ -= COL;
+    if ((in.pressionou(SDL_SCANCODE_S) || in.pressionou(SDL_SCANCODE_DOWN)) && selObra_ / COL < (n - 1) / COL) selObra_ = std::min(selObra_ + COL, n - 1);
     const bool clique = listaComMouse(in, hud_.cliques, selObra_, n);
     if (in.pressionou(SDL_SCANCODE_E) || in.pressionou(SDL_SCANCODE_RETURN) || in.pressionou(SDL_SCANCODE_SPACE) || clique) {
         const BuildingDef& d = ctx_.dados.construcoes.at(opcoes[selObra_]);
@@ -1408,7 +1414,10 @@ void WorldScene::atualizar(double dtD) {
     verificarGravacao(false);  // fase 17: o salvamento terminou?
     if (ctx_.roteiro) ctx_.roteiro->noMundo(*this);
     hud_.definirEscalaTexto(ctx_.opcoes.textoGrande ? 2 : 1);  // fase 20
-    hud_.definirTeclaLivro(nomeTecla(ctx_.app.input(), "livro"));
+    {
+        const ke::Input& in = ctx_.app.input();
+        hud_.definirTeclas(nomeTecla(in, "livro"), nomeTecla(in, "obras"), nomeTecla(in, "mensagens"), nomeTecla(in, "conselho"));
+    }
 
     mundo_.relogio.parado = !pilha_.empty() || transicao_ >= 0.0f;  // fase 17: qualquer painel aberto (a pilha diz tudo)
 
@@ -1600,23 +1609,28 @@ void WorldScene::renderizar(float) {
     if (flash_ > 0.0f) r.retangulo({0, 0}, {640, 360}, {1.0f, 0.95f, 0.85f, flash_ * 0.6f});
     if (feridoFlash_ > 0.0f) r.retangulo({0, 0}, {640, 360}, {0.7f, 0.05f, 0.05f, feridoFlash_ * 0.45f});
     desenharClima(r);  // fase 18: por cima do mundo, por baixo da interface
+    // 1.30: a cor da era fica no mundo; a interface sai com as cores dela, legível em qualquer era
+    r.terminar();
+    ctx_.app.tela().aplicarCor(grade(), tempo_);
+    r.comecar(glm::ortho(0.0f, 640.0f, 360.0f, 0.0f, -1.0f, 1.0f));
+    hud_.definirPainel(!pilha_.empty());
     hud_.desenhar(r, mundo_, tempo_);
     hud_.combate(r, mundo_, tempo_);
     if (tituloEra_ > 0.0f) {
         const float a = std::min(1.0f, std::min(tituloEra_, 5.0f - tituloEra_) * 1.5f);
         r.retangulo({0, 130}, {640, 60}, {0.02f, 0.02f, 0.03f, 0.55f * a});
-        f.desenharCentralizado(r, "Uma nova era começa", {320, 146}, {cor::texto.r, cor::texto.g, cor::texto.b, a});
-        f.desenharCentralizado(r, nomeEra_, {320, 168}, {cor::ouro.r, cor::ouro.g, cor::ouro.b, a}, true, 2);
+        f.desenharCentralizado(r, "Uma nova era começa", {320, 145}, {cor::texto.r, cor::texto.g, cor::texto.b, a}, true, 2);
+        f.desenharCentralizado(r, nomeEra_, {320, 168}, {cor::ouro.r, cor::ouro.g, cor::ouro.b, a}, true, 4);
     }
     if (tituloRegiao_ > 0.0f) {
         const float a = std::min(1.0f, tituloRegiao_);
-        f.desenharCentralizado(r, nomeRegiao_, {320, 110}, {cor::ouro.r, cor::ouro.g, cor::ouro.b, a}, true, 2);
+        f.desenharCentralizado(r, nomeRegiao_, {320, 110}, {cor::ouro.r, cor::ouro.g, cor::ouro.b, a}, true, 4);
     }
     if (tituloNovo_ > 0.0f && tituloEra_ <= 0.0f) {
         const float a = std::min(1.0f, std::min(tituloNovo_, 4.5f - tituloNovo_) * 1.5f);
         r.retangulo({0, 130}, {640, 60}, {0.02f, 0.02f, 0.03f, 0.55f * a});
-        f.desenharCentralizado(r, "O povo agora o chama de", {320, 146}, {cor::texto.r, cor::texto.g, cor::texto.b, a});
-        f.desenharCentralizado(r, nomeTitulo_, {320, 168}, {cor::ouro.r, cor::ouro.g, cor::ouro.b, a}, true, 2);
+        f.desenharCentralizado(r, "O povo agora o chama de", {320, 145}, {cor::texto.r, cor::texto.g, cor::texto.b, a}, true, 2);
+        f.desenharCentralizado(r, nomeTitulo_, {320, 168}, {cor::ouro.r, cor::ouro.g, cor::ouro.b, a}, true, 4);
     }
     if (aberto(Painel::Forja)) hud_.lojaForja(r, mundo_, opcoesForja(), selForja_);
     if (aberto(Painel::Loja)) hud_.lojaMercador(r, mundo_, ctx_.dados.npcs.at(loja_), selLoja_);
@@ -1662,6 +1676,7 @@ void WorldScene::renderizar(float) {
     }
     if (aberto(Painel::Pausa)) hud_.menuPausa(r, OPCOES_PAUSA, selPausa_);
     if (aberto(Painel::Pausa) && telaOpcoes_.aberta()) telaOpcoes_.desenhar(r, f, ctx_);
+    if (!pilha_.empty()) hud_.desenharAvisos(r, conversa_ ? 232.0f : 326.0f);  // 1.30: o aviso do que acabou de ser feito no painel, por cima
     if (!aberto(Painel::Pausa) && transicao_ < 0.0f) hud_.desenharDica(r, ctx_.app.input().mouse(), !pilha_.empty());  // fase 20: por cima de tudo
     if (transicao_ >= 0.0f) {
         const float a = transicao_ < 1.0f ? transicao_ : 2.0f - transicao_;

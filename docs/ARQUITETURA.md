@@ -375,3 +375,12 @@ Os quatro estágios do plano casam com as quatro eras que o jogo já tinha (a co
 
 - A arte da 1.29 não tem custo mensurável. As falhas da checagem de 100 FPS desde a 1.21 foram medidas em Debug, com outros programas abertos. A checagem do roteiro agora só cobra os 100 em Release (`roteiro.ps1 -Release`); em Debug o número fica anotado no relatório.
 - **Dragão:** só cruza o céu onde há céu (`World::aCeuAberto`): não aparece em região `subterranea` nem `coberta` (a Torre do Selo).
+
+## A interface nova (versão 1.30)
+
+- **A cor da era só no mundo:** `RenderTarget::aplicarCor(grade, tempo)` aplica o ajuste de cor (saturação, brilho, vinheta) ao que já foi desenhado e troca de tela; o que vem depois sai com as cores próprias. A cena chama entre o clima e o HUD. Antes o ajuste valia para a tela toda, e na era das cinzas os painéis quase sumiam. Cena que não chama continua com o ajuste em `apresentar`.
+- **Letra:** `BitmapFont` lê `Assets/UI/fonte.png` e `fonte.json` (célula, linha de base e largura de cada letra), gerados por `ferramentas/fonte.ps1` a partir da Jersey 10 (`arte_fonte/fontes/jersey10`, licença OFL, que vai junto no pacote). Na escala 1, um pixel da letra é um pixel da tela interna (meia unidade). Letra escura sai sem sombra.
+- **Peças** (`Game/App/Contexto.h`): `desenharPainel` (tábua, friso de bronze e pregos), `desenharTecla` e `desenharRodape`, que transforma "W/S escolher   Esc fechar" em teclas desenhadas e devolve a área clicável de fechar. No `Hud`: `fita` (avisos, missões, horda) e `retrato`.
+- **Painel aberto:** `Hud::definirPainel` esconde as fitas e a barra de teclas; só os avisos que nasceram depois de o painel abrir aparecem, por cima.
+- **Obras em grade:** `Hud::COLUNAS_OBRAS` colunas; A/D anda uma obra e W/S uma fileira. O desenho é o sprite de nível 1 da obra. `efeitosDaObra` traduz os efeitos para a língua do jogador; os internos (`nivel_guilda`...) ficam de fora.
+- **Retratos:** `Assets/UI/retratos/<id>.png`, 136×136 px (68×68 unidades), para os moradores, e `aldeao_0..3` para a ficha dos habitantes. Morador sem retrato usa o sprite ampliado.

@@ -30,7 +30,7 @@ bool Application::iniciar() {
     const auto shaders = recursos_.caminho("Assets/Shaders");
     if (!renderer_.iniciar(shaders)) return false;
     if (!tela_.criar(cfg_.baseL, cfg_.baseA, cfg_.densidade, shaders)) return false;
-    fonte_.definirTextura(recursos_.textura("Assets/UI/fonte.png"));
+    fonte_.carregar(recursos_.textura("Assets/UI/fonte.png"), recursos_.caminho("Assets/UI/fonte.json"));
     if (!debug_.iniciar(janela_.sdl(), janela_.contexto())) log::aviso("ImGui não iniciou (ferramentas de depuração indisponíveis)");
     audio_.abrir();  // sem som não é erro: o jogo segue mudo
     rodando_ = true;

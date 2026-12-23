@@ -326,7 +326,7 @@ void Roteiro::noMundo(WorldScene& cena) {
                 verificar(cena.menuObrasAberto(), "B abre o menu de obras");
                 capturar("15_menu_obras");
             }
-            if (quadro_ == 22) in.simularToque(SDL_SCANCODE_S);  // 2ª opção: campo
+            if (quadro_ == 22) in.simularToque(SDL_SCANCODE_D);  // 2ª da grade: campo
             if (quadro_ == 26) in.simularToque(SDL_SCANCODE_E);
             if (quadro_ == 30) {
                 verificar(cena.colocando() == "campo", "E no menu começa a posicionar o campo");
@@ -1642,14 +1642,14 @@ void Roteiro::noMundo(WorldScene& cena) {
             }
             if (quadro_ == 76) in.simularToque(SDL_SCANCODE_ESCAPE);
             if (quadro_ == 84) verificar(cena.pilha().empty(), "Esc fecha o Livro");
-            if (quadro_ == 86) in.simularClique(ke::BotaoMouse::Esquerdo, {600, 349});  // o botão do Livro, no canto
+            if (quadro_ == 86) in.simularClique(ke::BotaoMouse::Esquerdo, {512, 343});  // o botão do Livro, na barra de teclas
             if (quadro_ == 96) verificar(cena.aberto(Painel::Vizinhos), "o botão abre o Livro na última aba");
             if (quadro_ == 98) in.simularToque(SDL_SCANCODE_ESCAPE);
             if (quadro_ == 106) {
                 // Texto grande: avisos e dicas em dobro; o mouse em cima do ouro mostra a dica
                 ctx_.opcoes.textoGrande = true;
                 cena.avisar("Texto grande: os avisos e as dicas ficam com a letra em dobro.");
-                in.simularMouse({60, 37});
+                in.simularMouse({148, 16});
             }
             if (quadro_ == 116) capturar("97_texto_grande");
             if (quadro_ == 118) {

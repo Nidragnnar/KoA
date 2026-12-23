@@ -136,12 +136,13 @@ void TelaOpcoes::desenhar(ke::Renderer2D& r, const ke::BitmapFont& f, const Cont
     cliques_.limpar();
     const ke::Input& in = ctx.app.input();
     if (controles_) {
-        const glm::vec2 p{70, 8}, s{500, 344};
+        const glm::vec2 p{70, 5}, s{500, 350};
         desenharPainel(r, p, s);
         cliques_.area(p, s, Cliques::PAINEL);
-        f.desenharCentralizado(r, "Controles", {320, p.y + 10}, cor::ouro);
+        f.desenharCentralizado(r, "Controles", {320, p.y + 11}, cor::ouro, true, 2);
+        constexpr float PASSO = 10.5f;
         float y = p.y + 24;
-        for (int i = 0; i < N_ACOES + 2; ++i, y += 11) {
+        for (int i = 0; i < N_ACOES + 2; ++i, y += PASSO) {
             const bool s1 = i == selControle_;
             if (s1) r.retangulo({p.x + 10, y - 2}, {s.x - 20, 11}, {0.45f, 0.36f, 0.22f, 0.45f});
             cliques_.area({p.x + 10, y - 2}, {s.x - 20, 11}, i);
@@ -158,25 +159,20 @@ void TelaOpcoes::desenhar(ke::Renderer2D& r, const ke::BitmapFont& f, const Cont
         for (const auto& [tecla, acao] : FIXAS) {
             f.desenhar(r, tecla, {p.x + 20, y}, cor::apagado);
             f.desenhar(r, acao, {p.x + 170, y}, cor::apagado);
-            y += 11;
+            y += PASSO;
         }
-        f.desenharCentralizado(r, aviso_.empty() ? "W/S escolher   E ou clique trocar a tecla   Esc voltar" : aviso_, {320, p.y + s.y - 10},
-                               aviso_.empty() ? cor::apagado : cor::bom);
+        if (!aviso_.empty()) f.desenharCentralizado(r, aviso_, {320, p.y + s.y - 9}, cor::bom);
+        else desenharRodape(r, f, "W/S escolher   E trocar a tecla   Esc voltar", {320, p.y + s.y - 9});
         return;
     }
     const glm::vec2 p{180, 70}, s{280, 200};
     desenharPainel(r, p, s);
     cliques_.area(p, s, Cliques::PAINEL);
     barraX_ = p.x + 150;
-    barraL_ = static_cast<float>(std::max(1, f.largura("||||||||||")));
-    f.desenharCentralizado(r, "Opções", {320, p.y + 12}, cor::ouro);
-    auto barraVol = [&](int v) {
-        std::string b;
-        for (int i = 0; i < 10; ++i) b += i < v ? '|' : '.';
-        return b;
-    };
-    const std::string linhas[N_OPCOES][2] = {{"Música", barraVol(ctx.opcoes.musica)},
-                                             {"Efeitos", barraVol(ctx.opcoes.efeitos)},
+    barraL_ = 80.0f;
+    f.desenharCentralizado(r, "Opções", {320, p.y + 13}, cor::ouro, true, 2);
+    const std::string linhas[N_OPCOES][2] = {{"Música", ""},
+                                             {"Efeitos", ""},
                                              {"Tela cheia", ctx.opcoes.telaCheia ? "Sim" : "Não"},
                                              {"Texto grande", ctx.opcoes.textoGrande ? "Sim" : "Não"},
                                              {"Velocidade do texto", VELOCIDADES[std::clamp(ctx.opcoes.velocidadeTexto, 0, 3)]},
@@ -188,8 +184,12 @@ void TelaOpcoes::desenhar(ke::Renderer2D& r, const ke::BitmapFont& f, const Cont
         cliques_.area({p.x + 10, y - 7}, {s.x - 20, 17}, i);
         f.desenhar(r, linhas[i][0], {p.x + 18, y - 2}, i == sel_ ? cor::ouro : cor::texto);
         f.desenhar(r, linhas[i][1], {p.x + 150, y - 2}, cor::texto);
+        if (i < 2) {  // volume: dez degraus
+            const int v = i == 0 ? ctx.opcoes.musica : ctx.opcoes.efeitos;
+            for (int k = 0; k < 10; ++k) r.retangulo({barraX_ + k * 8.0f, y - 3}, {6, 8}, k < v ? cor::ouro : cor::carvao);
+        }
     }
-    f.desenharCentralizado(r, "W/S escolher   A/D ou clique ajustar   Esc voltar", {320, p.y + s.y - 12}, cor::apagado);
+    desenharRodape(r, f, "W/S escolher   A/D ajustar   Esc voltar", {320, p.y + s.y - 12});
 }
 
 }

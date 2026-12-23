@@ -85,34 +85,62 @@ void Hud::aviso(std::string texto, glm::vec4 c) {
 
 bool Hud::mostraCristal(const World& w) { return w.inventario.quantidade("cristal") > 0 || w.visitadas.contains("minas"); }
 
+float Hud::tecla(ke::Renderer2D& r, glm::vec2 p, const std::string& nome) { return desenharTecla(r, f_, p, nome); }
+
+void Hud::rodapeTeclas(ke::Renderer2D& r, const std::string& texto, float y) {
+    // Fora do painel (no pé da tela) o rodapé leva fundo próprio
+    const glm::vec4 a = desenharRodape(r, f_, texto, {320, y}, painelFim_ > 0.0f && y > painelFim_);
+    if (a.z > 0.0f) cliques.area({a.x, a.y}, {a.z, a.w}, Cliques::FECHAR);
+}
+
+float Hud::fita(ke::Renderer2D& r, float x, float y, const std::string& texto, glm::vec4 lado, bool direita, const std::string& nomeTecla, float alfa) {
+    const float lt = static_cast<float>(f_.largura(texto));
+    const float lk = nomeTecla.empty() ? 0.0f : std::max(11.0f, f_.largura(nomeTecla) + 6.0f) + 4.0f;
+    const float l = lt + lk + 14.0f;
+    if (direita) x -= l;
+    r.retangulo({x, y}, {l, 14}, {0.090f, 0.067f, 0.055f, 0.86f * alfa});
+    lado.a *= alfa;
+    r.retangulo({x, y}, {2, 14}, lado);
+    f_.desenhar(r, texto, {x + 7, y + 3}, cor::texto * glm::vec4(1, 1, 1, alfa));
+    if (!nomeTecla.empty()) tecla(r, {x + 7 + lt + 4, y + 1}, nomeTecla);
+    return l;
+}
+
+bool Hud::retrato(ke::Renderer2D& r, const std::string& nome, glm::vec2 p, float lado) {
+    const ke::Texture* t = rec_.textura("Assets/UI/retratos/" + nome + ".png");
+    if (!t) return false;
+    r.retangulo(p - 2.0f, glm::vec2(lado + 4), cor::carvao);
+    r.contorno(p - 1.0f, glm::vec2(lado + 2), cor::borda);
+    r.quad(*t, p, glm::vec2(lado), {0, 0, 1, 1});
+    return true;
+}
+
+bool Hud::barraEmbaixo(const World& w) const {
+    if (w.emBatalha()) return true;
+    for (auto [e, i] : w.reg.view<const Inimigo>().each())
+        if (i.perseguindo && dados_.inimigos.at(i.tipo).chefe) return true;
+    return false;
+}
+
 void Hud::desenhar(ke::Renderer2D& r, const World& w, float tempo) {
     dicas_.clear();
-    // Recursos (canto superior esquerdo)
+    const ResumoReino rr = w.resumo();
+
+    // 1.30: a viga dos recursos, com o brasão da linhagem pendurado na ponta
     const int linhas = mostraCristal(w) ? 5 : 4;
-    const float extra = (linhas - 4) * 13.0f;
-    desenharPainel(r, {6, 6}, {116, 72 + extra});
-    {
-        const ResumoReino rr = w.resumo();
-        const std::string povo = std::format("{}/{}", w.estado.populacao, rr.populacaoMax);
-        f_.desenhar(r, "Povo", {12, 63 + extra}, cor::apagado);
-        const glm::vec4 c = w.estado.felicidade >= 50 ? cor::bom : w.estado.felicidade < 25 ? cor::ruim : cor::texto;
-        f_.desenhar(r, povo, {116.0f - f_.largura(povo), 63 + extra}, c);
-        // Fase 20: dicas pelo mouse
-        areaDica({6, 60 + extra}, {116, 13},
-                 std::format("Povo: {} de {} lugares. Felicidade {:.0f} (caminha para {:.0f}). Segurança {}.", w.estado.populacao, rr.populacaoMax,
-                             w.estado.felicidade, rr.felicidadeAlvo, rr.seguranca));
-    }
+    const std::string povo = std::format("{}/{}", w.estado.populacao, rr.populacaoMax);
+    float larg = 34.0f + f_.largura("Povo") + 4 + f_.largura(povo);
+    for (int i = 0; i < linhas; ++i) larg += 21.0f + f_.largura(std::to_string(w.inventario.quantidade(ORDEM_RECURSOS[i])));
+    desenharPainel(r, {28, 8}, {larg, 17});
+    float x = 54.0f;
     for (int i = 0; i < linhas; ++i) {
         const std::string id = ORDEM_RECURSOS[i];
-        const float y = 11.0f + i * 13.0f;
         const float p = pulso_.contains(id) ? pulso_[id] : 0.0f;
         const auto it = dados_.recursos.find(id);
-        r.sprite(rec_.regiao(it != dados_.recursos.end() ? it->second.icone : "icone_" + id), {12, y - 1 - std::round(p * 5)});
-        f_.desenhar(r, dados_.nomeRecurso(id), {25, y}, cor::apagado);
         const std::string n = std::to_string(w.inventario.quantidade(id));
-        f_.desenhar(r, n, {116.0f - f_.largura(n), y}, p > 0 ? cor::ouro : cor::texto);
+        r.sprite(rec_.regiao(it != dados_.recursos.end() ? it->second.icone : "icone_" + id), {x, 11 - std::round(p * 5)});
+        f_.desenhar(r, n, {x + 13, 13}, p > 0 ? cor::ouro : cor::texto);
         // Fase 20: o que entra por dia e o preço no mercado
-        const ResumoReino rr = w.resumo();
         std::string d = dados_.nomeRecurso(id) + ": " + n + ".";
         if (id == "madeira") d += std::format(" Por dia: {:+}.", rr.madeiraDia);
         if (id == "pedra") d += std::format(" Por dia: {:+}.", rr.pedraDia);
@@ -121,106 +149,121 @@ void Hud::desenhar(ke::Renderer2D& r, const World& w, float tempo) {
             d += std::format(" Por dia: {:+} (produz {}, o povo come {}). Cabem {} no celeiro.", rr.comidaProduzida - rr.comidaConsumida, rr.comidaProduzida,
                              rr.comidaConsumida, rr.capacidadeCeleiro);
         if (w.nivelMercado() > 0 && dados_.mercado.bem(id)) d += std::format(" No mercado: {:.1f} a unidade hoje.", w.precoHoje(id));
-        areaDica({6, y - 2}, {116, 13}, d);
+        const float l = 21.0f + f_.largura(n);
+        areaDica({x - 3, 8}, {l, 17}, d);
+        x += l;
     }
-
-    // Data, hora, era e o título do herdeiro (canto superior direito)
-    const std::string era = w.coroaEterna() ? "Coroa Eterna" : nomeEra(w.reino.eraAtual());  // 1.18: a Quinta Era
-    const std::string data = w.relogio.textoData();
-    const std::string titulo = w.titulo().nome;
-    // Fase 10: o que o dia reserva (festival ou acontecimento da noite)
-    std::string hoje;
-    glm::vec4 corHoje = cor::ouro;
-    if (w.festivalHoje()) hoje = "Hoje: " + dados_.estacoes.festival.nome;
-    else if (const EventoDef* ev = w.eventoHoje()) {
-        hoje = "Esta noite: " + ev->nome;
-        if (ev->id == "lua_sangue") corHoje = cor::ruim;
-    }
-    // Fase 13: a horda avisada (contagem regressiva)
-    std::string horda;
-    if (w.emBatalha()) horda = "Batalha no portão!";
-    else if (w.hordaDia > 0) {
-        const int faltam = w.hordaDia - w.relogio.dia;
-        horda = faltam <= 0 ? std::format("Horda esta noite ({}:00)", dados_.defesa.hora) : std::format("Horda em {} dia{}", faltam, faltam > 1 ? "s" : "");
-    }
-    // Fase 14: a expedição na estrada
-    std::string expedicao;
-    if (!w.expedicao.destino.empty()) {
-        const int faltam = w.expedicao.volta - w.relogio.dia;
-        expedicao = faltam <= 1 ? "Expedição volta amanhã" : std::format("Expedição volta em {} dias", faltam);
-    }
-    // Fase 18: o tempo de hoje (fora de casa)
-    const std::string tempoDia = w.tempoAqui().id == "limpo" ? "" : "Tempo: " + w.tempoAqui().nome;
-    const float l = static_cast<float>(std::max({f_.largura(era), f_.largura(data) + 50, f_.largura(titulo), f_.largura(hoje), f_.largura(horda),
-                                                 f_.largura(expedicao), f_.largura(tempoDia)})) + 12.0f;
-    const float alt = 41.0f + (hoje.empty() ? 0.0f : 11.0f) + (horda.empty() ? 0.0f : 11.0f) + (expedicao.empty() ? 0.0f : 11.0f) +
-                      (tempoDia.empty() ? 0.0f : 11.0f);
-    desenharPainel(r, {634 - l, 6}, {l, alt});
-    float yLinha = 44;
-    if (!hoje.empty()) f_.desenhar(r, hoje, {634 - l + 6, yLinha}, corHoje), yLinha += 11;
-    if (!tempoDia.empty()) f_.desenhar(r, tempoDia, {634 - l + 6, yLinha}, cor::apagado), yLinha += 11;
-    if (!horda.empty()) {
-        const float a = 0.8f + 0.2f * std::sin(tempo * 4.0f);
-        f_.desenhar(r, horda, {634 - l + 6, yLinha}, cor::ruim * glm::vec4(a, a, a, 1));
-        yLinha += 11;
-    }
-    if (!expedicao.empty()) f_.desenhar(r, expedicao, {634 - l + 6, yLinha}, cor::apagado);
-    f_.desenhar(r, data, {634 - l + 6, 11}, cor::texto);
-    const std::string hora = w.relogio.textoHora();
-    f_.desenhar(r, hora, {628.0f - f_.largura(hora), 11}, w.relogio.escuridao() > 0.5f ? glm::vec4(0.6f, 0.7f, 1.0f, 1) : cor::ouro);
-    f_.desenhar(r, era, {634 - l + 6, 22}, cor::ouro);
-    f_.desenhar(r, titulo, {634 - l + 6, 33}, cor::apagado);
-    areaDica({634 - l, 6}, {l, 38},
-             std::format("{}, {}. Era: {} (desenvolvimento {}). O título vem das conquistas (Crônicas).", w.estacaoAtual().nome, data, era,
-                         w.reino.desenvolvimento()));
-    // Fase 20: o botão do Livro do Reino (canto de baixo, à direita)
     {
-        const glm::vec2 b{582, 342}, s{52, 14};
-        r.retangulo(b, s, {0.07f, 0.06f, 0.06f, 0.8f});
-        r.contorno(b, s, cor::borda);
-        r.retangulo(b + glm::vec2(4, 3), {7, 8}, {0.55f, 0.18f, 0.16f, 1});  // a capa do livro
-        r.retangulo(b + glm::vec2(5, 4), {1, 6}, cor::ouro);
-        f_.desenhar(r, "Livro", b + glm::vec2(14, 3), cor::texto);
-        cliques.area(b, s, ID_LIVRO);
-        areaDica(b, s, "Livro do Reino (" + teclaLivro_ + "): reino, mercado, terras, conselho, povo, vizinhos, família, diário, crônicas e avisos.");
+        const glm::vec4 c = w.estado.felicidade >= 50 ? cor::bom : w.estado.felicidade < 25 ? cor::ruim : cor::texto;
+        f_.desenhar(r, "Povo", {x, 13}, cor::apagado);
+        const float lp = static_cast<float>(f_.largura("Povo")) + 4;
+        f_.desenhar(r, povo, {x + lp, 13}, c);
+        areaDica({x - 3, 8}, {lp + f_.largura(povo) + 6, 17},
+                 std::format("Povo: {} de {} lugares. Felicidade {:.0f} (caminha para {:.0f}). Segurança {}.", w.estado.populacao, rr.populacaoMax,
+                             w.estado.felicidade, rr.felicidadeAlvo, rr.seguranca));
+    }
+    desenharEscudo(r, rec_, w.dadosCastelo(), w.brasao, {6, 4}, 2.0f);
+    areaDica({6, 4}, {44, 52}, std::format("{}. {}", w.titulo().nome, textoBrasao(w.dadosCastelo(), w.brasao)));
+
+    // O tempo do reino (canto superior direito): data, era e hora
+    const std::string era = w.coroaEterna() ? "Coroa Eterna" : nomeEra(w.reino.eraAtual());  // 1.18: a Quinta Era
+    const std::string data = w.relogio.textoData(), hora = w.relogio.textoHora();
+    const float ld = static_cast<float>(f_.largura(data)), le = static_cast<float>(f_.largura(era)), l = ld + le + 24.0f + 44.0f;
+    desenharPainel(r, {630 - l, 8}, {l, 17});
+    f_.desenhar(r, data, {630 - l + 8, 13}, cor::texto);
+    f_.desenhar(r, era, {630 - l + 8 + ld + 14, 13}, cor::ouro);
+    f_.desenhar(r, hora, {622.0f - f_.largura(hora), 13}, w.relogio.escuridao() > 0.5f ? glm::vec4(0.6f, 0.75f, 1.0f, 1) : cor::texto);
+    areaDica({630 - l, 8}, {l, 17},
+             std::format("{}, {}. Era: {} (desenvolvimento {}). Você é {}: o título vem das conquistas (Crônicas).", w.estacaoAtual().nome, data, era,
+                         w.reino.desenvolvimento(), w.titulo().nome));
+
+    dicasDoHud_ = dicas_.size();
+    acertarRelogio(w.relogio);
+    if (painel_) return;  // com um painel aberto, só o topo fica: o resto viraria pedaço de texto cortado atrás dele
+
+    // Fitas embaixo da data: o que pede atenção primeiro
+    float yFita = 31.0f;
+    auto avisoFixo = [&](const std::string& t, glm::vec4 c, const std::string& k = "") { fita(r, 632, yFita, t, c, true, k), yFita += 17.0f; };
+    const float pulso = 0.75f + 0.25f * std::sin(tempo * 4.0f);
+    if (w.emBatalha()) avisoFixo("Batalha no portão!", cor::ruim * glm::vec4(1, 1, 1, pulso));
+    else if (w.hordaDia > 0) {  // fase 13: contagem regressiva
+        const int faltam = w.hordaDia - w.relogio.dia;
+        avisoFixo(faltam <= 0 ? std::format("Horda esta noite ({}:00)", dados_.defesa.hora) : std::format("Horda em {} dia{}", faltam, faltam > 1 ? "s" : ""),
+                  cor::ruim * glm::vec4(1, 1, 1, pulso));
+    }
+    if (w.decisaoAtual()) avisoFixo("O conselho espera sua decisão", cor::ouro * glm::vec4(1, 1, 1, pulso), teclaConselho_);  // fase 12
+    if (w.festivalHoje()) avisoFixo("Hoje: " + dados_.estacoes.festival.nome, cor::ouro);  // fase 10
+    else if (const EventoDef* ev = w.eventoHoje()) avisoFixo("Esta noite: " + ev->nome, ev->id == "lua_sangue" ? cor::ruim : cor::ouro);
+    if (!w.expedicao.destino.empty()) {  // fase 14
+        const int faltam = w.expedicao.volta - w.relogio.dia;
+        avisoFixo(faltam <= 1 ? "A expedição volta amanhã" : std::format("A expedição volta em {} dias", faltam), cor::apagado);
+    }
+    if (w.tempoAqui().id != "limpo") avisoFixo("Tempo: " + w.tempoAqui().nome, {0.56f, 0.71f, 0.92f, 1});  // fase 18
+
+    // Teclas (canto inferior direito); nos primeiros segundos entram também as do herói. As do reino servem de botão
+    {
+        struct Item {
+            std::string tecla, nome;
+            int id;
+        };
+        std::vector<Item> itens;
+        if (tempoDica_ > 0.0f) itens = {{"WASD", "Andar", -1}, {"E", "Interagir", -1}, {"Clique", "Atacar", -1}};
+        itens.push_back({teclaObras_, "Obras", ID_OBRAS});
+        itens.push_back({teclaLivro_, "Livro", ID_LIVRO});
+        itens.push_back({teclaAvisos_, "Avisos", ID_AVISOS});
+        itens.push_back({"Esc", "Menu", -1});
+        float lt = 6.0f;
+        auto largura = [&](const Item& i) { return std::max(11.0f, f_.largura(i.tecla) + 6.0f) + 4.0f + f_.largura(i.nome) + 9.0f; };
+        for (const Item& i : itens) lt += largura(i);
+        float xt = 632.0f - lt;
+        r.retangulo({xt, 335}, {lt, 17}, {0.090f, 0.067f, 0.055f, 0.86f});
+        xt += 7.0f;
+        for (const Item& i : itens) {
+            const float lk = tecla(r, {xt, 337}, i.tecla);
+            f_.desenhar(r, i.nome, {xt + lk + 4, 339}, cor::texto);
+            if (i.id >= 0) cliques.area({xt - 3, 335}, {largura(i) - 2, 17}, i.id);
+            if (i.id == ID_LIVRO)
+                areaDica({xt - 3, 335}, {largura(i) - 2, 17},
+                         "Livro do Reino (" + teclaLivro_ + "): reino, mercado, terras, conselho, povo, vizinhos, família, diário, crônicas e avisos.");
+            xt += largura(i);
+        }
     }
     dicasDoHud_ = dicas_.size();
+    desenharAvisos(r, barraEmbaixo(w) ? 278.0f : 338.0f);  // a barra do chefe e a da batalha ficam embaixo, no meio
+}
 
-    // Avisos: no canto de baixo, à esquerda, o mais novo embaixo (fase 17: o meio da tela fica para o herói)
-    acertarRelogio(w.relogio);
-    float yAviso = 296.0f;  // acima da barra do chefe e da dica de controles
-    for (size_t k = 0; k < avisos_.size(); ++k) {
-        const Aviso& a = avisos_[avisos_.size() - 1 - k];
-        glm::vec4 c = a.cor;
-        c.a = std::min(1.0f, a.vida * 2.0f);
+void Hud::definirPainel(bool aberto) {
+    if (aberto && !painel_)
+        for (Aviso& a : avisos_) a.antigo = true;
+    painel_ = aberto;
+}
+
+// Avisos: no canto de baixo, à esquerda, o mais novo embaixo (fase 17: o meio da tela fica para o herói).
+// Com um painel aberto, só os que nasceram depois dele ("Faltam recursos"), por cima
+void Hud::desenharAvisos(ke::Renderer2D& r, float yAviso) {
+    size_t k = 0;
+    for (size_t i = avisos_.size(); i-- > 0;) {
+        const Aviso& a = avisos_[i];
+        if (painel_ && a.antigo) continue;
+        const float alfa = std::min(1.0f, a.vida * 2.0f);
         if (escalaTexto_ == 1) {
-            const float lt = static_cast<float>(f_.largura(a.texto));
-            r.retangulo({6, yAviso - 2}, {lt + 12, 12}, {0.05f, 0.04f, 0.04f, 0.7f * c.a});
-            f_.desenhar(r, a.texto, {12, yAviso}, c);
-            yAviso -= 12;
+            fita(r, 8, yAviso, caber(f_, a.texto, 400), a.cor, false, "", alfa);
+            yAviso -= 16;
             continue;
         }
         // Fase 20: texto grande (letra em dobro, quebrada em linhas), no máximo os três mais novos
-        if (k >= 3) break;
-        const auto ls = quebrarLinhas(f_, a.texto, 300);
-        for (size_t i = ls.size(); i-- > 0;) {
-            const float lt = static_cast<float>(f_.largura(ls[i], 2));
-            r.retangulo({6, yAviso - 8}, {lt + 12, 19}, {0.05f, 0.04f, 0.04f, 0.75f * c.a});
-            f_.desenhar(r, ls[i], {12, yAviso - 6}, c, true, 2);
-            yAviso -= 19;
+        if (k++ >= 3) break;
+        const auto ls = quebrarLinhas(f_, a.texto, 150);
+        for (size_t j = ls.size(); j-- > 0;) {
+            const float lt = static_cast<float>(f_.largura(ls[j], 2));
+            r.retangulo({8, yAviso - 4}, {lt + 15, 18}, {0.090f, 0.067f, 0.055f, 0.86f * alfa});
+            r.retangulo({8, yAviso - 4}, {2, 18}, a.cor * glm::vec4(1, 1, 1, alfa));
+            f_.desenhar(r, ls[j], {16, yAviso - 1}, cor::texto * glm::vec4(1, 1, 1, alfa), true, 2);
+            yAviso -= 18;
         }
+        yAviso -= 2;
     }
-    if (!historico_.empty() && avisos_.empty() && tempoDica_ <= 0.0f) f_.desenhar(r, "N: mensagens", {12, 296}, cor::apagado * glm::vec4(1, 1, 1, 0.6f));
-
-    // Dica de controles nos primeiros segundos
-    if (tempoDica_ > 0.0f) {
-        const float a = std::min(1.0f, tempoDica_);
-        const std::string dica = "WASD andar   E interagir   clique atacar   B obras   " + teclaLivro_ + " Livro do Reino   Esc menu";
-        f_.desenharCentralizado(r, dica, {320, 348}, {0.85f, 0.82f, 0.75f, a});
-    }
-    (void)tempo;
 }
-
 void Hud::painelConstrucao(ke::Renderer2D& r, const World& w, const std::string& id, const std::vector<std::string>& opcoes, int sel,
                            float tempo) {
     const BuildingData* b = w.reino.construcao(id);
@@ -245,7 +288,7 @@ void Hud::painelConstrucao(ke::Renderer2D& r, const World& w, const std::string&
     const glm::vec2 s{328, alt}, p{320 - s.x / 2, std::floor(180 - alt / 2)};
     desenharPainel(r, p, s);
     painelClicavel(p, s);
-    f_.desenharCentralizado(r, b->name, {320, p.y + 12}, cor::ouro, true, 1);
+    f_.desenharCentralizado(r, b->name, {320, p.y + 12}, cor::ouro, true, 2);
     f_.desenharCentralizado(r, std::format("Nível {} de {}", b->level, d->nivelMax()), {320, p.y + 24}, cor::apagado);
     float y = p.y + 38;
     for (const auto& l : descAtual) f_.desenharCentralizado(r, l, {320, y}, cor::texto), y += 11;
@@ -319,39 +362,100 @@ void Hud::barra(ke::Renderer2D& r, glm::vec2 p, float l, float fr, glm::vec4 c) 
     r.contorno(p, {l, 6}, {0.3f, 0.25f, 0.18f, 1});
 }
 
-void Hud::menuObras(ke::Renderer2D& r, const World& w, const std::vector<std::string>& defs, int sel) {
-    r.retangulo({0, 0}, {640, 360}, {0, 0, 0, 0.45f});
-    // A linha encolhe um pouco quando há muitas obras (o painel cabe na tela)
-    const float lh = std::min(26.0f, std::floor(300.0f / std::max<size_t>(1, defs.size())));
-    const float alt = 48.0f + defs.size() * lh;
-    const glm::vec2 p{100, std::floor(176 - alt / 2)}, s{440, alt};
-    desenharPainel(r, p, s);
-    painelClicavel(p, s);
-    f_.desenharCentralizado(r, "Obras do Reino", {320, p.y + 12}, cor::ouro);
-    for (size_t i = 0; i < defs.size(); ++i) {
-        const BuildingDef& d = dados_.construcoes.at(defs[i]);
-        const NivelConstrucao& n1 = *d.nivel(1);
-        const float y = p.y + 28 + i * lh;
-        const bool s1 = static_cast<int>(i) == sel;
-        const int tem = w.contarConstrucoes(d.id);
-        const bool esgotada = d.limite > 0 && tem >= d.limite;
-        const bool bloqueada = !w.monumentoLiberado(d);
-        if (s1) r.retangulo({p.x + 8, y - 3}, {s.x - 16, lh - 1}, {0.45f, 0.36f, 0.22f, 0.45f});
-        cliques.area({p.x + 8, y - 3}, {s.x - 16, lh - 1}, static_cast<int>(i));
-        f_.desenhar(r, n1.nome, {p.x + 14, y}, esgotada || bloqueada ? cor::apagado : s1 ? cor::ouro : cor::texto);
-        if (d.monumento) f_.desenhar(r, "monumento", {p.x + 22.0f + f_.largura(n1.nome), y}, cor::apagado);
-        const std::string qtd = d.limite > 0 ? std::format("{}/{}", tem, d.limite) : std::to_string(tem);
-        f_.desenhar(r, qtd, {p.x + s.x - 14 - f_.largura(qtd), y}, cor::apagado);
-        if (bloqueada) f_.desenhar(r, d.requerTexto, {p.x + 24, y + 11}, cor::apagado);
-        else if (esgotada) f_.desenhar(r, "limite atingido", {p.x + 24, y + 11}, cor::apagado);
-        else custoEmLinha(r, n1.custo, w.inventario, {p.x + 24, y + 11});
-    }
-    // Descrição da selecionada
-    const NivelConstrucao& n1 = *dados_.construcoes.at(defs[sel]).nivel(1);
-    f_.desenharCentralizado(r, n1.descricao, {320, p.y + s.y - 14}, cor::apagado);
-    f_.desenharCentralizado(r, "W/S ou mouse escolher   E ou clique posicionar   Esc fechar", {320, p.y + s.y + 10}, cor::texto);
+// O que uma obra dá, na língua do jogador (os efeitos internos, como nivel_guilda, ficam de fora)
+static std::vector<std::string> efeitosDaObra(const NivelConstrucao& n) {
+    static const std::pair<const char*, const char*> NOMES[] = {{"populacao_max", "moradores"},   {"felicidade", "felicidade"}, {"seguranca", "segurança"},
+                                                                {"comida_dia", "comida por dia"}, {"ouro_dia", "ouro por dia"}, {"soldados", "soldados"},
+                                                                {"dano_torre", "dano por flecha"}, {"animais", "animais"}};
+    std::vector<std::string> v;
+    for (const auto& [id, nome] : NOMES)
+        if (const float x = n.efeito(id); x != 0.0f) v.push_back(std::format("{:+.0f} {}", x, nome));
+    return v;
 }
 
+void Hud::menuObras(ke::Renderer2D& r, const World& w, const std::vector<std::string>& defs, int sel) {
+    r.retangulo({0, 0}, {640, 360}, {0.05f, 0.03f, 0.02f, 0.5f});
+    // 1.30: uma grade com o desenho de cada obra e, à direita, os detalhes da escolhida
+    const int linhas = (static_cast<int>(defs.size()) + COLUNAS_OBRAS - 1) / COLUNAS_OBRAS;
+    const glm::vec2 s{556, std::max(246.0f, 48.0f + linhas * 60.0f)}, p{42, std::floor(174 - s.y / 2)};
+    desenharPainel(r, p, s);
+    painelClicavel(p, s);
+    f_.desenhar(r, "Obras do reino", p + glm::vec2(14, 12), cor::ouro, true, 3);
+    float x = p.x + s.x - 14;
+    for (const char* id : {"ouro", "pedra", "madeira"}) {
+        const std::string n = std::to_string(w.inventario.quantidade(id));
+        x -= static_cast<float>(f_.largura(n));
+        f_.desenhar(r, n, {x, p.y + 15}, cor::texto);
+        x -= 13;
+        r.sprite(rec_.regiao("icone_" + std::string(id)), {x, p.y + 13});
+        x -= 9;
+    }
+    // Desenho da obra encolhido para caber, apoiado na linha de baixo
+    auto desenho = [&](const BuildingDef& d, glm::vec2 pe, glm::vec2 max, glm::vec4 c) {
+        const ke::SpriteRegion& sp = rec_.regiao(d.aparencia + "_n1");
+        if (!sp.textura) return;
+        const glm::vec2 t(sp.tamanho);
+        const glm::vec2 tam = glm::floor(t * std::min({1.0f, max.x / t.x, max.y / t.y}));
+        r.quad(*sp.textura, {std::floor(pe.x - tam.x / 2), pe.y - tam.y}, tam, sp.uv, c);
+    };
+    const glm::vec4 fundo{0.047f, 0.031f, 0.024f, 0.42f};
+    for (size_t i = 0; i < defs.size(); ++i) {
+        const BuildingDef& d = dados_.construcoes.at(defs[i]);
+        const glm::vec2 c = p + glm::vec2(12 + static_cast<int>(i % COLUNAS_OBRAS) * 73, 38 + static_cast<int>(i / COLUNAS_OBRAS) * 60), t{69, 56};
+        const bool s1 = static_cast<int>(i) == sel;
+        const bool fora = !w.monumentoLiberado(d) || (d.limite > 0 && w.contarConstrucoes(d.id) >= d.limite);
+        r.retangulo(c, t, s1 ? glm::vec4{0.30f, 0.21f, 0.13f, 1} : fundo);
+        r.contorno(c, t, s1 ? cor::ouro : glm::vec4{0.275f, 0.204f, 0.165f, 1});
+        cliques.area(c, t, static_cast<int>(i));
+        const auto nome = quebrarLinhas(f_, d.nivel(1)->nome, static_cast<int>(t.x) - 4);
+        const float yNome = c.y + t.y - 3 - nome.size() * 9.0f;
+        desenho(d, {c.x + t.x / 2, yNome - 1}, {58, yNome - c.y - 5}, fora ? glm::vec4{0.32f, 0.30f, 0.30f, 1} : glm::vec4(1.0f));
+        for (size_t k = 0; k < nome.size(); ++k)
+            f_.desenharCentralizado(r, nome[k], {c.x + t.x / 2, yNome + 4.5f + k * 9.0f}, fora ? cor::apagado : s1 ? cor::ouro : cor::texto);
+    }
+    // Detalhes da escolhida
+    const BuildingDef& d = dados_.construcoes.at(defs[sel]);
+    const NivelConstrucao& n1 = *d.nivel(1);
+    const glm::vec2 q = p + glm::vec2(385, 38), t{s.x - 397, s.y - 50};
+    const float meio = q.x + t.x / 2, xt = q.x + 10;
+    const int lt = static_cast<int>(t.x) - 20;
+    r.retangulo(q, t, fundo);
+    desenho(d, {meio, q.y + 64}, {140, 58}, glm::vec4(1.0f));
+    float y = q.y + 70;
+    for (const auto& l : quebrarLinhas(f_, n1.nome, lt / 2)) f_.desenhar(r, l, {xt, y}, cor::ouro, true, 2), y += 14;
+    y += 2;
+    for (const auto& l : quebrarLinhas(f_, n1.descricao, lt)) f_.desenhar(r, l, {xt, y}, cor::texto), y += 11;
+    y += 4;
+    for (const auto& e : efeitosDaObra(n1)) f_.desenhar(r, e, {xt, y}, cor::bom), y += 11;
+    const int tem = w.contarConstrucoes(d.id);
+    const bool esgotada = d.limite > 0 && tem >= d.limite, bloqueada = !w.monumentoLiberado(d), paga = w.inventario.tem(n1.custo);
+    const glm::vec2 b{xt, q.y + t.y - 28}, bt{t.x - 20, 20};
+    if (bloqueada || esgotada) {
+        const auto ls = quebrarLinhas(f_, bloqueada ? d.requerTexto : "O reino já tem o máximo desta construção.", lt);
+        float yb = q.y + t.y - 8 - ls.size() * 11.0f;
+        for (const auto& l : ls) f_.desenhar(r, l, {xt, yb}, bloqueada ? cor::ruim : cor::apagado), yb += 11;
+    } else {
+        custoEmLinha(r, n1.custo, w.inventario, {xt, b.y - 14});
+        const std::string qtd = d.limite > 0 ? std::format("{} de {}", tem, d.limite) : std::format("{} no reino", tem);
+        f_.desenhar(r, qtd, {q.x + t.x - 10 - f_.largura(qtd), b.y - 14}, cor::apagado);
+        r.retangulo(b, bt, paga ? glm::vec4{0.42f, 0.29f, 0.15f, 1} : glm::vec4{0.20f, 0.15f, 0.12f, 1});
+        r.contorno(b, bt, paga ? cor::ouro : cor::borda);
+        const std::string acao = paga ? "Escolher o lugar" : "Faltam recursos";
+        const float la = f_.largura(acao) + (paga ? 16.0f : 0.0f), xa = std::floor(meio - la / 2);
+        f_.desenhar(r, acao, {xa, b.y + 6}, paga ? cor::texto : cor::apagado);
+        if (paga) tecla(r, {xa + f_.largura(acao) + 5, b.y + 4}, "E");
+        cliques.area(b, bt, sel);
+    }
+    const float yr = p.y + s.y + 9;
+    r.retangulo({252, yr - 3}, {136, 17}, {0.090f, 0.067f, 0.055f, 0.86f});
+    float xr = 259;
+    xr += tecla(r, {xr, yr - 1}, "WASD") + 4;
+    f_.desenhar(r, "Escolher", {xr, yr + 1}, cor::texto);
+    xr += f_.largura("Escolher") + 10;
+    xr += tecla(r, {xr, yr - 1}, "Esc") + 4;
+    f_.desenhar(r, "Fechar", {xr, yr + 1}, cor::texto);
+    cliques.area({320, yr - 3}, {68, 17}, Cliques::FECHAR);
+}
 void Hud::dicaColocacao(ke::Renderer2D& r, const std::string& nome, bool valido, const std::string& motivo) {
     const std::string l1 = "Construir: " + nome;
     const std::string l2 = valido ? "E ou clique confirmar   Esc cancelar   (ande para escolher o lugar)" : motivo;
@@ -368,7 +472,7 @@ void Hud::painelReino(ke::Renderer2D& r, const World& w) {
     const glm::vec2 p{120, 36}, s{400, 288};  // largo o bastante para os dois escudos não tocarem no subtítulo
     desenharPainel(r, p, s);
     painelClicavel(p, s);
-    f_.desenharCentralizado(r, "Reino de Valdren", {320, p.y + 12}, cor::ouro);
+    f_.desenharCentralizado(r, "Reino de Valdren", {320, p.y + 12}, cor::ouro, true, 2);
     // Fase 16: o brasão da linhagem nos dois cantos de cima
     desenharEscudo(r, rec_, w.dadosCastelo(), w.brasao, {p.x + 8, p.y + 6});
     desenharEscudo(r, rec_, w.dadosCastelo(), w.brasao, {p.x + s.x - 30, p.y + 6});
@@ -430,75 +534,63 @@ void Hud::painelReino(ke::Renderer2D& r, const World& w) {
     }
     float yl = y;
     for (const auto& l : quebrarLinhas(f_, lista, static_cast<int>(s.x) - 150 - 14)) f_.desenhar(r, l, {xV, yl}, cor::texto), yl += 10;
-    f_.desenharCentralizado(r, "A/D ou < > mudar impostos   K ou Esc fechar", {320, p.y + s.y - 12}, cor::apagado);
-    rodapeFechar("K ou Esc fechar", {320 + f_.largura("A/D ou < > mudar impostos   ") / 2.0f, p.y + s.y - 12});
+    rodapeTeclas(r, "A/D ou < > mudar impostos   K ou Esc fechar", p.y + s.y - 12);
 }
 
 void Hud::combate(ke::Renderer2D& r, const World& w, float tempo) {
     const Jogador& j = w.jogador;
-    const float dy = mostraCristal(w) ? 13.0f : 0.0f;  // o painel de recursos cresceu com a linha do cristal
     // Vida do herói: aparece em região hostil ou quando ferido
     if (w.regiaoHostil() || j.vida < j.vidaMax) {
-        desenharPainel(r, {6, 82 + dy}, {116, 22});
-        f_.desenhar(r, "Vida", {12, 89 + dy}, cor::apagado);
         const float fr = static_cast<float>(j.vida) / j.vidaMax;
         const glm::vec4 c = fr > 0.5f ? cor::bom : fr > 0.25f ? cor::ouro : cor::ruim;
         const float pulso = fr <= 0.25f ? 0.75f + 0.25f * std::sin(tempo * 10.0f) : 1.0f;
-        barra(r, {46, 90 + dy}, 70, fr, c * glm::vec4(pulso, pulso, pulso, 1));
-        if ((w.inventario.quantidade("comida") >= 3 || w.temPrato()) && j.vida < j.vidaMax) f_.desenhar(r, "H: comer", {128, 89 + dy}, cor::apagado);
+        r.sprite(rec_.regiao("coracao_cheio"), {55, 31});
+        barra(r, {65, 31}, 76, fr, c * glm::vec4(pulso, pulso, pulso, 1));
+        if ((w.inventario.quantidade("comida") >= 3 || w.temPrato()) && j.vida < j.vidaMax) {
+            const float lk = tecla(r, {147, 29}, "H");
+            f_.desenhar(r, "Comer", {151 + lk, 31}, cor::texto);
+        }
     }
+    if (painel_) return;
+    // Coluna da esquerda, embaixo do brasão: o prato do dia, o próximo passo e as missões
+    float yEsq = 62.0f;
     // Fase 15: o que o prato do dia ainda dá (até dormir)
     if (w.buffDano > 0 || w.buffDefesa > 0) {
         std::string b = "Bem alimentado:";
         if (w.buffDano > 0) b += std::format(" +{} dano", w.buffDano);
         if (w.buffDefesa > 0) b += std::format(" +{} defesa", w.buffDefesa);
-        r.retangulo({126, 66 + dy}, {static_cast<float>(f_.largura(b)) + 10, 11}, {0.05f, 0.04f, 0.04f, 0.6f});
-        f_.desenhar(r, b, {131, 68 + dy}, cor::bom);
-    }
-    // Chefe: barra grande no alto enquanto ele persegue
+        fita(r, 8, yEsq, b, cor::bom);
+        yEsq += 17;
+    }    // Chefe: barra grande no alto enquanto ele persegue
     for (auto [e, i] : w.reg.view<const Inimigo>().each()) {
         const InimigoDef& d = dados_.inimigos.at(i.tipo);
         if (!d.chefe || !i.perseguindo) continue;
-        desenharPainel(r, {170, 312}, {300, 26});  // embaixo, longe dos avisos
-        f_.desenharCentralizado(r, d.nome, {320, 320}, cor::ruim);
-        barra(r, {180, 327}, 280, static_cast<float>(i.vida) / i.vidaMax, {0.75f, 0.15f, 0.2f, 1});
+        desenharPainel(r, {170, 298}, {300, 26});  // embaixo, longe dos avisos
+        f_.desenharCentralizado(r, d.nome, {320, 306}, cor::ruim);
+        barra(r, {180, 313}, 280, static_cast<float>(i.vida) / i.vidaMax, {0.75f, 0.15f, 0.2f, 1});
     }
     // Guia dos primeiros dias, logo acima das missões
     if (const std::string passo = w.proximoPasso(); !passo.empty()) {
-        const std::string texto = "Próximo passo: " + passo;
-        const float a = 0.8f + 0.2f * std::sin(tempo * 3.0f);
-        r.retangulo({6, 108 + dy}, {static_cast<float>(f_.largura(texto)) + 10, 11}, {0.05f, 0.04f, 0.04f, 0.7f});
-        f_.desenhar(r, texto, {11, 110 + dy}, cor::ouro * glm::vec4(a, a, a, 1));
-    }
-    // Fase 12: caso do conselho esperando (canto direito, embaixo da data)
-    if (w.decisaoAtual()) {
-        const std::string t = "O conselho espera sua decisão (G)";
-        const float a = 0.8f + 0.2f * std::sin(tempo * 3.0f);
-        const float l = static_cast<float>(f_.largura(t)) + 10;
-        const float y = 63.0f + (w.hordaDia > 0 || w.emBatalha() ? 11.0f : 0.0f) + (w.expedicao.destino.empty() ? 0.0f : 11.0f);
-        r.retangulo({634 - l, y}, {l, 11}, {0.05f, 0.04f, 0.04f, 0.7f});
-        f_.desenhar(r, t, {639 - l, y + 2}, cor::ouro * glm::vec4(a, a, a, 1));
-    }
-    // Fase 13: a batalha no portão (embaixo, como a barra de chefe)
+        const float a = 0.75f + 0.25f * std::sin(tempo * 3.0f);
+        fita(r, 8, yEsq, "Próximo passo: " + passo, cor::ouro * glm::vec4(1, 1, 1, a));
+        yEsq += 17;
+    }    // Fase 13: a batalha no portão (embaixo, como a barra de chefe)
     if (w.emBatalha()) {
         const int n = w.criaturasDaHorda();
-        desenharPainel(r, {170, 312}, {300, 26});
-        f_.desenharCentralizado(r, std::format("Batalha do Portão: {} criatura{}", n, n == 1 ? "" : "s"), {320, 320}, cor::ruim);
+        desenharPainel(r, {170, 298}, {300, 26});
+        f_.desenharCentralizado(r, std::format("Batalha do Portão: {} criatura{}", n, n == 1 ? "" : "s"), {320, 306}, cor::ruim);
         const int max = w.portaoVidaMax();
-        if (max > 0) barra(r, {180, 327}, 280, static_cast<float>(w.portaoVida) / max, {0.75f, 0.55f, 0.25f, 1});
-        else f_.desenharCentralizado(r, "sem portão: elas vão direto para a praça", {320, 330}, cor::apagado);
+        if (max > 0) barra(r, {180, 313}, 280, static_cast<float>(w.portaoVida) / max, {0.75f, 0.55f, 0.25f, 1});
+        else f_.desenharCentralizado(r, "sem portão: elas vão direto para a praça", {320, 316}, cor::apagado);
     }
     // Missões ativas (até 3), na coluna da esquerda
     const auto ativas = w.missoesAtivas();
-    float y = 124 + dy;
     for (size_t k = 0; k < ativas.size() && k < 3; ++k) {
         const MissaoDef& m = *ativas[k];
         const std::string prog = std::format("{}/{}", std::min(w.progressoMissao(m), m.objetivo.quantidade), m.objetivo.quantidade);
-        const float l = static_cast<float>(f_.largura(m.nome + "  " + prog)) + 10;
-        r.retangulo({6, y - 2}, {l, 11}, {0.05f, 0.04f, 0.04f, 0.6f});
-        f_.desenhar(r, m.nome, {11, y}, cor::texto);
-        f_.desenhar(r, prog, {1.0f + l - f_.largura(prog), y}, cor::ouro);
-        y += 12;
+        const float l = fita(r, 8, yEsq, m.nome + "  " + prog, cor::borda);
+        f_.desenhar(r, prog, {8 + l - 7 - f_.largura(prog), yEsq + 3}, cor::ouro);
+        yEsq += 17;
     }
 }
 
@@ -508,7 +600,7 @@ void Hud::lojaForja(ke::Renderer2D& r, const World& w, const std::vector<std::st
     const glm::vec2 p{100, std::floor(180 - alt / 2)}, s{440, alt};
     desenharPainel(r, p, s);
     painelClicavel(p, s);
-    f_.desenharCentralizado(r, std::format("Forja de Bram (nível {})", w.nivelForja()), {320, p.y + 12}, cor::ouro);
+    f_.desenharCentralizado(r, std::format("Forja de Bram (nível {})", w.nivelForja()), {320, p.y + 12}, cor::ouro, true, 2);
     f_.desenharCentralizado(r, std::format("Espada: {} de dano   Armadura: {} de defesa", w.danoArma(), w.defesaArmadura()), {320, p.y + 24},
                             cor::apagado);
     for (size_t i = 0; i < itens.size(); ++i) {
@@ -528,7 +620,7 @@ void Hud::lojaForja(ke::Renderer2D& r, const World& w, const std::vector<std::st
     }
     const std::string desc = dados_.equipamentos.at(itens[sel]).descricao;
     f_.desenharCentralizado(r, desc, {320, p.y + s.y - 14}, cor::apagado);
-    f_.desenharCentralizado(r, "W/S ou mouse escolher   E ou clique forjar   Esc fechar", {320, p.y + s.y + 10}, cor::texto);
+    rodapeTeclas(r, "W/S ou mouse escolher   E ou clique forjar   Esc fechar", p.y + s.y + 14);
 }
 
 void Hud::diario(ke::Renderer2D& r, const World& w) {
@@ -536,7 +628,7 @@ void Hud::diario(ke::Renderer2D& r, const World& w) {
     const glm::vec2 p{90, 40}, s{460, 280};
     desenharPainel(r, p, s);
     painelClicavel(p, s);
-    f_.desenharCentralizado(r, "Diário do Herdeiro", {320, p.y + 12}, cor::ouro);
+    f_.desenharCentralizado(r, "Diário do Herdeiro", {320, p.y + 12}, cor::ouro, true, 2);
     float y = p.y + 30;
     f_.desenhar(r, "Missões", {p.x + 14, y}, cor::ouro);
     y += 13;
@@ -566,8 +658,7 @@ void Hud::diario(ke::Renderer2D& r, const World& w) {
     std::string abates;
     for (const auto& [tipo, n] : w.abates) abates += (abates.empty() ? "" : ",  ") + dados_.inimigos.at(tipo).nome + " " + std::to_string(n);
     f_.desenhar(r, abates.empty() ? "Nenhuma ainda." : abates, {p.x + 20, y}, abates.empty() ? cor::apagado : cor::texto);
-    f_.desenharCentralizado(r, "J ou clique atacar   H comer   L ou Esc fechar", {320, p.y + s.y - 12}, cor::apagado);
-    rodapeFechar("L ou Esc fechar", {320 + f_.largura("J ou clique atacar   H comer   ") / 2.0f, p.y + s.y - 12});
+    rodapeTeclas(r, "J ou clique atacar   H comer   L ou Esc fechar", p.y + s.y - 12);
 }
 
 void Hud::cronicas(ke::Renderer2D& r, const World& w, int aba, int rolagem, int selFragmento) {
@@ -575,7 +666,7 @@ void Hud::cronicas(ke::Renderer2D& r, const World& w, int aba, int rolagem, int 
     const glm::vec2 p{60, 24}, s{520, 312};
     desenharPainel(r, p, s);
     painelClicavel(p, s);
-    f_.desenharCentralizado(r, "Crônicas de Valdren", {320, p.y + 12}, cor::ouro, true, 1);
+    f_.desenharCentralizado(r, "Crônicas de Valdren", {320, p.y + 12}, cor::ouro, true, 2);
     const TituloDef& t = w.titulo();
     const std::string sub = t.nome + ": " + t.descricao;
     f_.desenharCentralizado(r, f_.largura(sub) <= s.x - 24 ? sub : t.nome, {320, p.y + 25}, cor::apagado);
@@ -613,8 +704,7 @@ void Hud::cronicas(ke::Renderer2D& r, const World& w, int aba, int rolagem, int 
             y += 6;
         }
         if (c.empty()) f_.desenhar(r, "Nada foi escrito ainda.", {p.x + 20, y}, cor::apagado);
-        f_.desenharCentralizado(r, std::format("A/D abas   W/S ou roda folhear   C ou Esc fechar   ({} páginas)", c.size()), {320, p.y + s.y - 14},
-                                cor::apagado);
+        rodapeTeclas(r, std::format("A/D abas   W/S ou roda folhear   C ou Esc fechar   ({} páginas)", c.size()), p.y + s.y - 14);
     } else {
         // Fragmentos: os achados podem ser relidos; os outros ficam em branco
         for (int i = 0; i < total; ++i) {
@@ -631,7 +721,7 @@ void Hud::cronicas(ke::Renderer2D& r, const World& w, int aba, int rolagem, int 
         const std::string nota = completo ? "Todas as peças reunidas. Mas para onde foi a Chama?"
                                           : "Procure no castelo, nos túmulos, na floresta... e escute os viajantes.";
         for (const auto& l : quebrarLinhas(f_, nota, largura)) f_.desenhar(r, l, {p.x + 24, y}, completo ? cor::ouro : cor::apagado), y += 11;
-        f_.desenharCentralizado(r, "A/D abas   W/S escolher   E ou clique ler   C ou Esc fechar", {320, p.y + s.y - 14}, cor::apagado);
+        rodapeTeclas(r, "A/D abas   W/S escolher   E ou clique ler   C ou Esc fechar", p.y + s.y - 14);
     }
 }
 
@@ -666,7 +756,7 @@ void Hud::lojaMercador(ke::Renderer2D& r, const World& w, const NpcDef& npc, int
     const glm::vec2 p{110, std::floor(180 - alt / 2)}, s{420, alt};
     desenharPainel(r, p, s);
     painelClicavel(p, s);
-    f_.desenharCentralizado(r, "Banca de " + npc.nome, {320, p.y + 12}, cor::ouro);
+    f_.desenharCentralizado(r, "Banca de " + npc.nome, {320, p.y + 12}, cor::ouro, true, 2);
     f_.desenharCentralizado(r, std::format("Seu ouro: {}", w.inventario.quantidade("ouro")), {320, p.y + 24}, cor::apagado);
     for (size_t i = 0; i < npc.loja.size(); ++i) {
         const ItemLoja& it = npc.loja[i];
@@ -689,7 +779,7 @@ void Hud::lojaMercador(ke::Renderer2D& r, const World& w, const NpcDef& npc, int
         f_.desenhar(r, extra[i][0], {p.x + 14, y}, k == sel ? cor::ouro : cor::texto);
         f_.desenhar(r, extra[i][1], {p.x + 24, y + 11}, cor::apagado);
     }
-    f_.desenharCentralizado(r, "W/S ou mouse escolher   E ou clique comprar   Esc fechar", {320, p.y + s.y + 10}, cor::texto);
+    rodapeTeclas(r, "W/S ou mouse escolher   E ou clique comprar   Esc fechar", p.y + s.y + 14);
 }
 
 void Hud::relatorioManha(ke::Renderer2D& r, const World& w) {
@@ -701,7 +791,7 @@ void Hud::relatorioManha(ke::Renderer2D& r, const World& w) {
     const float alt = 92.0f + rel.variacoes.size() * 11.0f + notas.size() * 11.0f;
     const glm::vec2 p{130, std::floor(176 - alt / 2)}, s{380, alt};
     desenharPainel(r, p, s);
-    f_.desenharCentralizado(r, "Relatório da manhã", {320, p.y + 12}, cor::ouro);
+    f_.desenharCentralizado(r, "Relatório da manhã", {320, p.y + 12}, cor::ouro, true, 2);
     f_.desenharCentralizado(r, w.relogio.textoData(), {320, p.y + 24}, cor::apagado);
     float y = p.y + 40;
     for (const auto& [rid, v] : rel.variacoes) {
@@ -725,43 +815,46 @@ void Hud::relatorioManha(ke::Renderer2D& r, const World& w) {
     f_.desenhar(r, fv, {p.x + s.x - 40 - f_.largura(fv), y}, rel.felicidadeDepois >= rel.felicidadeAntes ? cor::bom : cor::ruim);
     y += 15;
     for (const auto& n : notas) f_.desenharCentralizado(r, n, {320, y + 3}, cor::ouro), y += 11;
-    f_.desenharCentralizado(r, "E continuar", {320, p.y + s.y - 11}, cor::apagado);
+    rodapeTeclas(r, "E continuar", p.y + s.y - 11);
 }
 
 void Hud::caixaDialogo(ke::Renderer2D& r, const Conversa& c, int linha, int letras, float tempo) {
-    const int esc = escalaTexto_;  // fase 20: texto grande = caixa mais alta e letra em dobro
-    const glm::vec2 p{20, esc == 2 ? 222.0f : 262.0f}, s{600, esc == 2 ? 130.0f : 90.0f};
+    const int esc = escalaTexto_ + 1;  // 1.30: a fala usa letra em dobro; no texto grande, o triplo
+    const float passoLinha = 6.0f * esc + 2.0f;
+    const float larguraFala = 440.0f;
+    const auto linhasCheias = quebrarLinhas(f_, linha < static_cast<int>(c.falas.size()) ? c.falas[linha] : "", static_cast<int>(larguraFala) / esc);
+    // A caixa cresce para cima quando a fala é comprida
+    const glm::vec2 s{550, std::max(88.0f, 50.0f + linhasCheias.size() * passoLinha)}, p{45, 344 - s.y};
     desenharPainel(r, p, s);
-    // Retrato: cabeça e ombros do morador, ampliados 4×
-    const ke::SpriteRegion& sp = rec_.regiao("npc_" + c.npc + "_baixo_0");
-    if (sp.textura) {
-        const float vMeio = sp.uv.y + (sp.uv.w - sp.uv.y) * (15.0f / 24.0f);
-        r.retangulo(p + glm::vec2(10, 10), {68, 70}, {0.12f, 0.10f, 0.09f, 1});
-        r.contorno(p + glm::vec2(10, 10), {68, 70}, cor::borda);
-        r.quad(*sp.textura, p + glm::vec2(12, 14), {64, 60}, {sp.uv.x, sp.uv.y, sp.uv.z, vMeio});
+    if (!retrato(r, c.npc, p + glm::vec2(11, 10), 68)) {  // sem retrato: cabeça e ombros do sprite, ampliados
+        const ke::SpriteRegion& sp = rec_.regiao("npc_" + c.npc + "_baixo_0");
+        if (sp.textura) {
+            const float vMeio = sp.uv.y + (sp.uv.w - sp.uv.y) * (15.0f / 24.0f);
+            r.retangulo(p + glm::vec2(11, 10), {68, 68}, cor::carvao);
+            r.quad(*sp.textura, p + glm::vec2(13, 14), {64, 60}, {sp.uv.x, sp.uv.y, sp.uv.z, vMeio});
+        }
     }
-    f_.desenhar(r, c.nome, p + glm::vec2(90, 10), cor::ouro);
-    f_.desenhar(r, c.profissao, p + glm::vec2(90.0f + f_.largura(c.nome) + 10, 10), cor::apagado);
+    f_.desenhar(r, c.nome, p + glm::vec2(92, 9), cor::ouro, true, 2);
+    f_.desenhar(r, c.profissao, p + glm::vec2(92.0f + f_.largura(c.nome, 2) + 7, 14), cor::apagado);
     // Amizade: 10 corações
     const ke::SpriteRegion& cheio = rec_.regiao("coracao_cheio");
     const ke::SpriteRegion& vazio = rec_.regiao("coracao_vazio");
-    for (int i = 0; i < 10; ++i) r.sprite(i < c.coracoes ? cheio : vazio, p + glm::vec2(s.x - 92 + i * 8, 11));
-    if (c.ganhouAmizade && linha == 0) f_.desenhar(r, "+ amizade", p + glm::vec2(s.x - 172, 10), cor::bom);
+    for (int i = 0; i < 10; ++i) r.sprite(i < c.coracoes ? cheio : vazio, p + glm::vec2(s.x - 92 + i * 8, 12));
+    if (c.ganhouAmizade && linha == 0) f_.desenhar(r, "+ amizade", p + glm::vec2(s.x - 98 - f_.largura("+ amizade"), 12), cor::bom);
     // Fase 15: presente que o herdeiro pode dar (F ou clique)
     if (!c.presente.empty()) {
-        const std::string t = "F  dar " + dados_.nomeRecurso(c.presente);
-        const glm::vec2 pt = p + glm::vec2(90, s.y - 14);
-        cliques.area(pt - glm::vec2(4, 3), {static_cast<float>(f_.largura(t)) + 8, 13}, 600);
-        f_.desenhar(r, t, pt, cor::bom);
+        const std::string t = "Dar " + minusculo(dados_.nomeRecurso(c.presente));
+        const glm::vec2 pt = p + glm::vec2(92, s.y - 17);
+        const float lk = tecla(r, pt, "F");
+        cliques.area(pt - glm::vec2(4, 2), {lk + f_.largura(t) + 12, 15}, 600);
+        f_.desenhar(r, t, pt + glm::vec2(lk + 4, 2), cor::bom);
     }
-
     // Fala atual, aparecendo letra a letra
     if (linha < static_cast<int>(c.falas.size())) {
         const std::u32string tudo = ke::decodificarUtf8(c.falas[linha]);
         // Quebra pelo texto inteiro (as palavras não pulam de linha enquanto aparecem)
-        const auto linhasCheias = quebrarLinhas(f_, c.falas[linha], (static_cast<int>(s.x) - 110) / esc);
         size_t usado = 0;
-        float y = p.y + 30;
+        float y = p.y + 27;
         const size_t total = std::min<size_t>(static_cast<size_t>(std::max(0, letras)), tudo.size());
         for (const auto& l : linhasCheias) {
             const size_t n = ke::decodificarUtf8(l).size();
@@ -776,14 +869,17 @@ void Hud::caixaDialogo(ke::Renderer2D& r, const Conversa& c, int linha, int letr
                 else pedaco += static_cast<char>(0xE0 | (ch >> 12)), pedaco += static_cast<char>(0x80 | ((ch >> 6) & 0x3F)),
                      pedaco += static_cast<char>(0x80 | (ch & 0x3F));
             }
-            f_.desenhar(r, pedaco, {p.x + 90, y}, cor::texto, true, esc);
+            f_.desenhar(r, pedaco, {p.x + 92, y}, cor::texto, true, esc);
             usado += n + 1;  // +1: o espaço que virou quebra de linha
-            y += esc == 2 ? 19.0f : 11.0f;
+            y += passoLinha;
         }
         // Indicador "continua" piscando quando a fala terminou
         if (static_cast<size_t>(letras) >= tudo.size() && std::fmod(tempo, 0.8f) < 0.5f) {
             const bool ultima = linha + 1 >= static_cast<int>(c.falas.size());
-            f_.desenhar(r, ultima ? "E  fechar" : "E  >", {p.x + s.x - (ultima ? 80.0f : 40.0f), p.y + s.y - 14}, cor::ouro);
+            const std::string t = ultima ? "Fechar" : "Continuar";
+            const float xt = p.x + s.x - 26 - f_.largura(t);
+            f_.desenhar(r, t, {xt, p.y + s.y - 15}, cor::texto);
+            tecla(r, {p.x + s.x - 22, p.y + s.y - 17}, "E");
         }
     }
 }
@@ -793,7 +889,7 @@ void Hud::menuPausa(ke::Renderer2D& r, const std::vector<std::string>& opcoes, i
     const float alt = 40.0f + opcoes.size() * 16.0f;
     const glm::vec2 p{240, 180 - alt / 2};
     desenharPainel(r, p, {160, alt});
-    f_.desenharCentralizado(r, "Pausa", {320, p.y + 12}, cor::ouro);
+    f_.desenharCentralizado(r, "Pausa", {320, p.y + 12}, cor::ouro, true, 2);
     for (size_t i = 0; i < opcoes.size(); ++i) {
         const bool s = static_cast<int>(i) == sel;
         const float y = p.y + 32 + i * 16.0f;
@@ -817,15 +913,14 @@ void Hud::painelConselho(ke::Renderer2D& r, const World& w, int sel, const std::
     const glm::vec2 p{80, 22}, s{480, 316};
     desenharPainel(r, p, s);
     painelClicavel(p, s);
-    f_.desenharCentralizado(r, "Conselho Real", {320, p.y + 12}, cor::ouro, true, 1);
+    f_.desenharCentralizado(r, "Conselho Real", {320, p.y + 12}, cor::ouro, true, 2);
     const std::string rodape = "W/S cargo   A/D conselheiro   E nomear   G ou Esc fechar";
     if (!w.conselhoFormado()) {
         float y = p.y + 50;
         const std::string t = std::format("Valdren ainda não tem um conselho. Quando o reino tiver {} obras de pé, o povo pedirá um.",
                                           dados_.conselho.obrasParaFormar);
         for (const auto& l : quebrarLinhas(f_, t, static_cast<int>(s.x) - 60)) f_.desenharCentralizado(r, l, {320, y}, cor::texto), y += 12;
-        f_.desenharCentralizado(r, "G ou Esc fechar", {320, p.y + s.y - 12}, cor::apagado);
-        rodapeFechar("G ou Esc fechar", {320, p.y + s.y - 12});
+        rodapeTeclas(r, "G ou Esc fechar", p.y + s.y - 12);
         return;
     }
     f_.desenharCentralizado(r, "Contente, rende muito. Descontente, faz o mínimo.", {320, p.y + 25}, cor::apagado);
@@ -894,8 +989,7 @@ void Hud::painelConselho(ke::Renderer2D& r, const World& w, int sel, const std::
         f_.desenhar(r, std::format("Nenhum caso esperando. O conselho se reúne em uns {} dia{}.", faltam, faltam > 1 ? "s" : ""), {xR, y},
                     cor::apagado);
     }
-    f_.desenharCentralizado(r, rodape, {320, p.y + s.y - 12}, cor::apagado);
-    rodapeFechar("G ou Esc fechar", {320 + f_.largura("W/S cargo   A/D conselheiro   E nomear   ") / 2.0f, p.y + s.y - 12});
+    rodapeTeclas(r, rodape, p.y + s.y - 12);
 }
 
 void Hud::painelDecisao(ke::Renderer2D& r, const World& w, const DecisaoDef& d, int sel, float tempo) {
@@ -930,7 +1024,7 @@ void Hud::painelDecisao(ke::Renderer2D& r, const World& w, const DecisaoDef& d, 
     painelClicavel(p, s);
     const float pulso = 0.85f + 0.15f * std::sin(tempo * 3.0f);
     f_.desenharCentralizado(r, "O conselho pede sua decisão", {320, p.y + 11}, cor::apagado);
-    f_.desenharCentralizado(r, d.titulo, {320, p.y + 25}, cor::ouro * glm::vec4(pulso, pulso, pulso, 1), true, 1);
+    f_.desenharCentralizado(r, d.titulo, {320, p.y + 25}, cor::ouro * glm::vec4(pulso, pulso, pulso, 1), true, 2);
     float y = p.y + 40;
     for (const auto& l : texto) f_.desenhar(r, l, {p.x + 20, y}, cor::texto), y += 11;
     y += 8;
@@ -946,7 +1040,7 @@ void Hud::painelDecisao(ke::Renderer2D& r, const World& w, const DecisaoDef& d, 
         for (const auto& l : b.falas) f_.desenhar(r, l, {p.x + 32, y}, cor::bom), y += 10;
         y += 9;
     }
-    f_.desenharCentralizado(r, "W/S ou mouse escolher   E ou clique decidir   Esc decidir depois (G)", {320, p.y + s.y - 11}, cor::apagado);
+    rodapeTeclas(r, "W/S ou mouse escolher   E ou clique decidir   Esc decidir depois (G)", p.y + s.y - 11);
 }
 
 // ---------- Fase 14: a Guilda dos Aventureiros ----------
@@ -972,7 +1066,7 @@ void Hud::painelGuilda(ke::Renderer2D& r, const World& w, int aba, int sel, int 
     desenharPainel(r, p, s);
     painelClicavel(p, s);
     const DadosGuilda& dg = dados_.guilda;
-    f_.desenharCentralizado(r, "Guilda dos Aventureiros", {320, p.y + 12}, cor::ouro, true, 1);
+    f_.desenharCentralizado(r, "Guilda dos Aventureiros", {320, p.y + 12}, cor::ouro, true, 2);
     const auto recrutados = aventureirosRecrutados(w);
     // Abas (100, 101, 102)
     const std::string abas[3] = {"Expedição", std::format("Aventureiros ({})", recrutados.size()),
@@ -1060,7 +1154,7 @@ void Hud::painelGuilda(ke::Renderer2D& r, const World& w, int aba, int sel, int 
             }
             y += 20;
             paragrafo("Especialidade do destino vale +1. Cada expedição que dá certo deixa o grupo mais forte.", cor::apagado);
-            rodape = "W/S escolher   E põe ou tira, E em Partir   Esc voltar";
+            rodape = "W/S escolher   E pôr, tirar ou partir   Esc voltar";
         }
     } else if (aba == 1) {
         if (recrutados.empty()) paragrafo("Ninguém ainda. Os aventureiros chegam de manhã depois que a guilda fica pronta.", cor::apagado);
@@ -1115,7 +1209,7 @@ void Hud::painelGuilda(ke::Renderer2D& r, const World& w, int aba, int sel, int 
         rodape = "A/D abas   W/S escolher   E expor ou recolher   Esc fechar";
     }
     (void)tempo;
-    f_.desenharCentralizado(r, rodape, {320, p.y + s.y - 11}, cor::apagado);
+    rodapeTeclas(r, rodape, p.y + s.y - 11);
 }
 
 // ---------- Fase 11: terras do reino e chefes com escolha ----------
@@ -1125,7 +1219,7 @@ void Hud::painelRegioes(ke::Renderer2D& r, const World& w, int sel, float tempo)
     const glm::vec2 p{30, 12}, s{580, 332};
     desenharPainel(r, p, s);
     painelClicavel(p, s);
-    f_.desenharCentralizado(r, "Terras do Reino", {320, p.y + 11}, cor::ouro);
+    f_.desenharCentralizado(r, "Terras do Reino", {320, p.y + 11}, cor::ouro, true, 2);
     f_.desenharCentralizado(r, "O que acontece longe do herdeiro", {320, p.y + 23}, cor::apagado);
     // Esquerda: as regiões que o herdeiro já pisou (a dica de cada uma aparece com o mouse no nome)
     const float xE = p.x + 14, xD = p.x + 300;
@@ -1226,8 +1320,7 @@ void Hud::painelRegioes(ke::Renderer2D& r, const World& w, int sel, float tempo)
             y += 11;
         }
     }
-    f_.desenharCentralizado(r, "W/S ou mouse escolher   E ou clique atender   R ou Esc fechar", {320, p.y + s.y - 10}, cor::apagado);
-    rodapeFechar("R ou Esc fechar", {320 + f_.largura("W/S ou mouse escolher   E ou clique atender   ") / 2.0f, p.y + s.y - 10});
+    rodapeTeclas(r, "W/S ou mouse escolher   E ou clique atender   R ou Esc fechar", p.y + s.y - 10);
 }
 
 void Hud::painelEscolha(ke::Renderer2D& r, const World& w, const EscolhaDef& d, int sel, float tempo) {
@@ -1247,7 +1340,7 @@ void Hud::painelEscolha(ke::Renderer2D& r, const World& w, const EscolhaDef& d, 
     desenharPainel(r, p, s);
     painelClicavel(p, s);
     const float pulso = 0.85f + 0.15f * std::sin(tempo * 4.0f);
-    f_.desenharCentralizado(r, d.titulo, {320, p.y + 14}, cor::ruim * glm::vec4(pulso, pulso, pulso, 1), true, 1);
+    f_.desenharCentralizado(r, d.titulo, {320, p.y + 14}, cor::ruim * glm::vec4(pulso, pulso, pulso, 1), true, 2);
     float y = p.y + 34;
     for (const auto& l : texto) f_.desenhar(r, l, {p.x + 24, y}, cor::texto), y += 11;
     y += 10;
@@ -1264,7 +1357,7 @@ void Hud::painelEscolha(ke::Renderer2D& r, const World& w, const EscolhaDef& d, 
         if (!pode) f_.desenhar(r, o.requerTexto, {p.x + 30, y}, cor::ruim), y += 10;
         y += 9;
     }
-    f_.desenharCentralizado(r, "W/S ou mouse escolher   E ou clique decidir   Esc pensar mais um pouco", {320, p.y + s.y - 12}, cor::apagado);
+    rodapeTeclas(r, "W/S ou mouse escolher   E ou clique decidir   Esc pensar mais um pouco", p.y + s.y - 12);
 }
 
 
@@ -1277,7 +1370,7 @@ void Hud::painelCozinha(ke::Renderer2D& r, const World& w, int sel, float tempo)
     const glm::vec2 p{70, std::floor(180 - alt / 2)}, s{500, alt};
     desenharPainel(r, p, s);
     painelClicavel(p, s);
-    f_.desenharCentralizado(r, "Fogão do Herdeiro", {320, p.y + 12}, cor::ouro);
+    f_.desenharCentralizado(r, "Fogão do Herdeiro", {320, p.y + 12}, cor::ouro, true, 2);
     const Jogador& j = w.jogador;
     f_.desenharCentralizado(r, std::format("Vida {}/{}   Comida {}", j.vida, j.vidaMax, w.inventario.quantidade("comida")), {320, p.y + 24},
                             cor::apagado);
@@ -1305,8 +1398,7 @@ void Hud::painelCozinha(ke::Renderer2D& r, const World& w, int sel, float tempo)
     if (temEste) cliques.area(bc - glm::vec2(lb / 2, 6), {lb, 14}, 500);
     f_.desenharCentralizado(r, comer, bc + glm::vec2(0, 1), temEste ? cor::texto : cor::apagado);
     f_.desenharCentralizado(r, d.descricao, {320, p.y + s.y - 14}, cor::apagado);
-    f_.desenharCentralizado(r, "W/S ou mouse escolher   E ou clique cozinhar   Esc fechar", {320, p.y + s.y + 10}, cor::texto);
-    rodapeFechar("Esc fechar", {320 + f_.largura("W/S ou mouse escolher   E ou clique cozinhar   ") / 2.0f, p.y + s.y + 10});
+    rodapeTeclas(r, "W/S ou mouse escolher   E ou clique cozinhar   Esc fechar", p.y + s.y + 14);
 }
 
 // ---------- Fase 16: o castelo e o brasão ----------
@@ -1319,7 +1411,7 @@ void Hud::painelAlas(ke::Renderer2D& r, const World& w, int sel, float tempo) {
     desenharPainel(r, p, s);
     painelClicavel(p, s);
     const int vagas = w.vagasAlas(), usadas = static_cast<int>(w.alas.size());
-    f_.desenharCentralizado(r, "Alas do Castelo", {320, p.y + 12}, cor::ouro);
+    f_.desenharCentralizado(r, "Alas do Castelo", {320, p.y + 12}, cor::ouro, true, 2);
     f_.desenharCentralizado(r, vagas == 0 ? "Reconstrua a Torre de Menagem para abrir a primeira vaga."
                                           : std::format("{} de {} vagas usadas (cada nível do castelo abre mais uma)", usadas, vagas),
                             {320, p.y + 24}, vagas > usadas ? cor::bom : cor::apagado);
@@ -1349,8 +1441,7 @@ void Hud::painelAlas(ke::Renderer2D& r, const World& w, int sel, float tempo) {
     const AlaDef& d = alas[std::clamp(sel, 0, static_cast<int>(alas.size()) - 1)];
     const float a = 0.8f + 0.2f * std::sin(tempo * 3.0f);
     f_.desenharCentralizado(r, d.descricao, {320, p.y + s.y - 14}, cor::apagado * glm::vec4(a, a, a, 1));
-    f_.desenharCentralizado(r, "W/S ou mouse escolher   E ou clique erguer   Esc fechar", {320, p.y + s.y + 10}, cor::texto);
-    rodapeFechar("Esc fechar", {320 + f_.largura("W/S ou mouse escolher   E ou clique erguer   ") / 2.0f, p.y + s.y + 10});
+    rodapeTeclas(r, "W/S ou mouse escolher   E ou clique erguer   Esc fechar", p.y + s.y + 14);
 }
 
 void Hud::editorBrasao(ke::Renderer2D& r, const World& w, const Brasao& b, int sel, float tempo) {
@@ -1359,7 +1450,7 @@ void Hud::editorBrasao(ke::Renderer2D& r, const World& w, const Brasao& b, int s
     const glm::vec2 p{50, 26}, s{540, 300};
     desenharPainel(r, p, s);
     painelClicavel(p, s);
-    f_.desenharCentralizado(r, "Brasão da Casa de Valdren", {320, p.y + 12}, cor::ouro, true, 1);
+    f_.desenharCentralizado(r, "Brasão da Casa de Valdren", {320, p.y + 12}, cor::ouro, true, 2);
     static const char* rotulos[LINHAS_BRASAO] = {"Forma", "Divisão", "Cor do campo", "Segunda cor", "Símbolo", "Cor do símbolo", "Lema"};
     const std::string valores[LINHAS_BRASAO] = {dc.nomePeca(0, b.forma),   dc.nomePeca(1, b.divisao), dc.nomePeca(2, b.cor1),
                                                 dc.nomePeca(3, b.cor2),    dc.nomePeca(4, b.simbolo), dc.nomePeca(5, b.corSimbolo),
@@ -1407,8 +1498,7 @@ void Hud::editorBrasao(ke::Renderer2D& r, const World& w, const Brasao& b, int s
     r.retangulo(bc, {90, 16}, {0.3f, 0.15f, 0.12f, 0.85f});
     cliques.area(bc, {90, 16}, Cliques::FECHAR);
     f_.desenharCentralizado(r, "Cancelar (Esc)", bc + glm::vec2(45, 8), cor::texto);
-    f_.desenharCentralizado(r, w.brasaoCriado ? "W/S linha   A/D ou setas trocar" : "W/S linha   A/D ou setas trocar   (o brasão ainda é o dos reis antigos)",
-                            {320, p.y + s.y + 10}, cor::texto);
+    rodapeTeclas(r, w.brasaoCriado ? "W/S linha   A/D trocar" : "W/S linha   A/D trocar   (o brasão ainda é o dos reis antigos)", p.y + s.y + 14);
 }
 
 // ---------- Fase 17: o histórico das mensagens ----------
@@ -1418,7 +1508,7 @@ void Hud::painelMensagens(ke::Renderer2D& r, int rolagem) {
     const glm::vec2 p{80, 28}, s{480, 300};
     desenharPainel(r, p, s);
     painelClicavel(p, s);
-    f_.desenharCentralizado(r, "Mensagens", {320, p.y + 12}, cor::ouro);
+    f_.desenharCentralizado(r, "Mensagens", {320, p.y + 12}, cor::ouro, true, 2);
     float y = p.y + 32;
     const float fim = p.y + s.y - 24;
     if (historico_.empty()) f_.desenharCentralizado(r, "Nenhuma mensagem ainda.", {320, y + 20}, cor::apagado);
@@ -1431,8 +1521,7 @@ void Hud::painelMensagens(ke::Renderer2D& r, int rolagem) {
         y += 3;
     }
     const std::string rodape = std::format("W/S ou roda rolar   N ou Esc fechar   ({} mensagens)", historico_.size());
-    f_.desenharCentralizado(r, rodape, {320, p.y + s.y - 12}, cor::apagado);
-    rodapeFechar("N ou Esc fechar", {320 + (f_.largura("W/S ou roda rolar   ") - f_.largura(std::format("   ({} mensagens)", historico_.size()))) / 2.0f, p.y + s.y - 12});
+    rodapeTeclas(r, rodape, p.y + s.y - 12);
 }
 
 // ---------- Fase 18: o povo com nome ----------
@@ -1456,16 +1545,10 @@ void Hud::fichaHabitante(ke::Renderer2D& r, const World& w, int id) {
     desenharPainel(r, p, s);
     painelClicavel(p, s);
     // Retrato: o aldeão com a roupa dele, ampliado
-    const ke::SpriteRegion& sp = rec_.regiao(std::format("aldeao_{}_baixo_0", h->variante));
-    if (sp.textura) {
-        r.retangulo(p + glm::vec2(12, 12), {52, 60}, {0.12f, 0.10f, 0.09f, 1});
-        r.contorno(p + glm::vec2(12, 12), {52, 60}, cor::borda);
-        r.sprite(sp, p + glm::vec2(14, 14), glm::vec4(1.0f), false, 2.0f);
-    }
-    const float x = p.x + 76;
-    float y = p.y + 14;
-    f_.desenhar(r, h->nomeCompleto(), {x, y}, cor::ouro);
-    y += 12;
+    const bool rosto = retrato(r, std::format("aldeao_{}", h->variante), p + glm::vec2(12, 12), 68);
+    const float x = p.x + (rosto ? 92 : 14);    float y = p.y + 14;
+    f_.desenhar(r, h->nomeCompleto(), {x, y - 3}, cor::ouro, true, 2);
+    y += 13;
     f_.desenhar(r, oficioDe(dp, *h), {x, y}, cor::apagado);
     y += 12;
     const Relogio chegada{h->chegou};
@@ -1477,7 +1560,7 @@ void Hud::fichaHabitante(ke::Renderer2D& r, const World& w, int id) {
     if (familia.size() > 4) nomes += std::format(" e mais {}", familia.size() - 4);
     for (const auto& l : quebrarLinhas(f_, familia.empty() ? "Família: chegou sozinho." : "Família: " + nomes, static_cast<int>(p.x + s.x - x - 12)))
         f_.desenhar(r, l, {x, y}, cor::texto), y += 11;
-    y = std::max(y + 6, p.y + 84);
+    y = std::max(y + 6, p.y + 90);
     const DesejoDef* d = dp.desejo(h->desejo);
     const TracoDef* t = dp.traco(h->traco);
     if (d) {
@@ -1491,8 +1574,7 @@ void Hud::fichaHabitante(ke::Renderer2D& r, const World& w, int id) {
     }
     const std::string fala = h->cumprido || !d ? "\"Valdren é a minha casa agora.\"" : "\"" + d->fala + "\"";
     for (const auto& l : quebrarLinhas(f_, fala, static_cast<int>(s.x) - 28)) f_.desenhar(r, l, {p.x + 14, y}, cor::ouro), y += 11;
-    f_.desenharCentralizado(r, "E ou Esc fechar", {320, p.y + s.y - 12}, cor::apagado);
-    rodapeFechar("E ou Esc fechar", {320, p.y + s.y - 12});
+    rodapeTeclas(r, "E ou Esc fechar", p.y + s.y - 12);
 }
 
 void Hud::painelPovo(ke::Renderer2D& r, const World& w, int sel, int rolagem) {
@@ -1504,7 +1586,7 @@ void Hud::painelPovo(ke::Renderer2D& r, const World& w, int sel, int rolagem) {
     int realizados = 0;
     for (const Habitante& h : w.povo) realizados += h.cumprido;
     f_.desenharCentralizado(r, std::format("O povo de Valdren: {} pessoas, {} desejos realizados", w.povo.size() + w.moradoresComNome(), realizados),
-                            {320, p.y + 12}, cor::ouro);
+                            {320, p.y + 12}, cor::ouro, true, 2);
     f_.desenharCentralizado(r, "Os moradores do conselho e da praça não entram na lista", {320, p.y + 24}, cor::apagado);
     float y = p.y + 42;
     const int n = static_cast<int>(w.povo.size());
@@ -1521,8 +1603,7 @@ void Hud::painelPovo(ke::Renderer2D& r, const World& w, int sel, int rolagem) {
         y += 14;
     }
     if (n == 0) f_.desenharCentralizado(r, "Ainda não chegou ninguém além dos sobreviventes.", {320, y + 20}, cor::apagado);
-    f_.desenharCentralizado(r, "W/S ou roda   E ou clique: ficha   P ou Esc fechar", {320, p.y + s.y - 12}, cor::apagado);
-    rodapeFechar("P ou Esc fechar", {320 + f_.largura("W/S ou roda   E ou clique: ficha   ") / 2.0f, p.y + s.y - 12});
+    rodapeTeclas(r, "W/S rolar   E ficha   P ou Esc fechar", p.y + s.y - 12);
 }
 
 // ---------- Fase 19: os vizinhos ----------
@@ -1543,7 +1624,7 @@ void Hud::painelVizinhos(ke::Renderer2D& r, const World& w, int sel, float tempo
     const glm::vec2 p{36, 14}, s{568, 332};
     desenharPainel(r, p, s);
     painelClicavel(p, s);
-    f_.desenharCentralizado(r, "Os Vizinhos de Valdren", {320, p.y + 11}, cor::ouro);
+    f_.desenharCentralizado(r, "Os Vizinhos de Valdren", {320, p.y + 11}, cor::ouro, true, 2);
     const DadosFaccoes& df = dados_.faccoes;
     // A reputação: três barras de -100 a 100, com o nome de cada ponta (centralizadas)
     static const std::tuple<const char*, const char*, const char*> eixos[] = {
@@ -1661,8 +1742,7 @@ void Hud::painelVizinhos(ke::Renderer2D& r, const World& w, int sel, float tempo
         }
         f_.desenhar(r, caber(f_, std::format("{}, em {}. {}", f->lider, w.nomeRegiao(f->territorio), f->descricao), larg), {lx, y}, cor::apagado);
     }
-    f_.desenharCentralizado(r, "W/S ou mouse escolher   E assina, rompe ou aceita   T ou Esc fechar", {320, p.y + s.y - 10}, cor::apagado);
-    rodapeFechar("T ou Esc fechar", {320 + (f_.largura("W/S ou mouse escolher   E assina, rompe ou aceita   ")) / 2.0f, p.y + s.y - 10});
+    rodapeTeclas(r, "W/S ou mouse escolher   E assina, rompe ou aceita   T ou Esc fechar", p.y + s.y - 10);
 }
 
 // ---------- Fase 20: o mercado vivo ----------
@@ -1674,7 +1754,7 @@ void Hud::painelMercado(ke::Renderer2D& r, const World& w, bool corvin, int aba,
     painelClicavel(p, s);
     const DadosMercado& dm = dados_.mercado;
     const int nivel = corvin ? 0 : w.nivelMercado();
-    f_.desenharCentralizado(r, corvin ? "Banca do Corvin" : "Mercado de Valdren", {320, p.y + 11}, cor::ouro);
+    f_.desenharCentralizado(r, corvin ? "Banca do Corvin" : "Mercado de Valdren", {320, p.y + 11}, cor::ouro, true, 2);
     f_.desenharCentralizado(r,
                             std::format("Ouro {}   negócios hoje {}/{}   taxa {:.0f}%   {}", w.inventario.quantidade("ouro"), w.mercado.negociadosHoje,
                                         dm.limite(corvin ? 1 : nivel), w.taxaMercado(corvin) * 100, w.estacaoAtual().nome),
@@ -1707,8 +1787,7 @@ void Hud::painelMercado(ke::Renderer2D& r, const World& w, bool corvin, int aba,
             f_.desenhar(r, estado, {p.x + s.x - 18 - f_.largura(estado), y},
                         feita != w.mercado.encomendas.end() ? cor::bom : falta.empty() ? cor::ouro : cor::apagado);
         }
-        f_.desenharCentralizado(r, "A/D ou clique trocar a aba   W/S escolher   E encomendar   Esc fechar", {320, p.y + s.y - 10}, cor::apagado);
-        rodapeFechar("Esc fechar", {320 + f_.largura("A/D ou clique trocar a aba   W/S escolher   E encomendar   ") / 2.0f, p.y + s.y - 10});
+        rodapeTeclas(r, "A/D ou clique trocar a aba   W/S escolher   E encomendar   Esc fechar", p.y + s.y - 10);
         return;
     }
     // Cabeçalho das colunas
@@ -1781,8 +1860,7 @@ void Hud::painelMercado(ke::Renderer2D& r, const World& w, bool corvin, int aba,
     }
     const std::string rodape = corvin ? "A/D ou clique trocar a aba   W/S escolher   E vender   Esc fechar"
                                       : "W/S escolher   E ou clique compra   Q ou clique vende   Esc fechar";
-    f_.desenharCentralizado(r, rodape, {320, p.y + s.y - 10}, cor::apagado);
-    rodapeFechar("Esc fechar", {320 + (f_.largura(rodape) - f_.largura("Esc fechar")) / 2.0f, p.y + s.y - 10});
+    rodapeTeclas(r, rodape, p.y + s.y - 10);
 }
 
 // ✓ verde ou ✗ vermelho desenhados com pixels (a fonte não tem os símbolos): a cor nunca é a única pista
@@ -1803,14 +1881,14 @@ void Hud::marcaSimNao(ke::Renderer2D& r, glm::vec2 o, bool sim) {
 
 void Hud::abasLivro(ke::Renderer2D& r, const std::vector<std::string>& nomes, const std::vector<std::string>& teclas, int ativa) {
     const float l = 640.0f / static_cast<float>(std::max<size_t>(1, nomes.size()));
-    r.retangulo({0, 346}, {640, 14}, {0.05f, 0.04f, 0.04f, 0.92f});
+    r.retangulo({0, 345}, {640, 15}, cor::carvao);
     for (size_t k = 0; k < nomes.size(); ++k) {
         const glm::vec2 o{std::floor(k * l), 346};
         const bool s1 = static_cast<int>(k) == ativa;
         r.retangulo(o + glm::vec2(1, s1 ? 0.0f : 1.0f), {l - 2, s1 ? 14.0f : 13.0f}, s1 ? glm::vec4{0.45f, 0.36f, 0.22f, 0.95f} : glm::vec4{0.13f, 0.11f, 0.09f, 0.95f});
         if (s1) r.retangulo(o + glm::vec2(1, 0), {l - 2, 1}, cor::ouro);
         cliques.area(o, {l, 14}, ID_ABA + static_cast<int>(k));
-        f_.desenharCentralizado(r, nomes[k], {o.x + l / 2, 350}, s1 ? cor::ouro : cor::texto);
+        f_.desenharCentralizado(r, nomes[k], {o.x + l / 2, 353.5f}, s1 ? cor::ouro : cor::texto);
         areaDica(o, {l, 14}, nomes[k] + " (" + teclas[k] + ")   " + teclaLivro_ + ": próxima aba");
     }
 }
@@ -1830,7 +1908,7 @@ void Hud::desenharDica(ke::Renderer2D& r, glm::vec2 mouse, bool soPaineis) {
     glm::vec2 o = mouse + glm::vec2(10, 12);
     o.x = std::clamp(o.x, 2.0f, 638.0f - largura - 10);
     if (o.y + alt > 358) o.y = mouse.y - alt - 4;
-    r.retangulo(o, {largura + 10, alt}, {0.06f, 0.05f, 0.05f, 0.95f});
+    r.retangulo(o, {largura + 10, alt}, {0.090f, 0.067f, 0.055f, 0.97f});
     r.contorno(o, {largura + 10, alt}, cor::borda);
     for (size_t i = 0; i < ls.size(); ++i) f_.desenhar(r, ls[i], o + glm::vec2(5, 4 + i * (esc == 2 ? 18.0f : 11.0f)), cor::texto, true, esc);
 }
@@ -1855,7 +1933,7 @@ void Hud::painelFamilia(ke::Renderer2D& r, const World& w, int sel, int confirma
     painelClicavel(p, s);
     const DadosLinhagem& dl = dados_.linhagem;
     const Membro& h = w.herdeiro();
-    f_.desenharCentralizado(r, "A Linhagem de Valdren", {320, p.y + 11}, cor::ouro);
+    f_.desenharCentralizado(r, "A Linhagem de Valdren", {320, p.y + 11}, cor::ouro, true, 2);
     const int dias = w.diasDeReinado();
     f_.desenharCentralizado(r,
                             std::format("Ano {} do reino   {}º reinado: {} reina há {} dia{}{}", w.anoDoReino(), w.linhagem.reinado, h.nome, dias,
@@ -1948,8 +2026,7 @@ void Hud::painelFamilia(ke::Renderer2D& r, const World& w, int sel, int confirma
         f_.desenhar(r, caber(f_, estado, static_cast<int>(s.x) - 340), {p.x + s.x - 16 - std::min(static_cast<int>(s.x) - 340, f_.largura(estado)), y},
                     confirmar > 0 && a == "s:" + std::to_string(confirmar) ? cor::ruim : pode ? cor::ouro : cor::apagado);
     }
-    f_.desenharCentralizado(r, "W/S ou mouse escolher   E ou clique fazer   Y ou Esc fechar", {320, p.y + s.y - 10}, cor::apagado);
-    rodapeFechar("Y ou Esc fechar", {320 + f_.largura("W/S ou mouse escolher   E ou clique fazer   ") / 2.0f, p.y + s.y - 10});
+    rodapeTeclas(r, "W/S ou mouse escolher   E ou clique fazer   Y ou Esc fechar", p.y + s.y - 10);
 }
 
 // ---------- 1.15: a Guarda Real ----------
@@ -1974,7 +2051,7 @@ void Hud::painelGuarda(ke::Renderer2D& r, const World& w, int sel, int confirmar
     desenharPainel(r, p, s);
     painelClicavel(p, s);
     const DadosGuarda& dg = dados_.guarda;
-    f_.desenharCentralizado(r, "Guarda Real", {320, p.y + 11}, cor::ouro);
+    f_.desenharCentralizado(r, "Guarda Real", {320, p.y + 11}, cor::ouro, true, 2);
     std::string soldo;
     for (const auto& [rid, q] : soldoDaNoite(dg, w.esquadras)) soldo += (soldo.empty() ? "" : ", ") + std::format("{} de {}", q, minusculo(dados_.nomeRecurso(rid)));
     f_.desenharCentralizado(r,
@@ -2027,14 +2104,13 @@ void Hud::painelGuarda(ke::Renderer2D& r, const World& w, int sel, int confirmar
     // O custo de formar a escolhida e o que cada posto faz
     if (sel >= 0 && sel < static_cast<int>(acoes.size()) && acoes[sel].starts_with("f:"))
         if (const TipoEsquadra* t = dg.tipo(acoes[sel].substr(2))) {
-            f_.desenhar(r, "Custa:", {p.x + 18, p.y + s.y - 38}, cor::apagado);
-            custoEmLinha(r, t->custo, w.inventario, {p.x + 18 + f_.largura("Custa:") + 6, p.y + s.y - 38});
+            f_.desenhar(r, "Custa:", {p.x + 18, p.y + s.y - 43}, cor::apagado);
+            custoEmLinha(r, t->custo, w.inventario, {p.x + 18 + f_.largura("Custa:") + 6, p.y + s.y - 43});
         }
     f_.desenhar(r, caber(f_, "Reserva soma soldados no portão; guardar limpa a região (e às vezes luta); escolta protege caravanas e expedições.",
                          static_cast<int>(s.x) - 36),
-                {p.x + 18, p.y + s.y - 25}, cor::apagado);
-    f_.desenharCentralizado(r, "W/S ou mouse escolher   E ou clique fazer   U ou Esc fechar", {320, p.y + s.y - 10}, cor::apagado);
-    rodapeFechar("U ou Esc fechar", {320 + f_.largura("W/S ou mouse escolher   E ou clique fazer   ") / 2.0f, p.y + s.y - 10});
+                {p.x + 18, p.y + s.y - 30}, cor::apagado);
+    rodapeTeclas(r, "W/S ou mouse escolher   E ou clique fazer   U ou Esc fechar", p.y + s.y - 10);
 }
 
 }

@@ -32,7 +32,8 @@ CONTROLES
   E ou Espaço ........ interagir (cortar, quebrar, abrir, construir, conversar)
                        segure para continuar golpeando
   W/S + E ............ escolher opções nos menus e no painel da casa
-  B .................. obras: escolher e posicionar uma construção
+  B .................. obras: escolher na grade (W A S D ou mouse) e
+                       posicionar uma construção
   K .................. painel do reino (população, felicidade, impostos)
   J .................. atacar com a espada (segure: quando a espada carrega,
                        sai o golpe forte, com dano em dobro; vale também
@@ -45,7 +46,7 @@ CONTROLES
   M .................. ligar/desligar o som
   Tab ................ Livro do Reino: reino, mercado, terras, conselho, povo,
                        vizinhos, diário, crônicas e avisos (clique nas abas
-                       embaixo, ou Tab de novo). Também no botão "Livro" no canto.
+                       embaixo, ou Tab de novo). Também no botão "Livro" embaixo.
   V .................. mercado (comprar e vender; precisa construir o mercado)
   R .................. terras do reino: regiões, aldeias vizinhas, pedidos de ajuda
                        (E atende) e as notícias da manhã

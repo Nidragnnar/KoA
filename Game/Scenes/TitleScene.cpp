@@ -171,13 +171,14 @@ void TitleScene::renderizar(float) {
     r.quad(luz_.textura(), cam_.canto(), cam_.vista, {0, 1, 1, 0});
     r.definirMistura(ke::Mistura::Normal);
     r.terminar();
+    ctx_.app.tela().aplicarCor(grade(), tempo_);
 
     r.comecar(glm::ortho(0.0f, 640.0f, 360.0f, 0.0f, -1.0f, 1.0f));
     r.retangulo({0, 0}, {640, 360}, {0.03f, 0.03f, 0.04f, 0.25f});
     for (int i = 0; i < 60; ++i) r.retangulo({0, 300.0f + i}, {640, 1}, {0.02f, 0.02f, 0.03f, i / 60.0f * 0.8f});
     const float brilho = 0.85f + 0.15f * std::sin(tempo_ * 1.5f);
-    f.desenharCentralizado(r, "KINGDOM OF ASHES", {320, 80}, {cor::ouro.r * brilho, cor::ouro.g * brilho, cor::ouro.b * brilho, 1}, true, 3);
-    f.desenharCentralizado(r, "The Last Crown", {320, 112}, cor::texto, true, 2);
+    f.desenharCentralizado(r, "KINGDOM OF ASHES", {320, 80}, {cor::ouro.r * brilho, cor::ouro.g * brilho, cor::ouro.b * brilho, 1}, true, 6);
+    f.desenharCentralizado(r, "The Last Crown", {320, 112}, cor::texto, true, 3);
     f.desenharCentralizado(r, "— O último herdeiro retorna às terras das cinzas —", {320, 136}, cor::apagado);
 
     // Uma camada por vez: opções/controles, espaços de save ou o menu principal
@@ -194,14 +195,14 @@ void TitleScene::renderizar(float) {
                 r.retangulo({250, y - 8}, {140, 16}, {0.45f, 0.36f, 0.22f, 0.45f});
                 r.contorno({250, y - 8}, {140, 16}, cor::borda);
             }
-            f.desenharCentralizado(r, ops[i], {320, y}, s ? cor::ouro : cor::texto);
+            f.desenharCentralizado(r, ops[i], {320, y}, s ? cor::ouro : cor::texto, true, 2);
         }
     } else {
         const glm::vec2 p{150, 170}, s{340, 130};
         desenharPainel(r, p, s);
         cliques_.area(p, s, Cliques::PAINEL);
-        f.desenharCentralizado(r, slots_ == Slots::Novo ? "Novo jogo: escolha um espaço" : "Carregar: escolha um espaço", {320, p.y + 12},
-                               cor::ouro);
+        f.desenharCentralizado(r, slots_ == Slots::Novo ? "Novo jogo: escolha um espaço" : "Carregar: escolha um espaço", {320, p.y + 13},
+                               cor::ouro, true, 2);
         for (int i = 0; i < 3; ++i) {
             const float y = p.y + 32 + i * 28.0f;
             const bool sel = i == selSlot_;
@@ -212,17 +213,14 @@ void TitleScene::renderizar(float) {
             f.desenhar(r, rs.existe ? rs.texto : "Vazio", {p.x + 96, y}, rs.existe ? cor::texto : cor::apagado);
             if (rs.existe) f.desenhar(r, rs.data, {p.x + 96, y + 10}, cor::apagado);
         }
-        const std::string dica = confirmarSubstituir_ ? "Este espaço tem um jogo salvo. E ou clique de novo para substituir."
-                                                      : "W/S ou mouse escolher   E ou clique confirmar   Esc voltar";
-        const float ld = static_cast<float>(f.largura(dica));
-        r.retangulo({320 - ld / 2 - 6, p.y + s.y + 4}, {ld + 12, 12}, {0.03f, 0.03f, 0.04f, 0.8f});
-        f.desenharCentralizado(r, dica, {320, p.y + s.y + 10}, confirmarSubstituir_ ? cor::ruim : cor::apagado);
+        if (confirmarSubstituir_)
+            f.desenharCentralizado(r, "Este espaço tem um jogo salvo. E ou clique de novo para substituir.", {320, p.y + s.y + 11}, cor::ruim);
+        else desenharRodape(r, f, "W/S escolher   E confirmar   Esc voltar", {320, p.y + s.y + 14}, true);
     }
     if (!erro_.empty()) f.desenharCentralizado(r, erro_, {320, 318}, cor::ruim);
     f.desenhar(r, std::string("v") + VERSAO_JOGO, {6, 348}, cor::apagado);
     if (menu) {
-        const std::string ajuda = "W/S ou mouse escolher   Enter ou clique confirmar";
-        f.desenhar(r, ajuda, {634.0f - f.largura(ajuda), 348}, cor::apagado);
+        desenharRodape(r, f, "W/S escolher   Enter confirmar", {560, 349});
     }
     r.terminar();
 }
