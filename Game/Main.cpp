@@ -1,9 +1,12 @@
 // Kingdom of Ashes: The Last Crown — protótipo 0.1 "The Forgotten Kingdom"
 // Argumentos: --saves <pasta>   usa outra pasta de saves (testes não mexem nos saves do jogador)
 //             --roteiro <pasta> joga sozinho o caminho do protótipo, tira capturas e confere tudo
+//             --medir <segundos> abre o primeiro save na praça, às 10h, e mede o custo de cada quadro (veja kingdom.log)
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
 
+#include <algorithm>
+#include <cstdlib>
 #include <string>
 
 #include <stb_image.h>
@@ -13,6 +16,7 @@
 #include "Game/App/Contexto.h"
 #include "Game/Demo/Roteiro.h"
 #include "Game/Scenes/TitleScene.h"
+#include "Game/Scenes/WorldScene.h"
 
 namespace {
 
@@ -41,14 +45,16 @@ std::filesystem::path pastaUsuario() {
 
 int main(int argc, char* argv[]) {
     std::filesystem::path pastaSaves, pastaRoteiro;
+    double medir = 0.0;
     for (int i = 1; i + 1 < argc; ++i) {
         const std::string a = argv[i];
         if (a == "--saves") pastaSaves = std::filesystem::path(reinterpret_cast<const char8_t*>(argv[++i]));
         else if (a == "--roteiro") pastaRoteiro = std::filesystem::path(reinterpret_cast<const char8_t*>(argv[++i]));
+        else if (a == "--medir") medir = std::atof(argv[++i]);
     }
     const std::filesystem::path usuario = pastaUsuario();
     if (pastaSaves.empty()) pastaSaves = usuario / "Saves";
-    ke::log::init((pastaRoteiro.empty() ? usuario : pastaRoteiro) / "kingdom.log");
+    ke::log::init((!pastaRoteiro.empty() ? pastaRoteiro : medir > 0.0 ? pastaSaves : usuario) / "kingdom.log");
 
     ke::AppConfig cfg;
     cfg.titulo = "Kingdom of Ashes: The Last Crown";
@@ -94,7 +100,18 @@ int main(int argc, char* argv[]) {
         app.input().ignorarMouseReal(true);  // a pessoa mexendo no mouse não muda o teste
     }
 
-    app.cenas().trocar(std::make_unique<koa::TitleScene>(ctx));
+    if (medir > 0.0) {
+        auto dadosSave = ctx.saves->carregar(ctx.slot);
+        if (!dadosSave) return 1;
+        auto cena = std::make_unique<koa::WorldScene>(ctx, std::move(dadosSave));
+        cena->mundo().jogador.pos = {31.0f * 16, 21.0f * 16};
+        cena->mundo().relogio.minutos = 10 * 60;
+        app.input().ignorarMouseReal(true);
+        app.cenas().trocar(std::move(cena));
+        app.medir(medir);
+    } else {
+        app.cenas().trocar(std::make_unique<koa::TitleScene>(ctx));
+    }
     app.executar();
     ke::log::info("encerrado (código {})", ctx.codigoSaida);
     return ctx.codigoSaida;

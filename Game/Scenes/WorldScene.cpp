@@ -1374,7 +1374,8 @@ void WorldScene::efeitosAmbiente(float dt) {
         }
     }
     // O dragão da Alta Fantasia cruza o céu de vez em quando
-    if (era >= 2.9f) {
+    if (!mundo_.aCeuAberto()) dragaoAtivo_ = false;  // 1.29.1: nas minas, na cripta e na Torre não há céu
+    else if (era >= 2.9f) {
         if (!dragaoAtivo_) {
             proximoDragao_ -= dt;
             if (proximoDragao_ <= 0.0f) {

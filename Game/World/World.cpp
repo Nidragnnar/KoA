@@ -76,6 +76,7 @@ InfoRegiao World::lerInfoRegiao(const std::string& id, const nlohmann::json& j) 
     info.hostil = j.value("hostil", false);
     info.curaComEra = j.value("cura_com_era", false);
     info.subterranea = j.value("subterranea", false);
+    info.coberta = j.value("coberta", false);
     info.estilo = j.value("estilo", "");
     if (j.contains("luz_tochas")) info.luzTochas = {j["luz_tochas"][0].get<float>(), j["luz_tochas"][1].get<float>(), j["luz_tochas"][2].get<float>()};
     for (const auto& s : j.value("saidas", nlohmann::json::array())) {

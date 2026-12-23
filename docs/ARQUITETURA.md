@@ -362,3 +362,16 @@ Os quatro estágios do plano casam com as quatro eras que o jogo já tinha (a co
 - **Luzes das obras nos dados:** `luzes` em `Data/Buildings/construcoes.json` dá, por nível, os pontos do sprite que brilham à noite (janelas, a fornalha da forja, o cristal da torre). Substitui as posições fixas do código e o campo `janelas`. As bandeiras do castelo (`bandeirasCastelo`) foram realinhadas à arte nova.
 - **Teste:** `Estilos.ChaosEmBlocoELuzesDentroDasObras` confere os 16 pedaços de cada chão em toda era e se as luzes caem dentro do sprite.
 - **Continuam procedurais:** brasões, panos e símbolos (são máscaras que recebem as cores da linhagem), os estandartes e o mastro (o pano se encaixa neles por código), a luz e a sombra.
+
+## Medir o desempenho (versão 1.29.1)
+
+- **`KingdomOfAshes.exe --medir <segundos> --saves <cópia da pasta de saves>`** abre o primeiro save na praça às 10h, desliga a sincronia vertical, espera 2 s e escreve no `kingdom.log` (na pasta dos saves) quantos ms por quadro vão para a lógica, o desenho e a troca de tela. Para comparar versões, rode as duas alternadas, com o mesmo save: a carga do computador muda de uma hora para outra.
+- **Medida de 22/12/2026** (o save do fim do roteiro, 3 rodadas alternadas de cada versão):
+
+| Compilação | 1.28 | 1.29 |
+|---|---|---|
+| Release (o que vai no pacote) | 2131 a 2140 FPS | 2078 a 2150 FPS |
+| Debug (sem otimização) | 79 a 80 FPS | 80 FPS |
+
+- A arte da 1.29 não tem custo mensurável. As falhas da checagem de 100 FPS desde a 1.21 foram medidas em Debug, com outros programas abertos. A checagem do roteiro agora só cobra os 100 em Release (`roteiro.ps1 -Release`); em Debug o número fica anotado no relatório.
+- **Dragão:** só cruza o céu onde há céu (`World::aCeuAberto`): não aparece em região `subterranea` nem `coberta` (a Torre do Selo).

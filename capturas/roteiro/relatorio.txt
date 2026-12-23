@@ -329,6 +329,7 @@ captura: 52_golem
 captura: 53_escolha_golem
 [OK] E decide: o golem é purificado
 [OK] as Minas Arcanas ganham o Guardião de Cristal
+[OK] o dragão não voa dentro das minas
 captura: 54_minas_arcanas
 [OK] R mostra as duas terras
 captura: 55_terras_do_reino
@@ -427,7 +428,7 @@ captura: 88_mensagens
 [OK] 41 pessoas com nome; 16 andando pela vila, cada uma com a sua ficha
 [OK] hoje chove (a horta foi regada pela chuva)
 captura: 89_chuva
-[FALHOU] 75 quadros por segundo com 46 pessoas e chuva
+[OK] 120 quadros por segundo com 46 pessoas e chuva
 [OK] E perto de uma aldeã abre a ficha dela
 captura: 90_ficha
 [OK] P abre a lista do povo
@@ -503,4 +504,4 @@ captura: 111_coroa_epilogo
 [OK] o vilarejo da Coroa Eterna usa a arte própria (1.20)
 captura: 112_coroa_vilarejo
 captura: 114_coroa_dia
-RESULTADO: 1 falha(s)
+RESULTADO: 0 falha(s)

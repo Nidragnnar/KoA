@@ -101,6 +101,7 @@ A 1.28 dobrou a escala da arte: a tela interna passou a 1280×720 e a arte nova 
 entra com o dobro de detalhe, sem mudar mapa, colisão nem saves.
 A 1.29 refez a arte quase toda em 2x no Higgsfield: casas, castelo, muralha e obras de frente, objetos, natureza, pessoas, animais,
 criaturas, chefes, ícones e os chãos do vilarejo, do Pântano, da Torre e da Coroa Eterna, agora com pedras e tijolos contínuos.
+A 1.29.1 trouxe o modo `--medir` (custo de cada quadro), levou a meta de 100 quadros por segundo para o jogo otimizado e tirou o dragão dos lugares fechados.
 
 As 8 fases do plano de arquitetura da 1.0 estão feitas:
 

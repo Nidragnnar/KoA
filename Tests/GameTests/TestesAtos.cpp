@@ -177,6 +177,16 @@ TEST(Atos, EstiloVisualDasRegioes) {
     }
 }
 
+// 1.29.1: o dragão da Alta Fantasia só cruza o céu onde há céu
+TEST(Estilos, CeuAbertoSoForaDosLugaresFechados) {
+    World w = vilarejo();
+    EXPECT_TRUE(w.aCeuAberto());
+    for (const auto& [regiao, ceu] : std::map<std::string, bool>{{"floresta", true}, {"pantano", true}, {"cripta", false}, {"minas", false}, {"torre", false}}) {
+        w.entrarRegiao(regiao, {10, 10}, Direcao::Baixo);
+        EXPECT_EQ(w.aCeuAberto(), ceu) << regiao;
+    }
+}
+
 // 1.29: os 16 pedaços de cada chão existem (o bloco emenda de um tile para o outro) e as luzes das obras caem dentro do sprite do nível
 TEST(Estilos, ChaosEmBlocoELuzesDentroDasObras) {
     const auto texto = ke::fs::lerTexto(std::filesystem::path(PASTA_DATA).parent_path() / "Assets/Sprites/atlas.json");

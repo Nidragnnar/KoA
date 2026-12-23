@@ -46,6 +46,7 @@ public:
     bool pausado() const { return aberto(Painel::Pausa); }
     const std::optional<Conversa>& conversa() const { return conversa_; }
     bool emTransicao() const { return transicao_ >= 0.0f; }
+    bool dragaoNoCeu() const { return dragaoAtivo_; }
     bool salvar();
     void esperarGravacao() { verificarGravacao(true); }  // o save no disco fica completo (o roteiro e a troca de cena usam)
     // Fase 5 (o roteiro de teste consulta)

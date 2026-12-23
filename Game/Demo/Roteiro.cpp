@@ -940,6 +940,7 @@ void Roteiro::noMundo(WorldScene& cena) {
                 w.jogador.dir = Direcao::Cima;
             }
             if (quadro_ == 260) {
+                verificar(!cena.dragaoNoCeu(), "o dragão não voa dentro das minas");
                 capturar("54_minas_arcanas");
                 proxima();
             }
@@ -1529,8 +1530,13 @@ void Roteiro::noMundo(WorldScene& cena) {
                 capturar("89_chuva");
             }
             if (quadro_ == 640) {  // 600 quadros de chuva com o vilarejo cheio
-                verificar(ctx_.app.fps() >= 100.0, std::format("{:.0f} quadros por segundo com {} pessoas e chuva", ctx_.app.fps(), w.estado.populacao));
-                // Uma aldeã num lugar livre, parada para conversar
+                // 1.29.1: a meta de 100 vale para o jogo otimizado (o que vai no pacote); em Debug o número só fica anotado
+                const std::string medida = std::format("{:.0f} quadros por segundo com {} pessoas e chuva", ctx_.app.fps(), w.estado.populacao);
+#ifdef NDEBUG
+                verificar(ctx_.app.fps() >= 100.0, medida);
+#else
+                relatorio_.push_back("medida (Debug, sem meta): " + medida);
+#endif                // Uma aldeã num lugar livre, parada para conversar
                 if (auto vista = w.reg.view<Posicao, Aldeao>(); vista.begin() != vista.end()) {
                     const entt::entity e = *vista.begin();
                     Posicao& p = vista.get<Posicao>(e);

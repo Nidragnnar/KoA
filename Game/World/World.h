@@ -116,6 +116,7 @@ struct InfoRegiao {
     std::vector<std::pair<std::string, glm::ivec2>> spawns;  // inimigos (renascem a cada manhã)
     bool curaComEra = false;        // a floresta clareia conforme o reino prospera
     bool subterranea = false;       // fase 18: o tempo (chuva, neve, neblina) não chega lá
+    bool coberta = false;           // 1.29.1: tem teto (a Torre do Selo): nada cruza o céu
     VidaRegiaoDef vida;             // fase 11: corrupção, segurança, prosperidade e transformações
     std::string estilo;             // 1.20: prefixo da arte própria ("pantano" usa pantano_terreno_0_0, pantano_arvore_morta_0...)
     glm::vec3 luzTochas{1.0f, 0.6f, 0.3f};  // 1.20: cor da luz das tochas (violeta na Torre do Selo)
@@ -170,6 +171,7 @@ public:
         return false;
     }
     const InfoRegiao& infoAtual() const { return regioes.at(regiaoAtual); }
+    bool aCeuAberto() const { return !infoAtual().subterranea && !infoAtual().coberta; }  // o dragão só passa onde há céu
     void entrarRegiao(const std::string& id, glm::ivec2 chegada, Direcao dir);
     float escuridao() const;      // relógio + escuridão mínima da região
     glm::vec3 luzAmbiente() const;

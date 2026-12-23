@@ -42,6 +42,11 @@ void Application::pedirCaptura(const std::filesystem::path& arquivo, std::functi
     aposCaptura_ = std::move(aoTerminar);
 }
 
+void Application::medir(double segundos) {
+    SDL_GL_SetSwapInterval(0);
+    medirPor_ = segundos;
+}
+
 void Application::executar() {
     uint64_t anterior = SDL_GetPerformanceCounter();
     const double freq = static_cast<double>(SDL_GetPerformanceFrequency());
@@ -50,6 +55,10 @@ void Application::executar() {
     // Desempenho no log a cada 10 s: FPS e tempo de CPU por quadro (sem a espera da sincronia vertical)
     double acumLog = 0.0, cpuSoma = 0.0, cpuPior = 0.0;
     int quadrosLog = 0;
+    // --medir: depois de 2 s de aquecimento, soma o tempo da lógica, do desenho e da apresentação
+    double medido = -2.0, somaLogica = 0.0, somaDesenho = 0.0, somaTroca = 0.0;
+    int quadrosMedidos = 0, passosMedidos = 0;
+    auto ms = [&](uint64_t de, uint64_t ate) { return static_cast<double>(ate - de) / freq * 1000.0; };
 
     while (rodando_) {
         cenas_.aplicarTroca();
@@ -89,6 +98,7 @@ void Application::executar() {
             input_.fimDoPasso();
         }
 
+        const uint64_t t1 = SDL_GetPerformanceCounter();
         tela_.comecar();
         cena->renderizar(static_cast<float>(passo_.alfa()));
         const glm::ivec2 tam = janela_.tamanhoPixels();
@@ -115,7 +125,25 @@ void Application::executar() {
             acumLog = cpuSoma = cpuPior = 0.0;
             quadrosLog = 0;
         }
+        const uint64_t t2 = SDL_GetPerformanceCounter();
         janela_.trocarBuffers();
+        if (medirPor_ > 0.0) {
+            const uint64_t t3 = SDL_GetPerformanceCounter();
+            medido += ms(agora, t3) / 1000.0;
+            if (medido > 0.0) {
+                somaLogica += ms(agora, t1);
+                somaDesenho += ms(t1, t2);
+                somaTroca += ms(t2, t3);
+                ++quadrosMedidos;
+                passosMedidos += passos;
+            }
+            if (medido >= medirPor_) {
+                log::info("medida: {:.1f} FPS | por quadro: lógica {:.2f} ms, desenho {:.2f} ms, troca {:.2f} ms | {:.2f} ms por passo de lógica | {} chamadas de desenho",
+                          quadrosMedidos / medido, somaLogica / quadrosMedidos, somaDesenho / quadrosMedidos, somaTroca / quadrosMedidos,
+                          somaLogica / std::max(1, passosMedidos), renderer_.chamadasDesenho());
+                rodando_ = false;
+            }
+        }
     }
 }
 

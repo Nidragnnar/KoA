@@ -34,6 +34,8 @@ public:
     bool iniciar();
     void executar();
     void parar() { rodando_ = false; }
+    // Mede o custo de cada quadro por alguns segundos, sem a sincronia vertical, escreve no log e encerra (--medir)
+    void medir(double segundos);
 
     Window& janela() { return janela_; }
     Input& input() { return input_; }
@@ -69,6 +71,7 @@ private:
     AudioDevice audio_;
     FixedTimestep passo_;
     bool rodando_ = false;
+    double medirPor_ = 0.0;
     double tempo_ = 0.0, fps_ = 0.0;
     std::filesystem::path capturaPendente_;
     std::function<void()> aposCaptura_;
