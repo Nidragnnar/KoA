@@ -168,10 +168,10 @@
         { "nivel": 1, "nome": "Ruínas do Castelo", "descricao": "Torres partidas e um portão desabado. Ninguém mora aqui desde a Queda." },
         { "nivel": 2, "nome": "Torre de Menagem", "descricao": "A torre principal de pé, o portão de novo no lugar e o estandarte da linhagem no alto.",
           "custo": { "madeira": 80, "pedra": 150, "ouro": 100 }, "efeitos": { "seguranca": 4, "felicidade": 3 } },
-        { "nivel": 3, "nome": "Salão Real", "descricao": "Muralhas inteiras, telhados novos e um salão onde o herdeiro recebe o povo.",
+        { "nivel": 3, "nome": "Salão Real", "descricao": "Muralhas inteiras, telhados novos e um salão onde quem reina recebe o povo.",
           "requer": "era:2", "requer_texto": "Precisa do Reino Renascido (a terceira era).",
           "custo": { "madeira": 120, "pedra": 250, "ouro": 250, "cristal": 8 }, "efeitos": { "seguranca": 6, "felicidade": 6, "ouro_dia": 4 } },
-        { "nivel": 4, "nome": "Castelo Real", "descricao": "Pedra branca, torres com cúpulas azuis e bandeiras em todas elas. Valdren tem um rei de novo.",
+        { "nivel": 4, "nome": "Castelo Real", "descricao": "Pedra branca, torres com cúpulas azuis e bandeiras em todas elas. Valdren tem uma coroa de novo.",
           "requer": "era:3", "requer_texto": "Precisa da Alta Fantasia (a última era).",
           "custo": { "madeira": 200, "pedra": 400, "ouro": 500, "cristal": 20 }, "efeitos": { "seguranca": 10, "felicidade": 10, "ouro_dia": 10 } }
       ]
@@ -197,7 +197,7 @@
       "id": "estatua", "aparencia": "estatua", "tamanho": [2, 2], "construivel": true, "limite": 1, "monumento": true, "funcao": "estatua",
       "requer": "chefe_cavaleiro_caido", "requer_texto": "Derrote o Cavaleiro Caído primeiro.",
       "niveis": [
-        { "nivel": 1, "nome": "Estátua do Herdeiro", "descricao": "O herdeiro em pedra, olhando para a estrada leste.",
+        { "nivel": 1, "nome": "Estátua Real", "descricao": "Quem reina, em pedra, olhando para a estrada leste.",
           "custo": { "pedra": 45, "ouro": 40 }, "efeitos": { "felicidade": 6, "seguranca": 2 } }
       ]
     }

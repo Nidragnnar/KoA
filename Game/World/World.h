@@ -199,6 +199,9 @@ public:
     // Registra um acontecimento (uma vez só); se ele tiver página, entra nas Crônicas. true = era novo
     bool marcar(const std::string& marco, const std::string& nome = "", bool silencioso = false);
     const TituloDef& titulo() const;  // o mais alto conquistado
+    const std::string& nomeTitulo() const { return titulo().nomeDe(herdeira()); }  // 1.31.1: na forma de quem reina
+    std::string concorda(const std::string& texto) const;                           // "{o herdeiro|a herdeira}" na forma de quem reina
+    bool mulher(const Membro& m) const;                                             // da família: o morador, a facção ou o nome
     int pistasEncontradas() const;
     int pistasDoAto(int ato) const;  // 1.17
     int totalDoAto(int ato) const;

@@ -9,6 +9,7 @@
 
 #include "Engine/Platform/FileSystem.h"
 #include "Engine/World/Pathfinding.h"
+#include "Game/Data/Genero.h"
 #include "Game/Exploration/Components.h"
 #include "Game/World/World.h"
 

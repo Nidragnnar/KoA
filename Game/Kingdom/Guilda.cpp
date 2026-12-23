@@ -112,6 +112,7 @@ bool lerGuilda(const nlohmann::json& j, DadosGuilda& d, std::string* erro) {
             a.descricao = ja.value("descricao", "");
             a.forca = ja.value("forca", 1);
             a.especialidade = ja.value("especialidade", "");
+            a.feminino = ja.value("feminino", false);
             d.aventureiros.push_back(std::move(a));
         }
         for (const auto& jr : j.at("reliquias")) {

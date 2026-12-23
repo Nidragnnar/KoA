@@ -57,6 +57,7 @@ bool lerLore(const nlohmann::json& jc, const nlohmann::json& jt, const nlohmann:
             TituloDef d;
             d.id = t.at("id").get<std::string>();
             d.nome = t.at("nome").get<std::string>();
+            d.nomeF = t.value("nome_f", "");
             d.descricao = t.value("descricao", "");
             const nlohmann::json r = t.value("requer", nlohmann::json::object());
             d.requer.marcos = r.value("marcos", std::vector<std::string>{});

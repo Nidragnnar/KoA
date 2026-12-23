@@ -228,8 +228,8 @@ void World::resolverHordaSemHeroi(const std::string& motivo) {
     const ResultadoHorda r = resolverSemHeroi(defesaDoReino(), forca * 6, portaoVida);
     portaoVida = std::max(0, portaoVida - r.danoPortao);
     for (int k = 0; k < r.invasores; ++k) saquear(glm::vec2(dd.praca) * static_cast<float>(LADO));
-    const char* onde = motivo == "longe" || motivo == "saiu" ? "Com o herdeiro longe, a horda atacou o portão leste."
-                                                             : "A horda atacou o portão leste enquanto o herdeiro dormia.";
+    const std::string onde = concorda(motivo == "longe" || motivo == "saiu" ? "Com {o herdeiro|a herdeira} longe, a horda atacou o portão leste."
+                                                             : "A horda atacou o portão leste enquanto {o herdeiro|a herdeira} dormia.");
     notasDefesa.push_back(r.vitoria ? std::string(onde) + " As defesas seguraram sozinhas."
                                     : std::format("{} As defesas não bastaram: {} criatura{} saqueou a praça.", onde, saquesNaBatalha_,
                                                   saquesNaBatalha_ > 1 ? "s" : ""));

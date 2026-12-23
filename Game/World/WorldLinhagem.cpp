@@ -26,7 +26,18 @@ const Membro& World::herdeiro() const {
     return m ? *m : vazio;
 }
 
-bool World::herdeira() const { return dados_ && dados().povo.femininos.contains(herdeiro().nome); }
+bool World::herdeira() const { return dados_ && mulher(herdeiro()); }
+
+bool World::mulher(const Membro& m) const {
+    if (!m.npc.empty()) return dados().npcs.contains(m.npc) && dados().npcs.at(m.npc).feminino;
+    if (!m.faccao.empty()) {
+        const ConjugeDef* c = dados().linhagem.conjuge(m.faccao);
+        return c && c->feminino;
+    }
+    return dados().povo.mulher(m.nome);
+}
+
+std::string World::concorda(const std::string& texto) const { return concordar(texto, herdeira()); }
 
 EfeitosTracos World::efeitosHerdeiro() const { return dados_ ? efeitosDe(dados().linhagem, herdeiro().tracos) : EfeitosTracos{}; }
 
@@ -53,7 +64,7 @@ std::string World::podeCasar(const std::string& id) const {
     const DadosLinhagem& d = dados().linhagem;
     const ConjugeDef* c = d.conjuge(id);
     if (!c) return "Ninguém com esse nome.";
-    if (const Membro* atual = linhagem.membro(herdeiro().conjuge); atual && atual->vivo) return "O herdeiro já tem cônjuge.";
+    if (const Membro* atual = linhagem.membro(herdeiro().conjuge); atual && atual->vivo) return concorda("{O herdeiro|A herdeira} já tem cônjuge.");
     if (std::ranges::any_of(linhagem.membros, [&](const Membro& m) { return !c->npc.empty() ? m.npc == c->npc : m.faccao == c->faccao; }))
         return "Já faz parte da família.";
     if (!c->npc.empty()) {
@@ -117,8 +128,8 @@ bool World::definirTutor(int filho, const std::string& cargo) {
 std::string World::podeSuceder(int filho) const {
     const Membro* m = linhagem.membro(filho);
     if (!m || !m->vivo) return "Ninguém com esse nome.";
-    if (m->genitor != linhagem.atual && m->outroGenitor != linhagem.atual) return "Só um filho de quem reina herda a coroa.";
-    if (!m->adulto) return std::format("Ainda é criança (adulto em {} dias).", std::max(0, m->nasceu + dados().linhagem.maioridade - relogio.dia));
+    if (m->genitor != linhagem.atual && m->outroGenitor != linhagem.atual) return "Só filho ou filha de quem reina herda a coroa.";
+    if (!m->adulto) return std::format("Ainda é criança ({} em {} dias).", mulher(*m) ? "adulta" : "adulto", std::max(0, m->nasceu + dados().linhagem.maioridade - relogio.dia));
     return "";
 }
 
@@ -169,7 +180,7 @@ bool World::passarCoroa(int filho, bool natural) {
     jogador.vida = jogador.vidaMax;
     const std::string texto = std::format("{} {} depois de {} ano{} de reinado. {} anos se passaram: {} é {} de Valdren ({}).", antigo.nome,
                                           natural ? "morreu em paz" : "passou a coroa", anosReinou, anosReinou == 1 ? "" : "s", d.saltoAnos, novo.nome,
-                                          linhagem.reinado == 2 ? "a segunda geração" : herdeira() ? "a nova herdeira" : "o novo herdeiro", textoTracos(d, novo.tracos));
+                                          linhagem.reinado == 2 ? "a segunda geração" : herdeira() ? "a nova herdeira" : "o novo herdeiro", textoTracos(d, novo.tracos, herdeira()));
     ultimoRelatorio.notas.push_back(texto);
     eventos_.push_back({EventoJogo::Tipo::Aviso, jogador.pos, "bom", "", 0, texto});
     ultimoRelatorio.cena = "coroacao";
@@ -198,7 +209,7 @@ void World::noiteDaLinhagem(std::vector<std::string>& notas) {
             f.reinado = linhagem.reinado;
             f.adulto = false;
             notas.push_back(std::format("Nasceu {}, {} de {} e {}. Escolha um tutor no conselho (Y: a família).", f.nome,
-                                        dados().povo.femininos.contains(f.nome) ? "filha" : "filho", h.nome, c->nome));
+                                        mulher(f) ? "filha" : "filho", h.nome, c->nome));
             ultimoRelatorio.cena = "nascimento";
             const std::string nome = f.nome;
             const int id = f.id;
@@ -224,7 +235,7 @@ void World::noiteDaLinhagem(std::vector<std::string>& notas) {
         m.tracos = tracosDaMaioridade(d, g1 ? g1->tracos : std::vector<std::string>{}, g2 ? g2->tracos : std::vector<std::string>{}, doTutor,
                                       misturar(sementeBase_, static_cast<uint32_t>(m.id) * 7919u));
         m.adulto = true;
-        notas.push_back(std::format("{} chegou à maioridade: {}.", m.nome, textoTracos(d, m.tracos)));
+        notas.push_back(std::format("{} chegou à maioridade: {}.", m.nome, textoTracos(d, m.tracos, mulher(m))));
         marcar(std::format("maioridade:{}", m.id), m.nome);
     }
     // Velhice: um aviso; no fim, a coroa passa sozinha para o filho adulto mais velho

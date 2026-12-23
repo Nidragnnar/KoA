@@ -17,7 +17,7 @@
       ]
     },
     {
-      "id": "edda", "nome": "Edda", "profissao": "Taverneira",
+      "id": "edda", "nome": "Edda", "feminino": true, "profissao": "Taverneira",
       "personalidade": "Calorosa, fofoqueira, ri alto.",
       "casa": "casa_edda",
       "gosta": ["trigo", "flores"], "odeia": ["ossos"],
@@ -33,7 +33,7 @@
       ]
     },
     {
-      "id": "maelis", "nome": "Irmã Maelis", "profissao": "Guardiã dos Túmulos",
+      "id": "maelis", "nome": "Irmã Maelis", "feminino": true, "profissao": "Guardiã dos Túmulos",
       "personalidade": "Serena, guarda segredos antigos.",
       "casa": "casa_maelis",
       "gosta": ["flores", "cristais"], "odeia": ["essência sombria"],
@@ -66,7 +66,7 @@
       ]
     },
     {
-      "id": "tilda", "nome": "Tilda", "profissao": "Camponesa",
+      "id": "tilda", "nome": "Tilda", "feminino": true, "profissao": "Camponesa",
       "personalidade": "Prática, fala pouco, sabe tudo de terra.",
       "casa": "casa_tilda",
       "gosta": ["nabos", "cogumelos"], "odeia": ["cristais"],

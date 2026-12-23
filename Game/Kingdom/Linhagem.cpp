@@ -51,6 +51,7 @@ bool lerLinhagem(const nlohmann::json& j, DadosLinhagem& d, std::string* erro) {
             TracoLinhagem x;
             x.id = t.at("id").get<std::string>();
             x.nome = t.value("nome", x.id);
+            x.nomeF = t.value("nome_f", "");
             x.descricao = t.value("descricao", "");
             x.ruim = t.value("ruim", false);
             x.efeitos = {t.value("vida", 0), t.value("dano", 0), t.value("expedicao", 0), t.value("descobrir", 0),
@@ -58,7 +59,8 @@ bool lerLinhagem(const nlohmann::json& j, DadosLinhagem& d, std::string* erro) {
             d.tracos.push_back(std::move(x));
         }
         for (const auto& c : j.at("conjuges"))
-            d.conjuges.push_back({c.value("npc", ""), c.value("faccao", ""), c.value("nome", ""), c.at("traco").get<std::string>(), c.value("dote", Custo{})});
+            d.conjuges.push_back({c.value("npc", ""), c.value("faccao", ""), c.value("nome", ""), c.at("traco").get<std::string>(), c.value("dote", Custo{}),
+                                  c.value("feminino", false)});
         d.tutores = j.value("tutores", std::map<std::string, std::string>{});
         for (const auto& r : j.value("reacoes_traco", nlohmann::json::array()))
             for (const auto& [k, v] : r.items())
@@ -127,11 +129,11 @@ std::vector<std::string> tracosDaMaioridade(const DadosLinhagem& d, const std::v
     return v;
 }
 
-std::string textoTracos(const DadosLinhagem& d, const std::vector<std::string>& tracos) {
+std::string textoTracos(const DadosLinhagem& d, const std::vector<std::string>& tracos, bool mulher) {
     std::string s;
     for (const auto& t : tracos) {
         const TracoLinhagem* x = d.traco(t);
-        s += (s.empty() ? "" : ", ") + (x ? x->nome : t);
+        s += (s.empty() ? "" : ", ") + (x ? x->nomeDe(mulher) : t);
     }
     return s.empty() ? "sem traços ainda" : s;
 }

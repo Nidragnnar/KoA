@@ -1,19 +1,19 @@
 {
-  "_como_funciona": "Para cada morador vale a PRIMEIRA entrada cujas condições batem (de cima para baixo). Condições: primeiro_encontro, ja_falou_hoje, periodo (manha/tarde/noite), estacao (primavera/verao/outono/inverno), casa_nivel_min, afinidade_min, era_min, marco (só depois do acontecimento), sem_marco (só antes), pistas_min (fragmentos da Queda achados), festival (na hora da festa), evento (acontecimento do dia: lua_sangue, aurora, meteoros). 'uma_vez': a entrada vira lembrança e não se repete. {titulo} vira o título atual do herdeiro.",
+  "_como_funciona": "Para cada morador vale a PRIMEIRA entrada cujas condições batem (de cima para baixo). Condições: primeiro_encontro, ja_falou_hoje, periodo (manha/tarde/noite), estacao (primavera/verao/outono/inverno), casa_nivel_min, afinidade_min, era_min, marco (só depois do acontecimento), sem_marco (só antes), pistas_min (fragmentos da Queda achados), festival (na hora da festa), evento (acontecimento do dia: lua_sangue, aurora, meteoros). 'uma_vez': a entrada vira lembrança e não se repete. {titulo} vira o título de quem reina; '{o herdeiro|a herdeira}' escolhe a forma.",
   "dialogos": {
     "bram": [
       { "id": "bram_final", "uma_vez": true, "se": { "marco": "misterio:terceiro_ato" }, "falas": [
-        "Ouvi dizer que você subiu a Torre e desceu inteiro. Isso merece uma caneca.",
+        "Ouvi dizer que você subiu a Torre e desceu {inteiro|inteira}. Isso merece uma caneca.",
         "Não me conte o que fez com a Chama. Prefiro ver nos olhos do povo amanhã."] },      { "id": "bram_casou", "uma_vez": true, "se": { "marco": "casou" }, "falas": [
-        "Casado, é? Forjei um par de alianças para o seu avô. Ainda sei fazer.",
+        "{Casado|Casada}, é? Forjei um par de alianças para o seu avô. Ainda sei fazer.",
         "Felicidades, {titulo}. E não deixe o cônjuge chegar perto da minha bigorna."] },      { "id": "bram_fama_justo", "uma_vez": true, "se": { "marco": "fama:justo" }, "falas": [
-        "Os anões de Pedra-Funda perguntaram de você. Disseram que o herdeiro de Valdren 'pesa certo'.",
+        "Os anões de Pedra-Funda perguntaram de você. Disseram que {o herdeiro|a herdeira} de Valdren 'pesa certo'.",
         "Vindo de anão, isso é quase uma declaração de amor."] },
       { "id": "bram_fama_tirano", "uma_vez": true, "se": { "marco": "fama:tirano" }, "falas": [
         "Seu pai também começou apertando o povo. Lembra como terminou?",
         "Martelo que bate demais racha a bigorna, {titulo}."] },
       { "id": "bram_conhece", "se": { "primeiro_encontro": true }, "falas": [
-        "Hm. Então o herdeiro voltou.",
+        "Hm. Então {o herdeiro|a herdeira} voltou.",
         "Espero que saiba segurar um martelo melhor do que seu pai segurou a coroa.",
         "Sou Bram. Ferreiro, quando havia ferro. Hoje só junto pregos tortos nas ruínas."] },
       { "id": "bram_casa", "uma_vez": true, "se": { "casa_nivel_min": 2 }, "falas": [
@@ -23,7 +23,7 @@
         "Festa, é? Trouxe minha caneca. Só não me peça para dançar, {titulo}.",
         "...Tá bom. Uma música. UMA."] },
       { "id": "bram_titulo", "uma_vez": true, "se": { "marco": "titulo:senhor_cinzas" }, "falas": [
-        "Senhor das Cinzas, é? O povo inventa cada coisa.",
+        "{Senhor|Senhora} das Cinzas, é? O povo inventa cada coisa.",
         "...Combina. Você tem fuligem até na sobrancelha."] },
       { "id": "bram_obras", "uma_vez": true, "se": { "marco": "cargo:obras:bram" }, "falas": [
         "Mestre das Obras. Eu. Hm.",
@@ -50,7 +50,7 @@
       { "id": "edda_filho", "uma_vez": true, "se": { "marco": "primeiro_filho" }, "falas": [
         "Um bebê no castelo! Faz quanto tempo que Valdren não ouvia choro de criança feliz?",
         "Vou guardar a melhor torta para o primeiro aniversário."] },      { "id": "edda_fama_generoso", "uma_vez": true, "se": { "marco": "fama:generoso" }, "falas": [
-        "Na taverna só se fala de você. 'O herdeiro que divide o pão', dizem.",
+        "Na taverna só se fala de você. '{O herdeiro|A herdeira} que divide o pão', dizem.",
         "Cuidado, que fama boa atrai pedinte. Mas hoje a rodada é por minha conta."] },
       { "id": "edda_fama_avarento", "uma_vez": true, "se": { "marco": "fama:avarento" }, "falas": [
         "Ouvi um viajante te chamar de 'mão de pedra'. Não gostei. Mas também não discuti.",
@@ -81,12 +81,12 @@
         "Viu o mercador na praça? Corvin. Cobra o olho da cara.",
         "Mas trouxe sal! SAL, {titulo}! A sopa nunca mais será a mesma."] },
       { "id": "edda_restaurador", "uma_vez": true, "se": { "marco": "titulo:restaurador" }, "falas": [
-        "As crianças agora brincam de 'Restaurador'. Uma é você, as outras são as casas.",
+        "As crianças agora brincam de '{Restaurador|Restauradora}'. Uma é você, as outras são as casas.",
         "Você sempre ganha."] },
       { "id": "edda_era1", "uma_vez": true, "se": { "era_min": 1 }, "falas": ["Acordei e ouvi passarinho. Passarinho! Chorei na sopa.", "As cinzas pararam de cair, você reparou?"] },
       { "id": "edda_era2", "uma_vez": true, "se": { "era_min": 2 }, "falas": ["Tem gente de outros reinos perguntando de você na estrada.", "Uma fonte na praça! Agora sim dá pra marcar encontro."] },
       { "id": "edda_era3", "uma_vez": true, "se": { "era_min": 3 }, "falas": ["Vi um DRAGÃO passar sobre a praça. Ninguém acredita em mim.", "...Majestade, você acredita em mim, né?"] },
-      { "se": { "ja_falou_hoje": true }, "falas": ["Volte mais tarde, querido. Vou estar contando histórias na fogueira."] },
+      { "se": { "ja_falou_hoje": true }, "falas": ["Volte mais tarde, {querido|querida}. Vou estar contando histórias na fogueira."] },
       { "se": { "periodo": "manha" }, "falas": ["Bom dia! Dormiu bem? Ninguém dorme bem com esse vento uivando.", "Sopa de raiz de novo. Amanhã, quem sabe, sopa de raiz com sal."] },
       { "se": { "periodo": "noite" }, "falas": ["Antes da Queda, esta praça cantava até o amanhecer.", "Hoje só o vento canta. Mas a gente ainda tem a fogueira e as histórias."] },
       { "se": { "afinidade_min": 300 }, "falas": ["Sabe que você tem o sorriso da sua mãe? Ela vinha na minha taverna escondida do rei."] },
@@ -110,7 +110,7 @@
         "Os homens de cinza andam pela praça como se fossem donos dela.",
         "Fui uma da Ordem, {titulo}. Sei o que eles querem com a Chama. Não é o mesmo que você."] },
       { "id": "maelis_conhece", "se": { "primeiro_encontro": true }, "falas": [
-        "A luz não morreu, herdeiro. Apenas dorme. Como você dormiu no exílio.",
+        "A luz não morreu, {herdeiro|herdeira}. Apenas dorme. Como você dormiu no exílio.",
         "Sou Maelis. Cuido dos túmulos e dos nomes que ninguém mais lembra.",
         "A magia sumiu na mesma noite em que a coroa caiu. Não acredito em coincidências."] },
       { "id": "maelis_casa", "uma_vez": true, "se": { "casa_nivel_min": 2 }, "falas": [
@@ -145,9 +145,9 @@
         "Cuidado, {titulo}. Há verdades que os mortos enterraram por um motivo.",
         "...Mas os vivos merecem conhecê-las. Leia tudo nas suas Crônicas (C) e pense."] },
       { "id": "maelis_era1", "uma_vez": true, "se": { "era_min": 1 }, "falas": ["A luz despertou. Fraca, mas desperta.", "Os túmulos estão em silêncio pela primeira vez em anos. Os mortos descansam."] },
-      { "id": "maelis_era2", "uma_vez": true, "se": { "era_min": 2 }, "falas": ["A terra lembra o seu nome agora, herdeiro.", "Plantei flores sobre as lápides. Elas floresceram em uma noite."] },
+      { "id": "maelis_era2", "uma_vez": true, "se": { "era_min": 2 }, "falas": ["A terra lembra o seu nome agora, {herdeiro|herdeira}.", "Plantei flores sobre as lápides. Elas floresceram em uma noite."] },
       { "id": "maelis_era3", "uma_vez": true, "se": { "era_min": 3 }, "falas": ["A magia voltou por completo. Sinto-a em cada pedra do caminho.", "Cuidado: o que é muito luminoso também projeta sombras longas."] },
-      { "se": { "ja_falou_hoje": true }, "falas": ["Que a luz guarde seus passos, herdeiro."] },
+      { "se": { "ja_falou_hoje": true }, "falas": ["Que a luz guarde seus passos, {herdeiro|herdeira}."] },
       { "se": { "periodo": "noite" }, "falas": ["À noite os túmulos sussurram. Não tenha medo: são só lembranças pedindo para não serem esquecidas."] },
       { "se": { "estacao": "outono" }, "falas": ["No outono as folhas caem sobre as lápides como se quisessem cobri-las do frio."] },
       { "se": { "afinidade_min": 300 }, "falas": ["Encontrei o nome do seu avô numa lápide quebrada. Limpei o musgo para você."] },
@@ -169,7 +169,7 @@
         "Oswin, da Guarda Real. O último dela, na verdade.",
         "Fui o último a baixar a lança. E não baixei por medo. Baixei porque não havia mais rei."] },
       { "id": "oswin_casa", "uma_vez": true, "se": { "casa_nivel_min": 2 }, "falas": [
-        "A casa do herdeiro de pé outra vez. Isso merece uma saudação.",
+        "A casa {do herdeiro|da herdeira} de pé outra vez. Isso merece uma saudação.",
         "*bate o punho no peito* Pela coroa."] },
       { "se": { "festival": true }, "falas": [
         "Estou de folga hoje. Quer dizer... de olho, mas de folga.",
@@ -204,7 +204,7 @@
       { "id": "oswin_era1", "uma_vez": true, "se": { "era_min": 1 }, "falas": ["Lampiões na estrada. Dá para vigiar sem forçar o olho.", "As criaturas da floresta estão mais quietas. Ou mais espertas."] },
       { "id": "oswin_era2", "uma_vez": true, "se": { "era_min": 2 }, "falas": ["Estandartes da coroa na muralha. Achei que morreria sem ver isso de novo."] },
       { "id": "oswin_era3", "uma_vez": true, "se": { "era_min": 3 }, "falas": ["Um dragão no céu e ninguém correu. Que tempos, majestade. Que tempos."] },
-      { "se": { "ja_falou_hoje": true }, "falas": ["Estou de vigia, majestade. Pode ir tranquilo."] },
+      { "se": { "ja_falou_hoje": true }, "falas": ["Estou de vigia, majestade. Pode ir {tranquilo|tranquila}."] },
       { "se": { "periodo": "noite" }, "falas": ["De noite, criaturas rondam a borda da floresta.", "Sem guardas, perdemos comida e gente. Um dia teremos um quartel de novo."] },
       { "se": { "afinidade_min": 300 }, "falas": ["Meu joelho não aguenta outra guerra. Mas meu juramento aguenta. Conte comigo."] },
       { "se": {}, "falas": ["Mantenha a tocha acesa e o machado por perto.", "A estrada do leste leva à floresta amaldiçoada. Ainda não é hora de ir lá."] }
@@ -217,7 +217,7 @@
         "O imposto levou metade da colheita. A outra metade, a gente esconde.",
         "...Eu não disse isso. Você não ouviu."] },
       { "id": "tilda_conhece", "se": { "primeiro_encontro": true }, "falas": [
-        "Herdeiro. Tilda. Planto o que der.",
+        "{Herdeiro|Herdeira}. Tilda. Planto o que der.",
         "A terra aqui é escura, mas não está morta. Ela só precisa de mãos."] },
       { "id": "tilda_casa", "uma_vez": true, "se": { "casa_nivel_min": 2 }, "falas": ["Casa nova. Bom. Agora falta um campo decente perto dela."] },
       { "se": { "festival": true }, "falas": ["A colheita foi boa. Trouxe nabo assado. Coma.", "Festa é bom. Amanhã a terra me espera."] },
@@ -247,20 +247,20 @@
     ],
     "corvin": [
       { "id": "corvin_anoes", "uma_vez": true, "se": { "marco": "faccao_aliada:anoes" }, "falas": [
-        "Anões de Pedra-Funda chamando você de amigo? Em trinta anos de estrada nunca vi isso.",
+        "Anões de Pedra-Funda chamando você de {amigo|amiga}? Em trinta anos de estrada nunca vi isso.",
         "Se precisar de alguém para levar a pedra deles ao mercado, sabe onde me achar. Comissão pequena. Quase."] },
       { "id": "corvin_fama_avarento", "uma_vez": true, "se": { "marco": "fama:avarento" }, "falas": [
-        "Um rei que conta moedas como mercador! Finalmente alguém que fala minha língua.",
+        "{Um rei que conta moedas como mercador|Uma rainha que conta moedas como mercadora}! Finalmente alguém que fala minha língua.",
         "Mas cuidado: o povo não é freguês. Freguês volta. Povo vai embora."] },
       { "id": "corvin_conhece", "se": { "primeiro_encontro": true }, "falas": [
-        "Ora, ora! Então é verdade: há um herdeiro em Valdren!",
+        "Ora, ora! Então é verdade: há {um herdeiro|uma herdeira} em Valdren!",
         "Corvin, mercador, ao seu dispor. A estrada leste ficou fechada por anos. Alguém a limpou, e eu sigo o ouro.",
         "Tenho grãos, pedra, tábuas... e uma ou outra curiosidade do velho reino."] },
       { "se": { "pistas_min": 1, "sem_marco": "pista:carta_selada" }, "falas": [
         "Anda lendo papéis velhos, {titulo}? Então vai gostar do que achei no baú de um nobre fugido.",
         "Uma carta selada com o brasão real. Não abri. Juro pela minha balança."] },
       { "se": { "ja_falou_hoje": true }, "falas": ["Volte quando o bolso pesar mais, {titulo}."] },
-      { "se": {}, "falas": ["Bons preços para um bom {titulo}! Bem, preços justos. Bem... preços.", "Dê uma olhada na banca."] }
+      { "se": {}, "falas": ["Bons preços para {um bom|uma boa} {titulo}! Bem, preços justos. Bem... preços.", "Dê uma olhada na banca."] }
     ]
   }
 }

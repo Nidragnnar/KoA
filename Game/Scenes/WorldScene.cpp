@@ -45,7 +45,7 @@ WorldScene::WorldScene(Contexto& ctx, std::optional<DadosSave> save)
     if (!carregou_) ke::log::erro("mundo não carregou: {}", erro);
     if (save) {
         mundo_.aplicar(*save);
-        hud_.aviso("Bem-vindo de volta, herdeiro.", cor::texto);
+        hud_.aviso(mundo_.concorda("{Bem-vindo de volta, herdeiro|Bem-vinda de volta, herdeira}."), cor::texto);
     } else {
         hud_.aviso("As terras de Valdren aguardam seu herdeiro.", cor::texto);
         if (!ctx_.roteiro) mundo_.semear(std::random_device{}());  // fase 17: cada jogo novo com a própria sorte (o roteiro repete igual)
@@ -367,7 +367,7 @@ void WorldScene::entradaGuilda() {
             // Põe ou tira do grupo (só quem está pronto, até o máximo)
             const std::string& id = recrutados[selGuilda_];
             if (const auto it = std::ranges::find(grupoSel_, id); it != grupoSel_.end()) grupoSel_.erase(it);
-            else if (!mundo_.aventureiroPronto(id)) hud_.aviso(dg.aventureiro(id)->nome + " não está pronto.", cor::ruim);
+            else if (!mundo_.aventureiroPronto(id)) hud_.aviso(dg.aventureiro(id)->nome + (dg.aventureiro(id)->feminino ? " não está pronta." : " não está pronto."), cor::ruim);
             else if (static_cast<int>(grupoSel_.size()) >= dg.grupoMax) hud_.aviso(std::format("O grupo vai com até {} aventureiros.", dg.grupoMax), cor::ruim);
             else grupoSel_.push_back(id);
         } else if (mundo_.partir(destinoSel_, grupoSel_)) {

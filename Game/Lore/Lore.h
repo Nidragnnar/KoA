@@ -35,6 +35,9 @@ struct RequisitoTitulo {
 struct TituloDef {
     std::string id, nome, descricao;
     RequisitoTitulo requer;
+    std::string nomeF;  // 1.31.1: para a herdeira ("" = igual)
+
+    const std::string& nomeDe(bool mulher) const { return mulher && !nomeF.empty() ? nomeF : nome; }
 };
 
 // Fragmento da Queda das Cinzas: fica no mapa (ou vem do mercador, sem região)

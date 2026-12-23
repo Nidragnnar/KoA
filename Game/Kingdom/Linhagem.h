@@ -23,12 +23,16 @@ struct TracoLinhagem {
     std::string id, nome, descricao;
     EfeitosTracos efeitos;
     bool ruim = false;  // só vem por sorteio (sem tutor leal)
+    std::string nomeF;  // 1.31.1: a forma no feminino ("" = igual)
+
+    const std::string& nomeDe(bool mulher) const { return mulher && !nomeF.empty() ? nomeF : nome; }
 };
 
 // Com quem o herdeiro pode casar: um morador (npc) ou alguém de uma facção aliada (faccao + nome)
 struct ConjugeDef {
     std::string npc, faccao, nome, traco;
     Custo dote;
+    bool feminino = false;  // 1.31.1: só para quem vem de fora (o morador diz no npcs.json)
     std::string id() const { return npc.empty() ? faccao : npc; }
 };
 
@@ -83,6 +87,6 @@ EfeitosTracos efeitosDe(const DadosLinhagem& d, const std::vector<std::string>& 
 // Os dois traços de quem chega à maioridade: um herdado (de um dos genitores) e um do tutor leal (ou sorteado)
 std::vector<std::string> tracosDaMaioridade(const DadosLinhagem& d, const std::vector<std::string>& genitor, const std::vector<std::string>& outro,
                                             const std::string& tracoDoTutor, uint32_t sorte);
-std::string textoTracos(const DadosLinhagem& d, const std::vector<std::string>& tracos);  // "Valente, Sábio"
+std::string textoTracos(const DadosLinhagem& d, const std::vector<std::string>& tracos, bool mulher = false);  // "Valente, Sábio" (ou "Sábia")
 
 }

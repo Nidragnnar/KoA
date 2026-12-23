@@ -109,10 +109,10 @@ bool lerPovo(const nlohmann::json& j, DadosPovo& d, std::string* erro) {
         d.sobrenomes = j.at("sobrenomes").get<std::vector<std::string>>();
         for (const auto& jp : j.at("profissoes"))
             d.profissoes.push_back({jp.at("id").get<std::string>(), jp.value("nome", jp.at("id").get<std::string>()), jp.value("peso", 1),
-                                    jp.value("requer", ""), lerEfeitos(jp.value("efeitos", nlohmann::json::object()))});
+                                    jp.value("requer", ""), lerEfeitos(jp.value("efeitos", nlohmann::json::object())), jp.value("nome_f", "")});
         for (const auto& jt : j.at("tracos"))
             d.tracos.push_back({jt.at("id").get<std::string>(), jt.value("nome", jt.at("id").get<std::string>()), jt.value("rende", 1.0f),
-                                jt.value("paciencia", 10)});
+                                jt.value("paciencia", 10), jt.value("nome_f", "")});
         for (const auto& jd : j.at("desejos")) {
             DesejoDef de;
             de.id = jd.at("id").get<std::string>();

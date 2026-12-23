@@ -15,7 +15,7 @@ bool World::marcar(const std::string& marco, const std::string& nome, bool silen
     auto it = paginas.find(marco);
     if (const auto dp = marco.find(':'); it == paginas.end() && dp != std::string::npos) it = paginas.find(marco.substr(0, dp + 1) + "*");
     if (it != paginas.end()) {
-        EntradaCronica c{marco, relogio.dia, static_cast<int>(reino.eraAlvo()), preencher(it->second, {{"nome", nome}}), linhagem.reinado};
+        EntradaCronica c{marco, relogio.dia, static_cast<int>(reino.eraAlvo()), preencher(concorda(it->second), {{"nome", nome}}), linhagem.reinado};
         cronicas.push_back(c);
         if (!silencioso) eventos_.push_back({EventoJogo::Tipo::Cronica, jogador.pos, marco, "", 0, c.texto});
     }
@@ -72,8 +72,9 @@ void World::verificarTitulos(bool silencioso) {
     for (size_t i = 1; i < titulos.size(); ++i) {
         const TituloDef& t = titulos[i];
         if (marcos.contains("titulo:" + t.id) || !cumpre(t.requer, s)) continue;
-        marcar("titulo:" + t.id, t.nome, silencioso);
-        if (!silencioso) eventos_.push_back({EventoJogo::Tipo::Titulo, jogador.pos, t.id, "", 0, t.nome});
+        const std::string& nome = t.nomeDe(herdeira());
+        marcar("titulo:" + t.id, nome, silencioso);
+        if (!silencioso) eventos_.push_back({EventoJogo::Tipo::Titulo, jogador.pos, t.id, "", 0, nome});
     }
 }
 
@@ -286,7 +287,7 @@ std::vector<std::string> World::inscricao(const BuildingData& b) const {
         if (l.size() == 1) l.push_back("Ninguém ainda sabe o que causou a Queda das Cinzas.");
         else l.push_back(std::format("{} de {} fragmentos da Queda reunidos.", pistasEncontradas(), dados().lore.pistas.size()));
     } else if (funcaoDe(b) == "estatua") {
-        l.push_back(titulo().nome + ", herdeiro de Valdren.");
+        l.push_back(nomeTitulo() + concorda(", {herdeiro|herdeira} de Valdren."));
         if (const int d = diaDe("chefe_cavaleiro_caido"); d > 0) l.push_back(std::format("Derrotou o Cavaleiro Caído no dia {}.", d));
         else if (d == 0) l.push_back("Derrotou o Cavaleiro Caído.");
         int abatidos = 0;
@@ -296,7 +297,8 @@ std::vector<std::string> World::inscricao(const BuildingData& b) const {
     } else if (funcaoDe(b) == "jardim") {
         l.push_back("Aqui florescem os nomes de quem ergueu o reino.");
         for (auto [e, m, rel] : reg.view<const Morador, const Relacionamento>().each())
-            if (rel.afinidade >= 300) l.push_back("- " + dados().npcs.at(m.id).nome + ", amigo do herdeiro");
+            if (const NpcDef& n = dados().npcs.at(m.id); rel.afinidade >= 300)
+                l.push_back("- " + n.nome + (n.feminino ? ", amiga " : ", amigo ") + concorda("{do herdeiro|da herdeira}"));
         for (const MissaoDef& m : dados().missoes)
             if (const auto it = missoes.find(m.id); it != missoes.end() && it->second.concluida) l.push_back("- " + m.nome);
         if (l.size() == 1) l.push_back("Ainda há canteiros vazios. Faça amigos e ajude o povo.");

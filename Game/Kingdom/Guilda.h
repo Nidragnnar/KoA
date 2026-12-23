@@ -16,6 +16,7 @@ struct AventureiroDef {
     std::string id, nome, descricao;
     int forca = 1;
     std::string especialidade;  // combate | exploracao | saber
+    bool feminino = false;      // 1.31.1: a forma dos textos
 };
 
 struct DestinoDef {

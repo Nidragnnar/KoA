@@ -16,13 +16,13 @@
   "tracos": [
     { "id": "valente", "nome": "Valente", "descricao": "Aguenta mais na luta: +25 de vida.", "vida": 25 },
     { "id": "forte", "nome": "Forte", "descricao": "Golpes pesados: +3 de dano.", "dano": 3 },
-    { "id": "carismatico", "nome": "Carismático", "descricao": "O povo gosta de quem fala bem: +3 de felicidade.", "felicidade": 3 },
-    { "id": "astuto", "nome": "Astuto", "descricao": "Pechincha e desconfia: -5% na taxa do mercado e mais chance de pegar quem desvia ouro.", "taxa_mercado": -0.05, "descobrir": 20 },
+    { "id": "carismatico", "nome": "Carismático", "nome_f": "Carismática", "descricao": "O povo gosta de quem fala bem: +3 de felicidade.", "felicidade": 3 },
+    { "id": "astuto", "nome": "Astuto", "nome_f": "Astuta", "descricao": "Pechincha e desconfia: -5% na taxa do mercado e mais chance de pegar quem desvia ouro.", "taxa_mercado": -0.05, "descobrir": 20 },
     { "id": "frugal", "nome": "Frugal", "descricao": "Nada se perde: o povo come 10% menos.", "consumo": -0.1 },
-    { "id": "sabio", "nome": "Sábio", "descricao": "Leu os mapas antigos: +1 de força nas expedições.", "expedicao": 1 },
-    { "id": "devoto", "nome": "Devoto", "descricao": "Reza com o povo: a fama de devoto cresce um pouco por noite.", "devocao_noite": 0.3 },
+    { "id": "sabio", "nome": "Sábio", "nome_f": "Sábia", "descricao": "Leu os mapas antigos: +1 de força nas expedições.", "expedicao": 1 },
+    { "id": "devoto", "nome": "Devoto", "nome_f": "Devota", "descricao": "Reza com o povo: a fama de devoto cresce um pouco por noite.", "devocao_noite": 0.3 },
     { "id": "fragil", "nome": "Frágil", "descricao": "Saúde ruim desde criança: -20 de vida.", "vida": -20, "ruim": true },
-    { "id": "impetuoso", "nome": "Impetuoso", "descricao": "Bate antes de pensar: +2 de dano, -2 de felicidade.", "dano": 2, "felicidade": -2, "ruim": true }
+    { "id": "impetuoso", "nome": "Impetuoso", "nome_f": "Impetuosa", "descricao": "Bate antes de pensar: +2 de dano, -2 de felicidade.", "dano": 2, "felicidade": -2, "ruim": true }
   ],
   "conjuges": [
     { "npc": "bram", "traco": "forte" },
@@ -30,9 +30,9 @@
     { "npc": "maelis", "traco": "devoto" },
     { "npc": "oswin", "traco": "valente" },
     { "npc": "tilda", "traco": "frugal" },
-    { "faccao": "anoes", "nome": "Hilda Barba-de-Ferro", "traco": "forte", "dote": { "pedra": 120, "ouro": 60 } },
+    { "faccao": "anoes", "nome": "Hilda Barba-de-Ferro", "feminino": true, "traco": "forte", "dote": { "pedra": 120, "ouro": 60 } },
     { "faccao": "ordem", "nome": "Arin Vauren", "traco": "sabio", "dote": { "cristal": 8, "ouro": 40 } },
-    { "faccao": "culto", "nome": "Sera, a Cinzenta", "traco": "astuto", "dote": { "ouro": 150 } }
+    { "faccao": "culto", "nome": "Sera, a Cinzenta", "feminino": true, "traco": "astuto", "dote": { "ouro": 150 } }
   ],
   "tutores": { "marechal": "valente", "tesoureiro": "astuto", "intendente": "frugal", "obras": "sabio" },
   "reacoes_traco": [

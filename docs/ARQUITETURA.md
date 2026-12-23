@@ -386,6 +386,13 @@ Os quatro estágios do plano casam com as quatro eras que o jogo já tinha (a co
 - **Retratos:** `Assets/UI/retratos/<id>.png`, 136×136 px (68×68 unidades), para os moradores, e `aldeao_0..7` para a ficha dos habitantes. Morador sem retrato usa o sprite ampliado.
 - **Figura do habitante (1.30.1):** 0 a 3 são homens e 4 a 7 mulheres. `figuraDoNome` escolhe pelo nome (lista `femininos` do `povo.json`) mantendo a roupa sorteada, ao gerar a pessoa e ao carregar o save, então saves antigos se acertam sozinhos. Nome feminino novo entra em `nomes` e em `femininos`.
 
+## Textos no feminino (versão 1.31.1)
+
+- **Quem é mulher:** o povo, os filhos e quem reina, pelo nome (`femininos` do `povo.json`); moradores (`npcs.json`), cônjuges de fora (`linhagem.json`) e aventureiros (`guilda.json`), pelo campo `"feminino": true`. `World::mulher(membro)` responde para a família e `World::herdeira()` para quem reina.
+- **Nomes curtos** (ofício, jeito, traço, título): o campo `nome_f` ao lado de `nome`; sem ele, vale o mesmo nome. No código, `nomeDe(mulher)` e `World::nomeTitulo()`.
+- **Texto corrido:** `{o herdeiro|a herdeira}` escolhe a forma de quem reina (`concordar`, em `Game/Data/Genero.h`). Só vale nas páginas do `cronicas.json`, na `descricao` do `titulos.json`, nas falas do `dialogos.json` e no `texto` do `escolhas.json`; um teste acusa a marca em qualquer outro lugar, onde ela apareceria crua. Nos outros dados, prefira "quem reina".
+- **Crônicas:** a página guarda o texto do dia em que foi escrita, então as de um reinado anterior não mudam quando a coroa passa.
+
 ## As ilustrações das telas (versão 1.31)
 
 - **De onde vêm:** as mesmas pranchas do Higgsfield. `arte_fonte/cenas.json` diz o que há em cada uma, e `ferramentas/importar_cenas.ps1 -Origem <pasta>` (com `Cenas.cs`) recorta, reduz para o tamanho exato e grava com 256 cores, sem pontilhado (206 imagens, 9 MB).

@@ -7,7 +7,7 @@
       "regiao": "minas",
       "texto": [
         "O gigante de pedra cai de joelhos. No peito rachado, uma brasa da Chama ainda pulsa, presa no cristal.",
-        "Uma voz de cinza ecoa pela mina: \"Herdeiro de Aldric... o que fará de mim?\""
+        "Uma voz de cinza ecoa pela mina: \"{Herdeiro|Herdeira} de Aldric... o que fará de mim?\""
       ],
       "opcoes": [
         { "id": "derrotar", "nome": "Despedaçar o golem",
@@ -28,7 +28,7 @@
       "regiao": "pantano",
       "texto": [
         "A sacerdotisa cai na lama, as mãos ainda soltando fumaça. Ela ri baixo.",
-        "\"O senhor da Torre espera você, herdeiro. Ele é do seu sangue. Faça o que quiser comigo: a Chama já sabe que você vem.\""
+        "\"O senhor da Torre espera você, {herdeiro|herdeira}. Ele é do seu sangue. Faça o que quiser comigo: a Chama já sabe que você vem.\""
       ],
       "opcoes": [
         { "id": "interrogar", "nome": "Arrancar dela o caminho da Torre",
@@ -48,7 +48,7 @@
       "regiao": "torre",
       "texto": [
         "O tio que ninguém nomeava cai de joelhos. Entre as mãos dele, a Chama pulsa: pequena, ferida, viva.",
-        "\"Seu pai quis prendê-la e quebrou o mundo. Eu quis tê-la e perdi o nome. E você, sobrinho? O que a linhagem faz agora?\""
+        "\"Seu pai quis prendê-la e quebrou o mundo. Eu quis tê-la e perdi o nome. E você, {sobrinho|sobrinha}? O que a linhagem faz agora?\""
       ],
       "opcoes": [
         { "id": "aprisionar", "nome": "Selar a Chama de novo",

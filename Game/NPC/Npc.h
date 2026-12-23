@@ -50,6 +50,7 @@ struct NpcDef {
     std::vector<std::string> gosta, odeia;
     std::vector<ItemRotina> rotina;  // em ordem de horário
     std::vector<EntradaFala> dialogos;
+    bool feminino = false;  // 1.31.1: a forma dos textos
     // Fase 9: visitante (o mercador) só aparece a cada `visitaACada` dias, depois do marco `visitaRequer`
     std::string visitaRequer;
     int visitaACada = 0;

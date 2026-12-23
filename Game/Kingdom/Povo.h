@@ -21,12 +21,18 @@ struct ProfissaoDef {
     int peso = 1;
     std::string requer;  // construção pronta que precisa existir para alguém chegar com essa profissão ("" = nenhuma)
     EfeitosPovo efeitos;
+    std::string nomeF;  // 1.31.1: a forma no feminino ("" = igual)
+
+    const std::string& nomeDe(bool mulher) const { return mulher && !nomeF.empty() ? nomeF : nome; }
 };
 
 struct TracoDef {
     std::string id, nome;
     float rende = 1.0f;  // multiplica o que a profissão rende
     int paciencia = 10;  // dias que aguenta infeliz com o desejo esperando
+    std::string nomeF;
+
+    const std::string& nomeDe(bool mulher) const { return mulher && !nomeF.empty() ? nomeF : nome; }
 };
 
 struct CondicaoDesejo {
@@ -42,7 +48,7 @@ struct DesejoDef {
 
 struct DadosPovo {
     std::vector<std::string> nomes, sobrenomes;
-    std::set<std::string> femininos;  // 1.30.1: quais dos nomes são de mulher (escolhe a figura)
+    std::set<std::string> femininos;  // 1.30.1: quais dos nomes são de mulher (escolhe a figura e a forma do texto)
     std::vector<ProfissaoDef> profissoes;
     std::vector<TracoDef> tracos;
     std::vector<DesejoDef> desejos;
@@ -50,6 +56,7 @@ struct DadosPovo {
     const ProfissaoDef* profissao(const std::string& id) const;
     const TracoDef* traco(const std::string& id) const;
     const DesejoDef* desejo(const std::string& id) const;
+    bool mulher(const std::string& nome) const { return femininos.contains(nome); }
 };
 
 bool lerPovo(const nlohmann::json& j, DadosPovo& d, std::string* erro);

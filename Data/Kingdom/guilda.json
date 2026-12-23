@@ -10,13 +10,13 @@
   "aventureiros": [
     { "id": "kael", "nome": "Kael, o Batedor", "forca": 2, "especialidade": "exploracao",
       "descricao": "Conhece cada trilha da floresta. Fala pouco e anda sem barulho." },
-    { "id": "ysolde", "nome": "Ysolde, a Arqueira", "forca": 3, "especialidade": "combate",
+    { "id": "ysolde", "nome": "Ysolde, a Arqueira", "feminino": true, "forca": 3, "especialidade": "combate",
       "descricao": "Veio do norte atrás de trabalho e ficou pela comida da Edda." },
     { "id": "tomas", "nome": "Irmão Tomás", "forca": 1, "especialidade": "saber",
       "descricao": "Lê línguas que ninguém mais fala. Desmaia ao ver sangue." },
     { "id": "garrick", "nome": "Garrick Mão-de-Ferro", "forca": 4, "especialidade": "combate",
       "descricao": "Ex-mercenário. Diz que nunca perdeu uma briga, e tem cicatrizes para provar o contrário." },
-    { "id": "lira", "nome": "Lira das Cinzas", "forca": 3, "especialidade": "saber",
+    { "id": "lira", "nome": "Lira das Cinzas", "feminino": true, "forca": 3, "especialidade": "saber",
       "descricao": "Nasceu depois da Queda e quer saber por que o mundo é cinza." },
     { "id": "dunstan", "nome": "Dunstan, o Velho", "forca": 2, "especialidade": "exploracao",
       "descricao": "Já foi caçador do rei. Jura que conhece o caminho para a Torre do Selo." }

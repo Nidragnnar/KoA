@@ -621,7 +621,7 @@ void Roteiro::noMundo(WorldScene& cena) {
                 w.relogio.minutos = 10 * 60;
                 verificar(temPagina("chegada") && temPagina("casa_reconstruida") && temPagina("chefe_cavaleiro_caido") && temPagina("era:3"),
                           std::format("as Crônicas registraram a jornada ({} páginas)", w.cronicas.size()));
-                verificar(w.marcos.contains("titulo:libertador"), "o herdeiro virou " + w.titulo().nome);
+                verificar(w.marcos.contains("titulo:libertador"), "o herdeiro virou " + w.nomeTitulo());
                 in.simularToque(SDL_SCANCODE_C);
             }
             if (quadro_ == 20) {
@@ -1784,6 +1784,7 @@ void Roteiro::noMundo(WorldScene& cena) {
             }
             if (quadro_ == 162) {
                 verificar(w.herdeira(), "Petra é a herdeira");
+                verificar(w.nomeTitulo() == w.titulo().nomeF, "o título fica no feminino: " + w.nomeTitulo());
                 capturar("102c_familia_herdeira");
             }
             if (quadro_ == 164) in.simularToque(SDL_SCANCODE_ESCAPE);
@@ -1793,6 +1794,16 @@ void Roteiro::noMundo(WorldScene& cena) {
                 capturar("102e_forja");
             }
             if (quadro_ == 184) in.simularToque(SDL_SCANCODE_ESCAPE);
+            // 1.31.1: as páginas e o povo no feminino (as telas abertas com ela no trono)
+            if (quadro_ == 190) in.simularToque(SDL_SCANCODE_C);
+            if (quadro_ == 200) capturar("102f_cronicas_herdeira");
+            if (quadro_ == 202) in.simularToque(SDL_SCANCODE_ESCAPE);
+            if (quadro_ == 210) in.simularToque(SDL_SCANCODE_P);
+            if (quadro_ == 220) {
+                verificar(cena.aberto(Painel::Povo), "P abre o povo com a herdeira");
+                capturar("102g_povo_feminino");
+            }
+            if (quadro_ == 222) in.simularToque(SDL_SCANCODE_ESCAPE);
             if (quadro_ == 560) capturar("102d_herdeira_no_mundo");  // o título e o cartão já saíram da frente
             if (quadro_ == 562) {
                 w.linhagem.membro(w.linhagem.atual)->nome = nomeAntes_;

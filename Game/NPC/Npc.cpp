@@ -51,6 +51,7 @@ bool lerNpcs(const nlohmann::json& jn, const nlohmann::json& jd, std::map<std::s
             d.nome = n.value("nome", d.id);
             d.profissao = n.value("profissao", "");
             d.personalidade = n.value("personalidade", "");
+            d.feminino = n.value("feminino", false);
             d.casa = n.at("casa").get<std::string>();
             d.gosta = n.value("gosta", std::vector<std::string>{});
             d.odeia = n.value("odeia", std::vector<std::string>{});

@@ -266,7 +266,7 @@ Conversa World::conversar(const std::string& id) {
     c.profissao = def.profissao;
     c.falas = fala ? fala->falas : std::vector<std::string>{"..."};
     // O povo chama o herdeiro pelo título que ele conquistou
-    for (auto& f : c.falas) f = preencher(f, {{"titulo", titulo().nome}});
+    for (auto& f : c.falas) f = preencher(concorda(f), {{"titulo", nomeTitulo()}});
     c.loja = !def.loja.empty();
     c.presente = presenteParaDar(id);  // fase 15: F dá na hora da conversa
     // Amizade cresce uma vez por dia de conversa

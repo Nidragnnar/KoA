@@ -5,24 +5,24 @@
   "femininos": ["Ada", "Brida", "Celia", "Dalva", "Elza", "Flora", "Greta", "Helga", "Irene", "Joana", "Lia", "Marta", "Nadia", "Olga", "Petra", "Rosa", "Selma", "Tessa", "Uma", "Vera"],
   "sobrenomes": ["Cinzaforte", "do Vale", "Pedraluz", "Tocha-Fria", "Ventoleste", "da Ponte", "Brasaviva", "Moinho", "Corvo-Branco", "Raizfunda", "do Poço", "Lamparina", "Ferro-Velho", "Orvalho", "Serrano", "Pastoril"],
   "profissoes": [
-    { "id": "lenhador", "nome": "lenhador", "peso": 3, "efeitos": { "madeira_dia": 0.25 } },
-    { "id": "pedreiro", "nome": "pedreiro", "peso": 3, "efeitos": { "pedra_dia": 0.25 } },
-    { "id": "lavrador", "nome": "lavrador", "peso": 4, "efeitos": { "comida_dia": 0.3 } },
-    { "id": "pescador", "nome": "pescador", "peso": 2, "efeitos": { "comida_dia": 0.2 } },
+    { "id": "lenhador", "nome": "lenhador", "nome_f": "lenhadora", "peso": 3, "efeitos": { "madeira_dia": 0.25 } },
+    { "id": "pedreiro", "nome": "pedreiro", "nome_f": "pedreira", "peso": 3, "efeitos": { "pedra_dia": 0.25 } },
+    { "id": "lavrador", "nome": "lavrador", "nome_f": "lavradora", "peso": 4, "efeitos": { "comida_dia": 0.3 } },
+    { "id": "pescador", "nome": "pescador", "nome_f": "pescadora", "peso": 2, "efeitos": { "comida_dia": 0.2 } },
     { "id": "guarda", "nome": "guarda", "peso": 2, "requer": "posto_guarda", "efeitos": { "seguranca": 0.5 } },
-    { "id": "ferreiro", "nome": "ferreiro", "peso": 1, "requer": "forja", "efeitos": { "seguranca": 0.2, "ouro_dia": 0.1 } },
-    { "id": "mercador", "nome": "mercador", "peso": 2, "requer": "mercado", "efeitos": { "ouro_dia": 0.3 } },
-    { "id": "curandeira", "nome": "curandeira", "peso": 1, "requer": "capela", "efeitos": { "felicidade": 0.15 } },
-    { "id": "taberneiro", "nome": "taberneiro", "peso": 1, "requer": "taverna", "efeitos": { "felicidade": 0.1, "ouro_dia": 0.1 } },
-    { "id": "pastor", "nome": "pastor", "peso": 1, "requer": "curral", "efeitos": { "comida_dia": 0.3 } }
+    { "id": "ferreiro", "nome": "ferreiro", "nome_f": "ferreira", "peso": 1, "requer": "forja", "efeitos": { "seguranca": 0.2, "ouro_dia": 0.1 } },
+    { "id": "mercador", "nome": "mercador", "nome_f": "mercadora", "peso": 2, "requer": "mercado", "efeitos": { "ouro_dia": 0.3 } },
+    { "id": "curandeira", "nome": "curandeiro", "nome_f": "curandeira", "peso": 1, "requer": "capela", "efeitos": { "felicidade": 0.15 } },
+    { "id": "taberneiro", "nome": "taberneiro", "nome_f": "taberneira", "peso": 1, "requer": "taverna", "efeitos": { "felicidade": 0.1, "ouro_dia": 0.1 } },
+    { "id": "pastor", "nome": "pastor", "nome_f": "pastora", "peso": 1, "requer": "curral", "efeitos": { "comida_dia": 0.3 } }
   ],
   "tracos": [
-    { "id": "trabalhador", "nome": "trabalhador", "rende": 1.5, "paciencia": 10 },
-    { "id": "rabugento", "nome": "rabugento", "rende": 1.0, "paciencia": 4 },
+    { "id": "trabalhador", "nome": "trabalhador", "nome_f": "trabalhadora", "rende": 1.5, "paciencia": 10 },
+    { "id": "rabugento", "nome": "rabugento", "nome_f": "rabugenta", "rende": 1.0, "paciencia": 4 },
     { "id": "paciente", "nome": "paciente", "rende": 1.0, "paciencia": 16 },
-    { "id": "sonhador", "nome": "sonhador", "rende": 0.8, "paciencia": 8 },
-    { "id": "devoto", "nome": "devoto", "rende": 1.0, "paciencia": 12 },
-    { "id": "festeiro", "nome": "festeiro", "rende": 1.0, "paciencia": 7 }
+    { "id": "sonhador", "nome": "sonhador", "nome_f": "sonhadora", "rende": 0.8, "paciencia": 8 },
+    { "id": "devoto", "nome": "devoto", "nome_f": "devota", "rende": 1.0, "paciencia": 12 },
+    { "id": "festeiro", "nome": "festeiro", "nome_f": "festeira", "rende": 1.0, "paciencia": 7 }
   ],
   "desejos": [
     { "id": "casa_pedra", "texto": "morar numa casa de pedra", "fala": "Um dia ainda durmo atrás de paredes de pedra.", "condicao": { "tipo": "obra", "alvo": "moradia", "nivel": 3 } },
@@ -31,7 +31,7 @@
     { "id": "seguranca", "texto": "dormir sem medo", "fala": "Toda noite escuto as criaturas na estrada.", "condicao": { "tipo": "seguranca" } },
     { "id": "fartura", "texto": "ver a despensa cheia", "fala": "Já passei fome demais.", "condicao": { "tipo": "comida_dias", "valor": 6 } },
     { "id": "alegria", "texto": "ver o povo feliz", "fala": "Quero ouvir risada na praça de novo.", "condicao": { "tipo": "felicidade", "valor": 70 } },
-    { "id": "horta", "texto": "comer da horta do herdeiro", "fala": "Dizem que o herdeiro planta com as próprias mãos.", "condicao": { "tipo": "marco", "alvo": "primeira_colheita" } },
+    { "id": "horta", "texto": "comer da horta de quem reina", "fala": "Dizem que quem reina planta com as próprias mãos.", "condicao": { "tipo": "marco", "alvo": "primeira_colheita" } },
     { "id": "castelo", "texto": "ver o castelo de pé", "fala": "Meu avô dizia que o castelo brilhava.", "condicao": { "tipo": "castelo", "valor": 2 } },
     { "id": "brasao", "texto": "ver o estandarte da linhagem", "fala": "Um reino precisa de um brasão para seguir.", "condicao": { "tipo": "brasao" } },
     { "id": "mercado", "texto": "comprar coisas de longe", "fala": "Sinto falta de especiarias.", "condicao": { "tipo": "obra", "alvo": "mercado", "nivel": 1 } }

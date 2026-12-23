@@ -430,7 +430,7 @@ int World::contarConstrucoes(const std::string& d) const {
 }
 
 bool World::podeConstruir(const std::string& defId, glm::ivec2 tile, std::string* motivo) const {
-    auto falha = [&](const char* m) {
+    auto falha = [&](const std::string& m) {
         if (motivo) *motivo = m;
         return false;
     };
@@ -453,7 +453,7 @@ bool World::podeConstruir(const std::string& defId, glm::ivec2 tile, std::string
         if (area.intersecta(o)) return falha("Há árvores, pedras ou construções no caminho.");
     if (const BuildingData* m = muralha(); m && area.intersecta(caixaConstrucao(*m))) return falha("A muralha leste fica aí.");
     for (const glm::ivec2 t : dados().cotidiano.canteiros)  // fase 15: a horta do herdeiro
-        if (area.intersecta({glm::vec2(t * LADO), glm::vec2((t + 1) * LADO)})) return falha("Aí é a horta do herdeiro.");
+        if (area.intersecta({glm::vec2(t * LADO), glm::vec2((t + 1) * LADO)})) return falha(concorda("Aí é a horta {do herdeiro|da herdeira}."));
     if (area.intersecta(jogador.caixa())) return falha("Saia de cima do terreno.");
     // Os pontos das rotinas (praça, poço, fogueira, casas) ficam livres: é onde o povo vive
     for (const auto& [nome, t] : locais)
@@ -955,7 +955,7 @@ void World::passo(float dt, const EntradaMundo& in) {
         comerPrato(melhorPrato->id);
     } else if (in.comer) {
         if (jogador.vida >= jogador.vidaMax) {
-            eventos_.push_back({EventoJogo::Tipo::Aviso, jogador.pos, "", "", 0, "Você não está ferido."});
+            eventos_.push_back({EventoJogo::Tipo::Aviso, jogador.pos, "", "", 0, concorda("Você não está {ferido|ferida}.")});
         } else if (!inventario.remover("comida", 3)) {
             eventos_.push_back({EventoJogo::Tipo::Aviso, jogador.pos, "", "", 0, "Sem comida (precisa de 3)."});
         } else {

@@ -87,7 +87,7 @@ constexpr int LEALDADE_DESTITUIDO = 20;   // perdeu o cargo
 constexpr int LEALDADE_INSATISFEITO = 25; // abaixo disto faz o mínimo (o cargo não rende)
 }
 float fatorLealdade(int lealdade);           // 1 com 50+, 0,6 entre 25 e 49, 0 abaixo de 25
-const char* palavraLealdade(int lealdade);   // "Leal", "Satisfeito", "Desconfiado", "Insatisfeito"
+const char* palavraLealdade(int lealdade, bool mulher = false);   // "Leal", "Satisfeito", "Desconfiado", "Insatisfeito"
 int lealdadeInicial(int afinidade);          // 40 + amizade/20 (até 90)
 // O efeito que o conselheiro rende no cargo (já com aptidão e lealdade)
 float efeitoNoCargo(const CargoDef& c, const std::string& npc, int lealdade);

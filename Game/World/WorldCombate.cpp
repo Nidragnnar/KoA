@@ -415,7 +415,7 @@ void World::reviver() {
     // Derrotado: alguém do vilarejo o leva para casa; acorda no dia seguinte
     derrotaPendente_ = false;
     dormir(true);
-    ultimoRelatorio.notas.insert(ultimoRelatorio.notas.begin(), "Você caiu em combate. Oswin o trouxe de volta para casa.");
+    ultimoRelatorio.notas.insert(ultimoRelatorio.notas.begin(), concorda("Você caiu em combate. Oswin {o|a} trouxe de volta para casa."));
 }
 
 // 1.16: os tiros voam até acertar o herói (que pode esquivar), bater em algo sólido ou acabar o alcance

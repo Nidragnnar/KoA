@@ -26,11 +26,11 @@ const DecisaoDef* DadosConselho::decisao(const std::string& id) const {
 
 float fatorLealdade(int l) { return l >= 50 ? 1.0f : l >= regra::LEALDADE_INSATISFEITO ? 0.6f : 0.0f; }
 
-const char* palavraLealdade(int l) {
+const char* palavraLealdade(int l, bool mulher) {
     if (l >= 70) return "Leal";
-    if (l >= 50) return "Satisfeito";
-    if (l >= regra::LEALDADE_INSATISFEITO) return "Desconfiado";
-    return "Insatisfeito";
+    if (l >= 50) return mulher ? "Satisfeita" : "Satisfeito";
+    if (l >= regra::LEALDADE_INSATISFEITO) return mulher ? "Desconfiada" : "Desconfiado";
+    return mulher ? "Insatisfeita" : "Insatisfeito";
 }
 
 int lealdadeInicial(int afinidade) { return std::clamp(40 + afinidade / 20, 0, 90); }

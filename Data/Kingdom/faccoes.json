@@ -30,7 +30,7 @@
       "requer": 40, "custo": { "ouro": 100, "cristal": 6 }, "efeitos": { "seguranca": 6, "forca_horda": -0.15 } },
     { "id": "tributo_cinzas", "faccao": "culto", "nome": "Tributo das Cinzas", "descricao": "O Culto paga bem por um lugar na praça. O povo não gosta.",
       "requer": -20, "custo": {}, "efeitos": { "ouro_dia": 6, "felicidade": -3 } },
-    { "id": "chama_compartilhada", "faccao": "culto", "nome": "Chama Compartilhada", "descricao": "Um sopro da Chama na lâmina do herdeiro. Os sonhos ficam piores.",
+    { "id": "chama_compartilhada", "faccao": "culto", "nome": "Chama Compartilhada", "descricao": "Um sopro da Chama na sua lâmina. Os sonhos ficam piores.",
       "requer": 30, "custo": { "ouro": 60 }, "efeitos": { "dano": 3, "felicidade": -2 } }
   ],
   "reacoes": [

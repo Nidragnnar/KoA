@@ -9,7 +9,7 @@
       "grade": { "saturacao": 1.15, "contraste": 1.05, "brilho": 0.05, "tinta": [0.92, 1.0, 1.12], "vinheta": 0.1 },
       "efeitos": { "felicidade": 6, "seguranca": 6, "ouro_dia": 4 }, "cristais": true,
       "epilogo": [
-        "A Torre do Selo voltou a brilhar à noite, azul e calma. Os magos da Ordem revezam-se na guarda da Chama, e o rei guarda a chave.",
+        "A Torre do Selo voltou a brilhar à noite, azul e calma. Os magos da Ordem revezam-se na guarda da Chama, e quem reina guarda a chave.",
         "Nas ruas de Valdren, o cristal cresce entre as pedras como se fosse musgo. As crianças acham que sempre foi assim.",
         "Longe dali, em terras que nunca ouviram falar de Valdren, uma brasa velha pisca. O eco da Chama procura o caminho de volta."
       ]

@@ -48,13 +48,15 @@ std::string World::situacaoAventureiro(const std::string& id) const {
     const auto it = aventureiros.find(id);
     if (it == aventureiros.end()) return "ainda não chegou";
     const EstadoAventureiro& a = it->second;
-    if (a.sumido) return "desaparecido";
+    const AventureiroDef* def = dados().guilda.aventureiro(id);
+    const bool ela = def && def->feminino;
+    if (a.sumido) return ela ? "desaparecida" : "desaparecido";
     if (a.fora) return "em expedição";
     if (a.feridoAte > relogio.dia) {
         const int dias = a.feridoAte - relogio.dia;
-        return std::format("ferido ({} dia{})", dias, dias > 1 ? "s" : "");
+        return std::format("{} ({} dia{})", ela ? "ferida" : "ferido", dias, dias > 1 ? "s" : "");
     }
-    return "pronto";
+    return ela ? "pronta" : "pronto";
 }
 
 bool World::destinoAberto(const DestinoDef& d) const { return d.requer.empty() || marcos.contains(d.requer); }
@@ -250,7 +252,7 @@ void World::manhaDaGuilda(std::vector<std::string>& notas) {
             a.voltaDia = 0;
             a.feridoAte = relogio.dia + dg.diasFerido[0];
             a.nivel = std::min(3, a.nivel + 1);
-            notas.push_back(std::format("{} voltou! Magro, ferido e cheio de histórias.", dg.aventureiro(id)->nome));
+            notas.push_back(dg.aventureiro(id)->nome + concordar(" voltou! {Magro, ferido e cheio|Magra, ferida e cheia} de histórias.", dg.aventureiro(id)->feminino));
             marcar("voltou:" + id, dg.aventureiro(id)->nome);
         }
     // A expedição que chega hoje

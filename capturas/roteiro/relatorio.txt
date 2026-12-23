@@ -481,9 +481,13 @@ captura: 102_cronicas_reinados
 [OK] o cartão da sucessão aparece no canto
 captura: 102b_cartao_coroacao
 [OK] Petra é a herdeira
+[OK] o título fica no feminino: Rainha dos Sete Estandartes
 captura: 102c_familia_herdeira
 [OK] a forja abre
 captura: 102e_forja
+captura: 102f_cronicas_herdeira
+[OK] P abre o povo com a herdeira
+captura: 102g_povo_feminino
 captura: 102d_herdeira_no_mundo
 [OK] 2 notícia(s) no relatório da manhã (de 2 da noite)
 captura: 103_noticias_manha

@@ -9,10 +9,10 @@ namespace {
 
 std::string nomeProfissao(const DadosPovo& d, const Habitante& h) {
     const ProfissaoDef* p = d.profissao(h.profissao);
-    return p ? p->nome : "sem ofício";
+    return p ? p->nomeDe(d.mulher(h.nome)) : "sem ofício";
 }
 
-// "Aldo (lenhador), Rosa (lavrador) e Ivo (pescador)"
+// "Aldo (lenhador), Rosa (lavradora) e Ivo (pescador)"
 std::string listaDePessoas(const DadosPovo& d, const std::vector<const Habitante*>& v) {
     std::string t;
     for (size_t i = 0; i < v.size(); ++i) {

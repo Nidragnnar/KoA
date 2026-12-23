@@ -141,7 +141,7 @@ void Hud::colunaCena(ke::Renderer2D& r, const std::string& nome, glm::vec2 p, co
 std::string Hud::retratoDe(const World& w, const Membro& m) const {
     if (!m.npc.empty()) return m.npc;
     if (!m.faccao.empty()) return "conjuge_" + m.faccao;
-    const bool ela = dados_.povo.femininos.contains(m.nome);
+    const bool ela = w.mulher(m);
     if (!m.adulto) return ela ? "menina" : "menino";
     if (m.id == w.linhagem.atual && w.diasDeReinado() >= dados_.linhagem.reinadoVelho) return ela ? "rainha_velha" : "rei_velho";
     return ela ? "heroina" : m.reinou == 1 ? "heroi" : "principe";
@@ -195,7 +195,7 @@ void Hud::desenhar(ke::Renderer2D& r, const World& w, float tempo) {
                              w.estado.felicidade, rr.felicidadeAlvo, rr.seguranca));
     }
     desenharEscudo(r, rec_, w.dadosCastelo(), w.brasao, {6, 4}, 2.0f);
-    areaDica({6, 4}, {44, 52}, std::format("{}. {}", w.titulo().nome, textoBrasao(w.dadosCastelo(), w.brasao)));
+    areaDica({6, 4}, {44, 52}, std::format("{}. {}", w.nomeTitulo(), textoBrasao(w.dadosCastelo(), w.brasao)));
 
     // O tempo do reino (canto superior direito): data, era e hora
     const std::string era = w.coroaEterna() ? "Coroa Eterna" : nomeEra(w.reino.eraAtual());  // 1.18: a Quinta Era
@@ -207,7 +207,7 @@ void Hud::desenhar(ke::Renderer2D& r, const World& w, float tempo) {
     f_.desenhar(r, hora, {622.0f - f_.largura(hora), 13}, w.relogio.escuridao() > 0.5f ? glm::vec4(0.6f, 0.75f, 1.0f, 1) : cor::texto);
     areaDica({630 - l, 8}, {l, 17},
              std::format("{}, {}. Era: {} (desenvolvimento {}). Você é {}: o título vem das conquistas (Crônicas).", w.estacaoAtual().nome, data, era,
-                         w.reino.desenvolvimento(), w.titulo().nome));
+                         w.reino.desenvolvimento(), w.nomeTitulo()));
 
     dicasDoHud_ = dicas_.size();
     acertarRelogio(w.relogio);
@@ -508,7 +508,7 @@ void Hud::painelReino(ke::Renderer2D& r, const World& w) {
     // Fase 16: o brasão da linhagem nos dois cantos de cima
     desenharEscudo(r, rec_, w.dadosCastelo(), w.brasao, {p.x + 8, p.y + 6});
     desenharEscudo(r, rec_, w.dadosCastelo(), w.brasao, {p.x + s.x - 30, p.y + 6});
-    f_.desenharCentralizado(r, std::string(nomeEra(w.reino.eraAtual())) + "  -  " + w.titulo().nome, {320, p.y + 24}, cor::apagado);
+    f_.desenharCentralizado(r, std::string(nomeEra(w.reino.eraAtual())) + "  -  " + w.nomeTitulo(), {320, p.y + 24}, cor::apagado);
     float y = p.y + 42;
     const float xR = p.x + 16, xV = p.x + 150;
     auto linha = [&](const std::string& rot, const std::string& val, glm::vec4 c = cor::texto) {
@@ -663,7 +663,7 @@ void Hud::diario(ke::Renderer2D& r, const World& w) {
     const glm::vec2 p{90, 40}, s{460, 280};
     desenharPainel(r, p, s);
     painelClicavel(p, s);
-    f_.desenharCentralizado(r, "Diário do Herdeiro", {320, p.y + 12}, cor::ouro, true, 2);
+    f_.desenharCentralizado(r, w.concorda("Diário {do Herdeiro|da Herdeira}"), {320, p.y + 12}, cor::ouro, true, 2);
     float y = p.y + 30;
     f_.desenhar(r, "Missões", {p.x + 14, y}, cor::ouro);
     y += 13;
@@ -703,8 +703,8 @@ void Hud::cronicas(ke::Renderer2D& r, const World& w, int aba, int rolagem, int 
     painelClicavel(p, s);
     f_.desenharCentralizado(r, "Crônicas de Valdren", {320, p.y + 12}, cor::ouro, true, 2);
     const TituloDef& t = w.titulo();
-    const std::string sub = t.nome + ": " + t.descricao;
-    f_.desenharCentralizado(r, f_.largura(sub) <= s.x - 24 ? sub : t.nome, {320, p.y + 25}, cor::apagado);
+    const std::string sub = w.nomeTitulo() + ": " + w.concorda(t.descricao);
+    f_.desenharCentralizado(r, f_.largura(sub) <= s.x - 24 ? sub : w.nomeTitulo(), {320, p.y + 25}, cor::apagado);
     // Abas
     const int total = static_cast<int>(dados_.lore.pistas.size());
     const std::string abas[2] = {"Crônicas", std::format("Fragmentos da Queda ({}/{})", w.pistasEncontradas(), total)};
@@ -1031,7 +1031,7 @@ void Hud::painelConselho(ke::Renderer2D& r, const World& w, int sel, const std::
                 if (m.id == quem) rel = &rr;
             const int l = it != w.lealdade.end() ? it->second : lealdadeInicial(rel ? rel->afinidade : 0);
             const glm::vec4 cl = l >= 50 ? cor::bom : l >= regra::LEALDADE_INSATISFEITO ? cor::ouro : cor::ruim;
-            f_.desenhar(r, palavraLealdade(l), {xT + 6, y}, cl);
+            f_.desenhar(r, palavraLealdade(l, dados_.npcs.at(quem).feminino), {xT + 6, y}, cl);
             barra(r, {xT + 16.0f + f_.largura("Insatisfeito"), y + 1}, 60, l / 100.0f, cl);
             const std::string ef = textoEfeito(c, efeitoNoCargo(c, quem, l));
             f_.desenhar(r, ef, {p.x + s.x - 16 - f_.largura(ef), y}, fatorLealdade(l) > 0.0f ? cor::bom : cor::ruim);
@@ -1300,7 +1300,7 @@ void Hud::painelRegioes(ke::Renderer2D& r, const World& w, int sel, float tempo)
     desenharPainel(r, p, s);
     painelClicavel(p, s);
     f_.desenharCentralizado(r, "Terras do Reino", {320, p.y + 11}, cor::ouro, true, 2);
-    f_.desenharCentralizado(r, "O que acontece longe do herdeiro", {320, p.y + 23}, cor::apagado);
+    f_.desenharCentralizado(r, w.concorda("O que acontece longe {do herdeiro|da herdeira}"), {320, p.y + 23}, cor::apagado);
     // Esquerda: as regiões que o herdeiro já pisou (a dica de cada uma aparece com o mouse no nome)
     const float xE = p.x + 14, xD = p.x + 300;
     float y = p.y + 38;
@@ -1416,7 +1416,7 @@ void Hud::painelEscolha(ke::Renderer2D& r, const World& w, const EscolhaDef& d, 
     const int largura = 306;  // 1.31: como na decisão do conselho
     std::vector<std::string> texto;
     for (const auto& par : d.texto)
-        for (const auto& l : quebrarLinhas(f_, par, 240)) texto.push_back(l);
+        for (const auto& l : quebrarLinhas(f_, w.concorda(par), 240)) texto.push_back(l);
     std::vector<std::vector<std::string>> descricoes;
     float altOpcoes = 0.0f;
     for (const auto& o : d.opcoes) {
@@ -1461,7 +1461,7 @@ void Hud::painelCozinha(ke::Renderer2D& r, const World& w, int sel, float tempo)
     const float larg = 340.0f;
     desenharPainel(r, p, s);
     painelClicavel(p, s);
-    f_.desenharCentralizado(r, "Fogão do Herdeiro", {320, p.y + 12}, cor::ouro, true, 2);
+    f_.desenharCentralizado(r, w.concorda("Fogão {do Herdeiro|da Herdeira}"), {320, p.y + 12}, cor::ouro, true, 2);
     const Jogador& j = w.jogador;
     f_.desenharCentralizado(r, std::format("Vida {}/{}   Comida {}", j.vida, j.vidaMax, w.inventario.quantidade("comida")), {320, p.y + 24},
                             cor::apagado);
@@ -1623,7 +1623,8 @@ namespace {
 std::string oficioDe(const DadosPovo& d, const Habitante& h) {
     const ProfissaoDef* p = d.profissao(h.profissao);
     const TracoDef* t = d.traco(h.traco);
-    return std::format("{}, {}", p ? p->nome : "sem ofício", t ? t->nome : "comum");
+    const bool ela = d.mulher(h.nome);
+    return std::format("{}, {}", p ? p->nomeDe(ela) : "sem ofício", t ? t->nomeDe(ela) : "comum");
 }
 
 }
@@ -1650,7 +1651,7 @@ void Hud::fichaHabitante(ke::Renderer2D& r, const World& w, int id) {
     std::string nomes;
     for (size_t i = 0; i < familia.size() && i < 4; ++i) nomes += (i ? ", " : "") + familia[i]->nome;
     if (familia.size() > 4) nomes += std::format(" e mais {}", familia.size() - 4);
-    for (const auto& l : quebrarLinhas(f_, familia.empty() ? "Família: chegou sozinho." : "Família: " + nomes, static_cast<int>(p.x + s.x - x - 12)))
+    for (const auto& l : quebrarLinhas(f_, familia.empty() ? (dp.mulher(h->nome) ? "Família: chegou sozinha." : "Família: chegou sozinho.") : "Família: " + nomes, static_cast<int>(p.x + s.x - x - 12)))
         f_.desenhar(r, l, {x, y}, cor::texto), y += 11;
     y = std::max(y + 6, p.y + 90);
     const DesejoDef* d = dp.desejo(h->desejo);
@@ -2050,7 +2051,7 @@ void Hud::painelFamilia(ke::Renderer2D& r, const World& w, int sel, int confirma
         if (!rosto.empty() && retrato(r, rosto, {xr + 80, y + 2}, 68)) f_.desenharCentralizado(r, caber(f_, nome, 78), {xr + 114, y + 80}, cor::texto);
     }
     auto nomeComTracos = [&](const Membro& m) {
-        return m.nome + (m.adulto ? " (" + textoTracos(dl, m.tracos) + ")" : std::format(" (criança, {} dias)", w.relogio.dia - m.nasceu));
+        return m.nome + (m.adulto ? " (" + textoTracos(dl, m.tracos, w.mulher(m)) + ")" : std::format(" (criança, {} dias)", w.relogio.dia - m.nasceu));
     };
     // Cabem os dois últimos reinados; os anteriores ficam nas Crônicas
     const int primeiro = std::max(1, w.linhagem.reinado - 1);
@@ -2095,7 +2096,7 @@ void Hud::painelFamilia(ke::Renderer2D& r, const World& w, int sel, int confirma
     const auto acoes = acoesFamilia(w);
     y = p.y + 190;
     if (acoes.empty())
-        f_.desenhar(r, h.conjuge ? std::format("Casado com {}. O próximo filho nasce em {} dias.", w.linhagem.membro(h.conjuge)->nome,
+        f_.desenhar(r, h.conjuge ? std::format("{} com {}. O próximo filho nasce em {} dias.", w.mulher(h) ? "Casada" : "Casado", w.linhagem.membro(h.conjuge)->nome,
                                                std::max(0, w.linhagem.proximoNascimento - w.relogio.dia))
                                  : "Ninguém para casar.",
                     {p.x + 18, y}, cor::apagado);
@@ -2108,7 +2109,7 @@ void Hud::painelFamilia(ke::Renderer2D& r, const World& w, int sel, int confirma
             const ConjugeDef* cj = dl.conjuge(id);
             const std::string falta = w.podeCasar(id);
             pode = falta.empty();
-            texto = std::format("Casar com {} ({})", w.nomeConjuge(*cj), dl.traco(cj->traco)->nome);
+            texto = std::format("Casar com {} ({})", w.nomeConjuge(*cj), dl.traco(cj->traco)->nomeDe(cj->npc.empty() ? cj->feminino : dados_.npcs.at(cj->npc).feminino));
             estado = pode ? (cj->dote.empty() ? "E casa" : "E casa (traz dote)") : falta;
         } else {
             const Membro* f = w.linhagem.membro(std::stoi(id));
@@ -2116,7 +2117,7 @@ void Hud::painelFamilia(ke::Renderer2D& r, const World& w, int sel, int confirma
                 const CargoDef* cargo = dados_.conselho.cargo(f->tutor);
                 const std::string tutor = cargo ? cargo->nome + " (" + dados_.npcs.at(w.ocupante(f->tutor)).nome + ")" : "nenhum";
                 texto = std::format("Tutor de {}: {}", f->nome, tutor);
-                estado = f->tutor.empty() ? "E escolhe" : std::format("ensina: {}", dl.traco(dl.tutores.at(f->tutor))->nome);
+                estado = f->tutor.empty() ? "E escolhe" : std::format("ensina: {}", dl.traco(dl.tutores.at(f->tutor))->nomeDe(w.mulher(*f)));
                 pode = true;
             } else {
                 const std::string falta = w.podeSuceder(f->id);
