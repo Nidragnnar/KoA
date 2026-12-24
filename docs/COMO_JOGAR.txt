@@ -1,5 +1,5 @@
 KINGDOM OF ASHES: THE LAST CROWN
-Versão 1.2
+Versão 1.38
 ==========
 
 Você é o último herdeiro de uma linhagem real. Depois de anos de exílio,
@@ -13,181 +13,143 @@ COMO ABRIR
    Se o Windows mostrar "O Windows protegeu o computador", clique em
    "Mais informações" e depois em "Executar assim mesmo"
    (o jogo é caseiro e não tem assinatura digital).
-Não precisa instalar nada.
+Não precisa instalar nada. Deixe o .exe junto das outras pastas.
 
-TELA DE TÍTULO
---------------
-  Continuar ..... volta ao jogo salvo mais recente
-  Novo Jogo ..... escolha um dos 3 espaços de save (se já tiver jogo
-                  nele, o jogo pergunta antes de substituir)
-  Carregar ...... escolha qual dos 3 jogos abrir (mostra dia, era e horas)
-  Opções ........ volume, tela cheia, texto grande e velocidade do texto
-  Controles ..... lista de teclas; E numa linha e depois a tecla nova troca
-                  (Restaurar o padrão desfaz tudo)
-As mesmas Opções e Controles aparecem no menu do Esc durante o jogo.
+JÁ JOGAVA UMA VERSÃO ANTIGA?
+----------------------------
+Os seus jogos salvos continuam valendo: abra a versão nova e escolha
+"Continuar". Um jogo salvo na versão nova não abre mais na antiga.
+
+OS PRIMEIROS DIAS
+-----------------
+  1. Corte árvores mortas (E, 3 golpes cada) para juntar madeira.
+  2. Quebre rochas (4 golpes cada; há uma pedreira a leste) para a pedra.
+  3. Abra os baús esquecidos nas ruínas para achar ouro.
+  4. Vá até a porta da Cabana Abandonada e aperte E: com 15 de madeira,
+     8 de pedra e 10 de ouro, a casa é sua de novo.
+  5. Aperte B e construa uma horta e uma choupana.
+  A linha "Próximo passo", à esquerda da tela, diz o que fazer em seguida.
+  Você não precisa aprender tudo de uma vez: o resto aparece aos poucos.
 
 CONTROLES
 ---------
   W A S D ou setas ... andar
-  E ou Espaço ........ interagir (cortar, quebrar, abrir, construir, conversar)
+  E ou Espaço ........ interagir (cortar, abrir, conversar, construir);
                        segure para continuar golpeando
-  W/S + E ............ escolher opções nos menus e no painel da casa
-  B .................. obras: escolher na grade (W A S D ou mouse) e
-                       posicionar uma construção
-  K .................. painel do reino (população, felicidade, impostos)
-  J .................. atacar com a espada (segure: quando a espada carrega,
-                       sai o golpe forte, com dano em dobro; vale também
-                       segurar o botão esquerdo do mouse)
-  Shift .............. esquivar (também o botão direito do mouse): no começo
-                       da esquiva nada te acerta
-  H .................. comer (3 de comida = +25 de vida)
-  L .................. diário (missões, equipamento, criaturas derrotadas)
-  C .................. Crônicas do Reino e fragmentos da Queda
-  M .................. ligar/desligar o som
-  Tab ................ Livro do Reino: reino, mercado, terras, conselho, povo,
-                       vizinhos, diário, crônicas e avisos (clique nas abas
-                       embaixo, ou Tab de novo). Também no botão "Livro" embaixo.
-  V .................. mercado (comprar e vender; precisa construir o mercado)
-  R .................. terras do reino: regiões, aldeias vizinhas, pedidos de ajuda
-                       (E atende) e as notícias da manhã
-  U .................. a Guarda Real (precisa do Quartel Real no castelo):
-                       formar esquadras e escolher onde cada uma fica
-  Y .................. a família: casar, escolher o tutor dos filhos e passar a
-                       coroa (passar a coroa pede E duas vezes: não tem volta);
-                        depois do final, também o chamado do reinado: um objetivo
-                        para cada rei ou rainha (caçar, construir, unir os povos)
-                        do segundo reinado em diante, dê um destino aos irmãos de
-                        quem reina (na árvore, W/S e E): esquecidos, contestam a coroa
-                        com três chamados cumpridos, o livro da família se abre: siga
-                        reinando ou funde uma nova dinastia (este reino fica salvo)
-  Mouse parado em cima dos números mostra uma dica.
-  Esc ................ menu (continuar, salvar, opções, controles, título, sair)
-  F5 ................. salvar
-  F11 ................ tela cheia
+  J ou clique ........ atacar; segure para o golpe forte, com o dobro
+                       do dano, que sai sozinho quando a espada carrega
+  Shift ou
+  botão direito ...... esquivar: no começo da esquiva nada te acerta
+  H .................. comer para recuperar vida
+  B .................. obras
+  Tab ................ Livro do Reino: todos os painéis em abas
+  Esc ................ menu (salvar, opções, controles, sair)
+  F5 / F11 / M ....... salvar / tela cheia / som
 
-O QUE FAZER
------------
-  1. Corte árvores mortas (3 golpes cada) → Madeira
-  2. Quebre rochas (4 golpes cada; há uma pedreira a leste) → Pedra
-  3. Abra baús esquecidos nas ruínas → Ouro
-  4. Vá até a porta da Cabana Abandonada e aperte E.
-     Com 15 de madeira, 8 de pedra e 10 de ouro, reconstrua a casa!
-  Nos primeiros dias, a linha "Próximo passo" (à esquerda da tela) diz
-  o que fazer em seguida. Ela some depois da primeira ida à floresta.
+  Atalhos dos painéis (também estão no Tab):
+  K reino e impostos   V mercado      R terras         G Conselho Real
+  P povo               T vizinhos     Y família        U Guarda Real
+  L diário             C Crônicas     N avisos antigos
+
+  O mouse funciona em todos os menus. Parado em cima de um número, ele
+  mostra uma dica. Para trocar as teclas: Esc, Controles.
+  Texto pequeno? Em Opções há "texto grande".
+
+O DIA E O DESCANSO
+------------------
+  O dia vai das 6:00 às 2:00 da madrugada. Para dormir, aperte E na porta
+  da sua casa. Dormir cura tudo, e de manhã um relatório conta o que
+  aconteceu. Se ficar acordado até as 2:00 ou cair numa luta, você acorda
+  em casa no dia seguinte, com um pouco menos de ouro.
 
   Árvores voltam a crescer 3 dias depois de cortadas, e rochas
   reaparecem em 4 dias (menos onde você construiu por cima).
 
-O VILAREJO
-----------
-  Cinco sobreviventes vivem nas ruínas: Bram (ferreiro), Edda (taverneira),
-  Irmã Maelis (guardiã dos túmulos), Oswin (velho guarda) e Tilda (camponesa).
-  Cada um tem rotina: trabalha, almoça no poço, se junta na fogueira da praça
-  ao anoitecer e volta para o seu barraco para dormir.
-  Converse com eles (E). A primeira conversa de cada dia aumenta a amizade
-  (os corações), e eles comentam o que você faz pelo reino.
+CONSTRUIR E GOVERNAR
+--------------------
+  Aperte B, escolha uma obra e o lugar: a prévia mostra se dá para
+  construir ali e, se não der, o motivo. A obra fica pronta de manhã.
 
-  O dia vai das 6:00 às 2:00 da madrugada. Para dormir, aperte E na porta
-  da sua casa e escolha "Dormir até amanhã". Se ficar acordado até as 2:00,
-  você desmaia e acorda em casa no dia seguinte, com um pouco menos de ouro.
+    Choupana ................. mais gente pode morar aqui
+    Horta .................... comida (cada morador come 1 por dia)
+    Taverna, Capela .......... felicidade
+    Mercado, Forja ........... ouro; o mercado também compra e vende
+    Posto, Torre ............. segurança
+    Galinheiro, Curral ....... ovos e leite
+    Salão dos Aventureiros ... expedições (pede 14 moradores e o povo
+                               contente)
 
-RECONSTRUIR O REINO
--------------------
-  Aperte B, escolha uma obra e ande até o lugar: a prévia fica VERDE onde
-  dá para construir e VERMELHA (com o motivo) onde não dá. E confirma.
-  A obra fica pronta na manhã seguinte.
+  Com o povo feliz e casa sobrando, chegam famílias. Com fome ou
+  infeliz, elas vão embora. Impostos altos dão mais ouro e menos
+  felicidade (mude no K). O celeiro guarda comida
+  para uns 12 dias; o que passar disso estraga, então venda a sobra.
 
-    Choupana ......... mais moradias = mais gente pode morar aqui
-    Horta ............ comida (cada morador come 1 por dia)
-    Taverna, Capela .. deixam o povo feliz
-    Mercado, Forja ... ouro todo dia
-    Posto, Torre ..... segurança
+  Três lugares se reconstroem ali mesmo, com E: a sua casa, a Muralha
+  Leste (perto da saída leste) e o castelo (no alto do vilarejo).
 
-  Toda noite o reino cobra impostos, produz e come. Se o povo estiver feliz
-  (50 ou mais) e houver casa sobrando, chegam famílias novas. Com fome ou
-  infeliz (menos de 25), famílias vão embora. Impostos altos dão mais ouro
-  e menos felicidade; baixos, o contrário (mude no painel K).
-  Cada manhã aparece o relatório do que aconteceu durante a noite.
-  Construindo e melhorando, o reino avança de era.
+AS ERAS
+-------
+  Construindo e melhorando, o reino muda de era e o mundo muda junto:
+    Reino das Cinzas > O Despertar da Coroa > Reino Renascido >
+    Reino da Alta Fantasia
+  A Alta Fantasia só chega depois que o Cavaleiro Caído for derrotado.
+  O painel K mostra quanto falta.
 
-  Faltou pedra ou madeira? Na porta do Mercado (E) dá para comprar
-  lotes de 10 com ouro. Quanto maior o mercado, mais barato.
-
-AS ERAS DO REINO
----------------
-  Construindo e melhorando, o reino passa por quatro eras:
-    Reino das Cinzas -> O Despertar da Coroa -> Reino Renascido -> Reino da Alta Fantasia
-  A mudança se espalha aos poucos a partir da sua casa: a grama fica verde,
-  as estradas viram calçadas, o poço vira fonte, surgem lampiões,
-  estandartes e cristais de luz, as tochas viram chama mágica, a música
-  muda... e na Alta Fantasia um dragão cruza o céu. A floresta também
-  clareia, mas segue perigosa.
-  Atenção: a última era, a Alta Fantasia, só chega depois que o
-  Cavaleiro Caído for derrotado (ele prende a magia do reino).
-  O painel K mostra quanto falta para a próxima era.
-
-ALÉM DO VILAREJO
+EXPLORAR E LUTAR
 ----------------
-  Siga a estrada para o LESTE e entre na Floresta Amaldiçoada: escura,
-  cheia de sombras, lobos e esqueletos. No nordeste dela, uma escada desce
-  à Cripta do Cavaleiro, onde espera o Cavaleiro Caído.
-  Criaturas derrotadas deixam ouro. Se a sua vida acabar, você acorda em
-  casa no dia seguinte (com um pouco menos de ouro). Dormir cura tudo, e
-  as criaturas voltam a cada manhã... menos o Cavaleiro, se já caiu.
+  Siga a estrada para o LESTE até a Floresta Amaldiçoada. De lá se chega
+  aos outros lugares, que se abrem com a história.
 
-  Missões: os moradores pedem ajuda no fim das conversas. O progresso
-  aparece na esquerda da tela e no diário (L); a recompensa vem na hora.
-  Equipamento: construa a Forja e escolha "Forjar equipamento" na porta
-  dela para fazer espadas e armaduras melhores.
+  - Construa a Forja para fazer espadas e armaduras melhores.
+  - Leve comida: a tecla H cura, e quase todo prato do fogão cura mais.
+  - Chefe brilhando com um círculo no chão vai dar um golpe em área:
+    saia do círculo ou esquive.
+  - Cada criatura vencida deixa a região mais segura. Terra esquecida
+    piora a cada noite.
 
-ESTAÇÕES, NOITES RARAS E O FESTIVAL
------------------------------------
-  Cada estação dura 7 dias (o ano tem 28) e muda a vida do reino:
-    Primavera ... o povo anda mais animado
-    Verão ....... comércio: mais ouro e o mercador vem a cada 2 dias
-    Outono ...... colheita: as hortas rendem 50% a mais
-    Inverno ..... as hortas quase param e as criaturas ficam mais fortes
-  O painel K mostra o efeito da estação. No fim do outono o relatório
-  da manhã avisa: guarde comida para o inverno!
+  Hordas: quando o reino cresce, elas passam a atacar o portão leste às
+  20:00. Você é avisado dias antes. Muralha, torres, postos de guarda e a
+  sua espada decidem a noite.
 
-  Noites raras (o canto da tela avisa de manhã: "Esta noite: ..."):
-    Lua de Sangue .... a noite fica vermelha; criaturas mais fortes,
-                       mas com o dobro de ouro
-    Aurora Mágica .... luzes dançam no céu e o povo acorda feliz
-    Chuva de Meteoros  de manhã, uma estrela caída brilha perto do
-                       vilarejo: recolha com E (vale ouro)
+A VIDA EM VALDREN
+-----------------
+  Moradores ..... converse todo dia para ganhar amizade (os corações).
+                  Na conversa, F dá um presente.
+  Horta ......... os canteiros ao lado da sua casa: plante, regue todo
+                  dia e colha. Cada semente tem as suas estações.
+  Pesca ......... E de frente para a água; quando o peixe morder, E de novo.
+  Fogão ......... na fogueira da praça.
+  Estações ...... 7 dias cada. O outono rende mais nas hortas, e no
+                  inverno elas quase param: guarde comida.
+  Festival ...... no último dia do outono, das 17:00 às 23:00, na praça.
+  Corvin ........ o mercador passa pela praça depois que a estrada leste
+                  for limpa.
+  Noites raras .. o canto da tela avisa de manhã.
 
-  Festival da Colheita: no último dia do outono, das 17:00 às 23:00,
-  todo mundo vai para a praça. Conversar na festa vale o dobro de
-  amizade, e no dia seguinte o povo está mais feliz. A cada era a festa
-  fica maior: lanternas, barracas, bandeirolas, banquete... e fogos.
+QUANDO O REINO CRESCER
+----------------------
+  Conselho (G) .. com 4 obras de pé, dê cargos aos moradores. Eles trazem
+                  problemas para você decidir, e cada um tem a sua opinião.
+  Vizinhos (T) .. tratados e missões. Eles reparam no que você faz.
+  Terras (R) .... o mapa das regiões, das aldeias e das caravanas, com os
+                  pedidos de ajuda.
+  Guarda (U) .... precisa do Quartel Real, uma ala do castelo. Depois, dê
+                  as ordens pelo mapa das Terras.
+  Família (Y) ... case com quem tem 7 corações de amizade (ou com um
+                  vizinho aliado), tenha filhos e um dia passe a coroa.
+                  Passar a coroa não tem volta.
 
-AS CRÔNICAS E O MISTÉRIO DA QUEDA
---------------------------------
-  O reino lembra o que você faz. Cada grande acontecimento (a casa
-  reerguida, a primeira horta, a estrada limpa, o Cavaleiro vencido,
-  uma nova era) vira uma página das Crônicas do Reino: aperte C para ler.
+O MISTÉRIO DA QUEDA
+-------------------
+  Ninguém sabe ao certo o que destruiu o reino. A verdade está em 10
+  fragmentos: pergaminhos que brilham no chão, mais fáceis de achar à
+  noite. Alguns só aparecem depois de certos acontecimentos. O que você já
+  leu fica nas Crônicas (C). E a história não termina no fim dela: há o
+  que fazer depois, por gerações.
 
-  Títulos: conforme suas conquistas, o povo passa a chamá-lo de
-  Senhor das Cinzas, O Restaurador, Protetor dos Povos... O título
-  aparece no canto da tela e os moradores falam com você por ele.
-
-  Ninguém sabe ao certo o que causou a Queda das Cinzas. Há 6 fragmentos
-  da verdade espalhados: pergaminhos que brilham no chão (de noite fica
-  mais fácil achar). Procure no castelo, nos túmulos, na floresta...
-  alguns só aparecem depois de certos acontecimentos, e um deles está
-  à venda. Os fragmentos lidos ficam nas Crônicas (C, aba da direita).
-
-  O mercador: depois que a estrada leste for limpa, Corvin passa por
-  Valdren a cada 3 dias e arma a banca na praça. Converse com ele para
-  comprar grãos, tábuas, pedra... e outras curiosidades.
-
-  Monumentos (menu B): o Memorial das Cinzas, o Jardim dos Heróis e a
-  Estátua do Herdeiro liberam com o tempo. Aperte E na frente deles:
-  a inscrição conta a história real da sua partida.
-
-O jogo salva sozinho depois de cada obra, a cada manhã e ao sair pelo menu.
-Os saves ficam em:  %APPDATA%\Nidragnnar\KingdomOfAshes\Saves
-(um por espaço: Save_001, Save_002 e Save_003; antes de sobrescrever,
-o jogo guarda uma cópia .bak). As opções ficam em config.json, na pasta
-acima dos saves.
+ONDE FICA O JOGO SALVO
+----------------------
+  O jogo salva sozinho depois de cada obra, a cada manhã e ao sair pelo
+  menu. São 3 espaços, nesta pasta:
+     %APPDATA%\Nidragnnar\KingdomOfAshes\Saves
+  Para levar o seu jogo para outro computador, copie essa pasta.

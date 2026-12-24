@@ -33,18 +33,14 @@ irmãos que não herdam o trono também querem um destino.
 
 ## Jogar
 
-> [!NOTE]
-> O pacote pronto para baixar ainda é o da **1.0**, bem mais simples que o das imagens acima. Para jogar a 1.38, por
-> enquanto, é preciso [compilar](#compilar).
-
-1. Baixe o `KingdomOfAshes-v1.0.zip` na [página da versão 1.0](https://github.com/Nidragnnar/KoA/releases/tag/v1.0).
+1. Baixe o `KingdomOfAshes-v1.38.zip` na [página da versão mais nova](https://github.com/Nidragnnar/KoA/releases/latest).
 2. Clique com o botão direito no zip e escolha **Extrair tudo**.
 3. Abra a pasta e dê dois cliques em `KingdomOfAshes.exe`.
 
 Não precisa instalar nada. Se aparecer "O Windows protegeu o computador", clique em **Mais informações** e depois em
 **Executar assim mesmo**: o jogo é caseiro e não tem assinatura digital.
 
-Os jogos salvos ficam em `%APPDATA%\Nidragnnar\KingdomOfAshes\Saves`. Há um guia mais detalhado em
+Os jogos salvos ficam em `%APPDATA%\Nidragnnar\KingdomOfAshes\Saves` e continuam valendo nas versões novas. Há um guia mais detalhado em
 [COMO_JOGAR.txt](docs/COMO_JOGAR.txt).
 
 ## Controles
