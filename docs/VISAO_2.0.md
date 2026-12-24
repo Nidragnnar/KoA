@@ -193,7 +193,16 @@ O pós-jogo ganhou um motivo para continuar (`Data/Kingdom/chamados.json`). Na C
 - **Erguer uma grande obra**: Farol da Linhagem, Grande Biblioteca ou Jardim dos Reis, em três etapas com 5 dias entre elas (3 com vocação). A obra parada espera o próximo reinado que for chamado para ela.
 - **Unir os povos**: um emissário a cada 2 dias (60 de ouro, 20 de comida, +10 de relação; +15 com vocação) até os três vizinhos terem relação 30 e um tratado assinado. A paz rende para sempre. Só com emissários e tratados, a partir das relações iniciais, são 21 dias (13 com vocação).
 - O chamado que não foi cumprido até a sucessão se perde.
-- Fica para depois: o destino dos irmãos que não reinam (governar aldeia, comandar esquadra, casar com vizinho, entrar na guilda) e o fim da dinastia (três chamados cumpridos, a história da família e uma nova dinastia).
+- Fica para depois: o fim da dinastia (três chamados cumpridos, a história da família e uma nova dinastia).
+
+### O destino dos irmãos (feito, versão 1.37)
+Quem não herda a coroa deixou de ser só um nome na árvore (`irmaos` em `Data/Kingdom/linhagem.json`). A partir do segundo reinado, cada irmão adulto de quem reina recebe um destino, pela Família (Y). Um traço que combina (a vocação) melhora o resultado.
+- **Governar uma aldeia**: ela prospera mais a cada noite e manda ouro toda semana.
+- **Comandar uma esquadra**: ela luta com 25% a mais de força (40% com vocação), em qualquer posto.
+- **Casar com um povo vizinho**: a relação sobe na hora e não esfria mais. É para sempre, e o rival não gosta.
+- **Entrar na guilda**: viaja sozinho e volta com ouro, uma relíquia ou um ferimento.
+- **A mágoa**: cresce para quem fica sem destino, e quem era mais velho e foi pulado já começa magoado. Com 60, contesta a coroação seguinte. As saídas são dar terras, levar ao conselho (lealdade e felicidade contra a mágoa) ou mandar embora; cada noite sem resposta custa felicidade.
+- Nos 15 anos do salto, os irmãos pequenos também crescem, e quem servia ao reinado anterior deixa o posto.
 ### Depois do plano da auditoria (para decidir mais tarde)
 - Todos os itens da auditoria estão feitos. A arte própria do que usava sprites emprestados ficou pronta (criaturas novas na 1.19; pântano, torre e Coroa Eterna na 1.20). Próximos passos naturais: mais facções (elfos, tribos do norte). Escoltar e guardar com a Guarda a partir do mapa ficou pronto na 1.34.
 ### Depois da 2.0 (para decidir mais tarde)
@@ -204,6 +213,6 @@ O pós-jogo ganhou um motivo para continuar (`Data/Kingdom/chamados.json`). Na C
 
 ## Notas técnicas
 
-- Cada fase que mudar o que é salvo sobe a versão do save (5, 6...), sempre com migração dos saves antigos e teste com cópia de save real. A fase 11 levou o save para a v6 (`regions.json`) a 12 para a v7 (`council.json`) a 13 para a v8 (`defense.json`), a 14 para a v9 (`guild.json`), a 15 para a v10 (`life.json`), a 16 para a v11 (`castle.json`), a 17 para a v12 (a semente do sorteio no `metadata.json`) a 18 para a v13 (`people.json`) a 19 para a v14 (`factions.json`) a 20 para a v15 (`market.json`) a 21 para a v16 (`family.json`) o mundo vivo para a v17 (`villages.json`) a Guarda Real para a v18 (`guard.json`) e o chamado do reinado para a v19 (`calling.json`).
+- Cada fase que mudar o que é salvo sobe a versão do save (5, 6...), sempre com migração dos saves antigos e teste com cópia de save real. A fase 11 levou o save para a v6 (`regions.json`) a 12 para a v7 (`council.json`) a 13 para a v8 (`defense.json`), a 14 para a v9 (`guild.json`), a 15 para a v10 (`life.json`), a 16 para a v11 (`castle.json`), a 17 para a v12 (a semente do sorteio no `metadata.json`) a 18 para a v13 (`people.json`) a 19 para a v14 (`factions.json`) a 20 para a v15 (`market.json`) a 21 para a v16 (`family.json`) o mundo vivo para a v17 (`villages.json`) a Guarda Real para a v18 (`guard.json`) o chamado do reinado para a v19 (`calling.json`) e o destino dos irmãos para a v20 (campos novos no `family.json`).
 - Conteúdo (crônicas, títulos, eventos, cargos, estações) em JSON dentro de `Data/`, como missões e diálogos hoje.
 - O roteiro ponta a ponta ganha etapas a cada fase; a arte nova vem do NidraIA em sessão separada.

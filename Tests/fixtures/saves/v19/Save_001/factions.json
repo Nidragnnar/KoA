@@ -1,0 +1,15 @@
+{
+  "desvios": {},
+  "relacoes": {
+    "anoes": 0.0,
+    "culto": -15.0,
+    "ordem": 5.0
+  },
+  "reputacao": {
+    "devocao": 0.0,
+    "generosidade": 0.0,
+    "justica": 0.0
+  },
+  "suspeito": "",
+  "tratados": []
+}

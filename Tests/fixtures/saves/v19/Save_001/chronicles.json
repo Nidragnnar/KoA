@@ -1,0 +1,81 @@
+{
+  "cronicas": [
+    {
+      "dia": 1,
+      "era": 0,
+      "marco": "chegada",
+      "reinado": 1,
+      "texto": "O último herdeiro voltou a Valdren depois de anos de exílio. Encontrou cinzas, ruínas e oito sobreviventes."
+    },
+    {
+      "dia": 1,
+      "era": 0,
+      "marco": "misterio:terceiro_ato",
+      "reinado": 1,
+      "texto": "A história da Queda das Cinzas chegou ao fim. O que vem agora já não é ruína: é reino."
+    },
+    {
+      "dia": 1,
+      "era": 0,
+      "marco": "titulo:fim_da_queda",
+      "reinado": 1,
+      "texto": "O povo passou a chamar o herdeiro de Aquele que Encerrou a Queda."
+    },
+    {
+      "dia": 1,
+      "era": 0,
+      "marco": "era:coroa_eterna",
+      "reinado": 1,
+      "texto": "Começou a Quinta Era: . O reino que era cinza tornou-se uma coroa que não se apaga."
+    },
+    {
+      "dia": 1,
+      "era": 0,
+      "marco": "titulo:coroa_eterna",
+      "reinado": 1,
+      "texto": "O povo passou a chamar o herdeiro de Soberano da Coroa Eterna."
+    },
+    {
+      "dia": 1,
+      "era": 3,
+      "marco": "era:1",
+      "reinado": 1,
+      "texto": "O reino entrou em uma nova era: O Despertar da Coroa. As cinzas pararam de cair."
+    },
+    {
+      "dia": 1,
+      "era": 3,
+      "marco": "era:2",
+      "reinado": 1,
+      "texto": "O reino entrou em uma nova era: Reino Renascido. Pedra branca, estandartes e uma fonte na praça."
+    },
+    {
+      "dia": 1,
+      "era": 3,
+      "marco": "era:3",
+      "reinado": 1,
+      "texto": "O reino entrou em uma nova era: Reino da Alta Fantasia. A magia voltou, e um dragão cruzou o céu."
+    },
+    {
+      "dia": 1,
+      "era": 3,
+      "marco": "visitou:floresta",
+      "reinado": 1,
+      "texto": "O herdeiro seguiu a estrada leste e entrou na Floresta Amaldiçoada, onde as árvores sussurram."
+    },
+    {
+      "dia": 1,
+      "era": 3,
+      "marco": "chamado:1",
+      "reinado": 1,
+      "texto": "O chamado deste reinado foi cumprido: O Alfa da Brasa caiu, e a brasa do eco se apagou."
+    },
+    {
+      "dia": 1,
+      "era": 3,
+      "marco": "titulo:chamado",
+      "reinado": 1,
+      "texto": "O povo passou a chamar o herdeiro de Aquele que Ouviu o Chamado."
+    }
+  ]
+}

@@ -29,8 +29,8 @@ namespace koa {
 // v8: hordas e a defesa do portão; v9: guilda, expedições e relíquias; v10: vida cotidiana (horta, pratos, presentes);
 // v11: o castelo (alas) e o brasão da linhagem; v12: a semente do sorteio (cada save segue a própria sorte);
 // v13: o povo com nome (people.json); v14: vizinhos, tratados, reputação e desvios (factions.json)
-// v19: o chamado do reinado (calling.json)
-constexpr int VERSAO_SAVE = 19;
+// v19: o chamado do reinado (calling.json); v20: o destino dos irmãos e a disputa pela coroa (family.json)
+constexpr int VERSAO_SAVE = 20;
 
 struct EstadoConstrucao {
     std::string id, def;

@@ -266,6 +266,15 @@ O plano da 2.0 está em `docs/VISAO_2.0.md`.
 - **Save v19**: arquivo novo `calling.json`. Quem já estava na Coroa Eterna escolhe o primeiro chamado ao carregar.
 - **Testes**: 308 (9 novos: a oferta, o lugar de cada brasa, o eco que se cala, as etapas, a obra herdada, a união, a paz, a sucessão, save v19), um save real v18 nas amostras e o roteiro com a etapa 64.
 
+### O destino dos irmãos (versão 1.37)
+
+- **Dados**: `DadosIrmaos` em `Game/Kingdom/Linhagem.h`, lido de `irmaos` no `linhagem.json`. O estado fica no próprio `Membro` (`destino`, `desde`, `proximo`, `ferido`, `magoa`) e em `Linhagem::disputa`. O destino é um texto só: `aldeia:<id>`, `esquadra:<id>`, `faccao:<id>`, `guilda` ou `exilio`.
+- **No mundo** (`WorldIrmaos.cpp`): `irmaosDoReinado` diz quem conta (filhos do mesmo genitor de quem reina); `irmaoEm(destino)` só olha para eles, então o efeito acaba sozinho na sucessão. `destinosDe` monta a lista da tela com o motivo de cada recusa; `conferirDestinos` traz de volta quem perdeu o lugar; `noiteDosIrmaos` roda depois de `noiteDoMundo`. O comando entra em `BonusGuarda::comandante`, e o casamento segura a relação em `noiteDasFaccoes`.
+- **Na sucessão**: `passarCoroa` escolhe quem contesta (`quemVaiContestar`) antes de trocar quem reina, faz crescer os irmãos pequenos (`crescer`) e dá a mágoa inicial. `opcoesDaDisputa` e `resolverDisputa` são as três saídas.
+- **Tela**: na Família, os irmãos são linhas da própria árvore (`i:<id>`) e abrem `Painel::Irmao`; `Painel::Disputa` abre sozinho uma vez por dia até ter resposta (`d:<id>` na lista). Nos retratos, o manto verde é de quem reina ou reinou; os outros vestem azul ou vinho.
+- **Save v20**: só campos novos no `family.json`; sem eles, os irmãos esperam um destino, sem mágoa.
+- **Testes**: 318 (10 novos), um save real v19 nas amostras e o roteiro com a etapa 65.
+
 ## Desvios (e por quê)
 
 | Documento | Feito | Motivo |

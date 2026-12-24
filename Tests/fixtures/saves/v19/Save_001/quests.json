@@ -1,0 +1,29 @@
+{
+  "abates": {
+    "brasa_floresta": 1
+  },
+  "marcos": [
+    "chamado:1",
+    "chamado_cumprido",
+    "chefe_brasa_floresta",
+    "chegada",
+    "era:1",
+    "era:2",
+    "era:3",
+    "era:coroa_eterna",
+    "final:aprisionar",
+    "grande_obra:biblioteca",
+    "grande_obra:farol",
+    "grande_obra:jardim_reis",
+    "misterio:terceiro_ato",
+    "titulo:chamado",
+    "titulo:coroa_eterna",
+    "titulo:fim_da_queda",
+    "visitou:floresta"
+  ],
+  "missoes": {},
+  "visitadas": [
+    "floresta",
+    "vilarejo"
+  ]
+}

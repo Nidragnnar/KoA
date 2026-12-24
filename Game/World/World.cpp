@@ -1215,6 +1215,7 @@ void World::dormir(bool desmaio) {
     manhaDasAlas(ultimoRelatorio.notas);    // fase 20: o empréstimo que volta
     noiteDaLinhagem(ultimoRelatorio.notas); // fase 21: nascimentos, maioridade, velhice e sucessão
     noiteDoMundo(ultimoRelatorio.notas);    // 1.14: aldeias, caravanas, viajantes e a terra tomada (até 2 notícias)
+    noiteDosIrmaos(ultimoRelatorio.notas);  // 1.37: quem não herdou a coroa
     noiteDaCoroa(ultimoRelatorio.notas);    // 1.18: a Quinta Era
     noiteDoChamado(ultimoRelatorio.notas);  // 1.36: o objetivo do reinado
     if (perda > 0) ultimoRelatorio.variacoes.push_back({"ouro (desmaio)", -perda});

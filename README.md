@@ -117,6 +117,9 @@ A 1.35 deu às dez criaturas comuns quadros desenhados de passo, bote, golpe, tr
 A 1.36 deu um objetivo a cada reinado depois do final: na Coroa Eterna, quem reina escolhe um chamado (caçar a brasa do eco,
 erguer uma grande obra em três etapas ou unir os três povos vizinhos), e cada novo herdeiro escolhe o seu.
 
+A 1.37 deu um destino aos irmãos de quem reina: governar uma aldeia, comandar uma esquadra, casar com um povo vizinho ou
+entrar na guilda. Quem fica esquecido guarda mágoa e pode contestar a próxima coroação.
+
 As 8 fases do plano de arquitetura da 1.0 estão feitas:
 
 1. Engine (janela, render em lotes, câmera, entrada, recursos, depuração)

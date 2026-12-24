@@ -47,6 +47,7 @@ struct BonusGuarda {
     int nivelForja = 0;
     float marechal = 0.0f;  // +0,15 leal, -0,15 desleal
     bool heroiPresente = false;
+    float comandante = 0.0f;  // 1.37: um irmão de quem reina no comando
 };
 
 float forcaEsquadra(const DadosGuarda& d, const Esquadra& e, const BonusGuarda& b);

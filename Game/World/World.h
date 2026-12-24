@@ -421,6 +421,32 @@ public:
     int diasDeReinado() const { return relogio.dia - linhagem.inicioReinado; }
     int anoDoReino() const { return relogio.ano() + linhagem.anosSaltados; }
     void noiteDaLinhagem(std::vector<std::string>& notas);
+    std::string crescer(Membro& m, bool silencioso = false);  // chega à maioridade: os dois traços; devolve a notícia
+    // 1.37: o destino de quem não herdou a coroa (WorldIrmaos.cpp)
+    struct DestinoPossivel {
+        std::string id, nome, efeito, falta;  // falta: "" = pode
+        bool vocacao = false, atual = false;
+    };
+    struct OpcaoDisputa {
+        std::string id, nome, texto, falta;
+    };
+    std::vector<const Membro*> irmaosDoReinado() const;       // os irmãos adultos de quem reina
+    const Membro* irmao(int id) const;                        // nulo se não for irmão de quem reina
+    const Membro* irmaoEm(const std::string& destino) const;  // quem governa a aldeia, comanda a esquadra...
+    bool vocacaoDoIrmao(const Membro& m, const std::string& tipo) const;
+    float comandoDaEsquadra(int id) const;
+    std::string podeDestinar(int membro, const std::string& destino) const;  // "" = pode
+    std::vector<DestinoPossivel> destinosDe(int membro) const;
+    std::string situacaoDoIrmao(const Membro& m) const;  // "governa Pedra Alta", "sem destino"
+    bool destinar(int membro, const std::string& destino);
+    std::vector<std::string> conferirDestinos();  // quem perdeu o lugar volta para casa
+    void aliancaPorCasamento(const std::string& faccao, float ganho);
+    void noiteDosIrmaos(std::vector<std::string>& notas);
+    const Membro* pretendente() const;      // quem contesta a coroa agora
+    const Membro* quemVaiContestar() const;  // se a coroa passasse hoje
+    float apoioDoConselho() const;
+    std::vector<OpcaoDisputa> opcoesDaDisputa() const;
+    bool resolverDisputa(const std::string& opcao);
     // Mundo vivo (1.14): aldeias vizinhas, caravanas, viajantes e a terra tomada que avança, longe do herdeiro
     EstadoMundo mundoVivo;
     void iniciarMundoVivo();

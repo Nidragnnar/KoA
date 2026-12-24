@@ -2295,7 +2295,97 @@ void Roteiro::noMundo(WorldScene& cena) {
             if (quadro_ == 312) proxima();
             return;
         }
-        case 65:
+        case 65: {  // 1.37: o destino dos irmãos e a coroa contestada
+            if (cena.decisaoAberta() && quadro_ % 5 == 0) in.simularToque(SDL_SCANCODE_ESCAPE);
+            auto achar = [&](const std::string& nome) -> Membro* {
+                const auto it = std::ranges::find(w.linhagem.membros, nome, &Membro::nome);
+                return it == w.linhagem.membros.end() ? nullptr : &*it;
+            };
+            if (quadro_ == 1) {
+                // Uma família de três gerações: o fundador, três filhos (um reina) e, depois, a neta
+                w.linhagem = {};
+                auto por = [&](const char* nome, int pai, std::vector<std::string> tracos) {
+                    Membro m;
+                    m.id = w.linhagem.proximoId++, m.nome = nome, m.genitor = pai, m.tracos = std::move(tracos), m.nasceu = 1;
+                    w.linhagem.membros.push_back(m);
+                    return m.id;
+                };
+                const int avo = por("Aren", 0, {"valente"});
+                w.linhagem.membro(avo)->reinou = 1, w.linhagem.membro(avo)->vivo = false;
+                const int rei = por("Joren", avo, {"sabio", "frugal"});
+                por("Petra", avo, {"valente", "forte"});
+                por("Davan", avo, {"carismatico", "frugal"});
+                w.linhagem.membro(rei)->reinou = 2;
+                w.linhagem.atual = rei, w.linhagem.reinado = 2, w.linhagem.inicioReinado = w.relogio.dia;
+                por("Selma", rei, {"valente", "sabio"});
+                for (const char* r : {"ouro", "comida"}) w.inventario.definir(r, 2000);
+                w.marcar(ctx_.dados.mundo.requer, "", true);
+                if (std::ranges::find(w.alas, ctx_.dados.guarda.requerAla) == w.alas.end()) w.alas.push_back(ctx_.dados.guarda.requerAla);
+                w.esquadras.clear();
+                w.formarEsquadra(ctx_.dados.guarda.tipos.front().id);
+                w.relogio.minutos = 12 * 60;
+            }
+            if (quadro_ > 1 && quadro_ < 8) return;
+            if (quadro_ == 8) {
+                if (!cena.pilha().empty() || !cena.cartao().empty()) {
+                    in.simularToque(SDL_SCANCODE_ESCAPE);
+                    if (++espera_ < 4000) quadro_ = 6;
+                    return;
+                }
+                in.simularToque(SDL_SCANCODE_Y);
+            }
+            if (quadro_ == 14) in.simularToque(SDL_SCANCODE_W);  // de baixo para cima: o chamado (se houver) e os irmãos
+            if (quadro_ == 16 && w.coroaEterna()) in.simularToque(SDL_SCANCODE_W);
+            if (quadro_ == 22) {
+                verificar(cena.aberto(Painel::Familia) && w.irmaosDoReinado().size() == 2, "a família mostra os dois irmãos de quem reina (1.37)");
+                capturar("125_familia_irmaos");
+            }
+            if (quadro_ == 24) in.simularToque(SDL_SCANCODE_E);
+            if (quadro_ == 32) {
+                verificar(cena.aberto(Painel::Irmao), "E abre o destino do irmão");
+                capturar("126_irmao_destinos");
+            }
+            if (quadro_ == 34) in.simularToque(SDL_SCANCODE_E);  // a primeira opção: governar uma aldeia
+            if (quadro_ == 42) {
+                verificar(achar("Davan") && achar("Davan")->destino.starts_with("aldeia:"), "E manda Davan governar uma aldeia");
+                const int esq = w.esquadras.empty() ? 0 : w.esquadras.front().id;
+                const float antes = esq ? w.forcaDaEsquadra(w.esquadras.front()) : 0.0f;
+                verificar(esq && w.destinar(achar("Petra")->id, "esquadra:" + std::to_string(esq)) && w.forcaDaEsquadra(w.esquadras.front()) > antes * 1.3f,
+                          "Petra comanda a esquadra, que fica mais forte");
+            }
+            if (quadro_ == 50) capturar("127_familia_com_destinos");
+            if (quadro_ == 52) in.simularToque(SDL_SCANCODE_ESCAPE);
+            if (quadro_ == 56) in.simularToque(SDL_SCANCODE_U);
+            if (quadro_ == 64) capturar("128_guarda_comandante");
+            if (quadro_ == 66) in.simularToque(SDL_SCANCODE_ESCAPE);
+            if (quadro_ == 70) {  // agora Petra passa o reinado esquecida e a coroa vai para a Selma
+                achar("Petra")->destino.clear();
+                achar("Petra")->magoa = 72.0f;
+                verificar(w.quemVaiContestar() == achar("Petra"), "quem foi esquecida vai contestar");
+                verificar(w.passarCoroa(achar("Selma")->id) && w.pretendente() == achar("Petra"), "a coroa passa e Petra a contesta");
+                espera_ = 0;
+            }
+            if (quadro_ == 74 && !cena.aberto(Painel::Disputa)) {  // sem abrir à força: espera os anúncios passarem
+                if (++espera_ < 3000) quadro_ = 73;
+                else verificar(false, "a disputa se abre sozinha");
+            }
+            if (quadro_ == 84) {
+                verificar(cena.aberto(Painel::Disputa), "a coroa contestada se abre sozinha");
+                capturar("129_disputa");
+            }
+            if (quadro_ == 86) in.simularToque(SDL_SCANCODE_ESCAPE);
+            if (quadro_ == 90) in.simularToque(SDL_SCANCODE_Y);
+            if (quadro_ == 98) {
+                verificar(cena.aberto(Painel::Familia) && w.pretendente(), "Esc deixa para depois, e a família lembra");
+                capturar("130_familia_disputa");
+            }
+            if (quadro_ == 100) in.simularToque(SDL_SCANCODE_E);  // a primeira linha: resolver
+            if (quadro_ == 106) in.simularToque(SDL_SCANCODE_E);  // dar terras
+            if (quadro_ == 112) verificar(!w.pretendente() && w.inventario.quantidade("ouro") < 2000, "dar terras encerra a disputa");
+            if (quadro_ == 130) proxima();
+            return;
+        }
+        case 66:
             w.reino.eraForcada = 0;
             w.reino.eraVisual = 0.0f;
             terminar();

@@ -140,10 +140,11 @@ bool SaveSystem::salvar(const DadosSave& d, const std::string& slot, std::string
     for (const Membro& m : d.linhagem.membros)
         membros.push_back({{"id", m.id}, {"nome", m.nome}, {"tracos", m.tracos}, {"genitor", m.genitor}, {"outro_genitor", m.outroGenitor},
                            {"conjuge", m.conjuge}, {"npc", m.npc}, {"faccao", m.faccao}, {"nasceu", m.nasceu}, {"reinado", m.reinado},
-                           {"reinou", m.reinou}, {"vivo", m.vivo}, {"adulto", m.adulto}, {"tutor", m.tutor}});
+                           {"reinou", m.reinou}, {"vivo", m.vivo}, {"adulto", m.adulto}, {"tutor", m.tutor},
+                           {"destino", m.destino}, {"desde", m.desde}, {"proximo", m.proximo}, {"ferido", m.ferido}, {"magoa", m.magoa}});
     const Linhagem& lg = d.linhagem;
     json familia = {{"membros", membros}, {"atual", lg.atual}, {"reinado", lg.reinado}, {"inicio_reinado", lg.inicioReinado},
-                    {"anos_saltados", lg.anosSaltados}, {"proximo_id", lg.proximoId}, {"proximo_nascimento", lg.proximoNascimento}};
+                    {"anos_saltados", lg.anosSaltados}, {"proximo_id", lg.proximoId}, {"proximo_nascimento", lg.proximoNascimento}, {"disputa", lg.disputa}};
 
     json aldeias = json::object();
     for (const auto& [id, e] : d.mundo.aldeias)
@@ -290,6 +291,7 @@ json SaveSystem::migrar(json tudo, int deVersao) {
         tudo["calling"] = json::object();
         deVersao = 19;
     }
+    if (deVersao < 20) deVersao = 20;  // v19 não tinha o destino dos irmãos: sem os campos, todos esperam um, sem mágoa
     tudo["metadata"]["versao_formato"] = deVersao;
     return tudo;
 }
@@ -464,6 +466,11 @@ std::optional<DadosSave> SaveSystem::lerPasta(const std::filesystem::path& dir, 
             mb.vivo = jm.value("vivo", true);
             mb.adulto = jm.value("adulto", true);
             mb.tutor = jm.value("tutor", "");
+            mb.destino = jm.value("destino", "");
+            mb.desde = std::max(0, jm.value("desde", 0));
+            mb.proximo = std::max(0, jm.value("proximo", 0));
+            mb.ferido = jm.value("ferido", false);
+            mb.magoa = std::clamp(jm.value("magoa", 0.0f), 0.0f, 100.0f);
             if (mb.id > 0) d.linhagem.membros.push_back(std::move(mb));
         }
         d.linhagem.atual = jfam.value("atual", 0);
@@ -472,6 +479,7 @@ std::optional<DadosSave> SaveSystem::lerPasta(const std::filesystem::path& dir, 
         d.linhagem.anosSaltados = std::max(0, jfam.value("anos_saltados", 0));
         d.linhagem.proximoId = std::max(1, jfam.value("proximo_id", 1));
         d.linhagem.proximoNascimento = std::max(0, jfam.value("proximo_nascimento", 0));
+        d.linhagem.disputa = std::max(0, jfam.value("disputa", 0));
         const json& jmer = tudo["market"];
         d.temMercado = !jmer.value("padrao", false);
         d.mercado.pressao = jmer.value("pressao", std::map<std::string, float>{});

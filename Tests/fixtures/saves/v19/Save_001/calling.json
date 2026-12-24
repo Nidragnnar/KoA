@@ -1,0 +1,30 @@
+{
+  "alvo": "jardim_reis",
+  "cumprido": true,
+  "feitos": [
+    {
+      "alvo": "floresta",
+      "id": "cacar",
+      "reinado": 1
+    },
+    {
+      "alvo": "farol",
+      "id": "obra",
+      "reinado": 1
+    },
+    {
+      "alvo": "biblioteca",
+      "id": "obra",
+      "reinado": 1
+    },
+    {
+      "alvo": "jardim_reis",
+      "id": "obra",
+      "reinado": 1
+    }
+  ],
+  "id": "obra",
+  "inicio": 1,
+  "oferecido": 1,
+  "proximo": 4
+}

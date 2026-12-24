@@ -86,7 +86,7 @@ TEST(Valdren, TudoSeAlcancaAPeAPartirDaPraca) {
     }
 }
 
-// 1.27 (etapa 8): os saves reais de cada versão (v1 a v17) abertos no mapa novo: as obras de quem já jogou não fecham caminho,
+// 1.27 (etapa 8): os saves reais de cada versão (v1 a v19) abertos no mapa novo: as obras de quem já jogou não fecham caminho,
 // e o herdeiro não acorda preso dentro de uma árvore nova
 TEST(Valdren, SavesAntigosNoMapaNovo) {
     namespace fs = std::filesystem;
@@ -109,7 +109,7 @@ TEST(Valdren, SavesAntigosNoMapaNovo) {
         fs::remove_all(pasta);
         ++abertos;
     }
-    EXPECT_EQ(abertos, 17);
+    EXPECT_EQ(abertos, 18);
 }
 // Save de quem construiu num lugar onde o mapa novo pôs uma árvore (ou um enfeite): ao carregar, a obra fica e o objeto sai
 TEST(Valdren, ObraAntigaTiraOQueOMapaNovoPosEmbaixo) {

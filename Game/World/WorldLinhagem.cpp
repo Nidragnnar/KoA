@@ -103,11 +103,7 @@ bool World::casar(const std::string& id) {
         if (Relacionamento* rel = relacao(c.npc)) rel->afinidade = std::min(1000, rel->afinidade + 100);
     } else {
         // Casamento político: o povo da noiva (ou do noivo) vira família; o rival não gosta
-        mudarRelacao(c.faccao, 15.0f);
-        for (const auto& [a, b, perda] : dados().faccoes.rivais) {
-            if (c.faccao == a) mudarRelacao(b, -perda);
-            if (c.faccao == b) mudarRelacao(a, -perda);
-        }
+        aliancaPorCasamento(c.faccao, 15.0f);
     }
     eventos_.push_back({EventoJogo::Tipo::Aviso, jogador.pos, "bom", "", 0,
                         std::format("{} e {} se casaram. Valdren inteira foi à festa (+5 de felicidade).", herdeiro().nome, m.nome)});
@@ -150,6 +146,11 @@ bool World::passarCoroa(int filho, bool natural) {
     Membro& antigo = *linhagem.membro(linhagem.atual);
     Membro& novo = *linhagem.membro(filho);
     const int anosReinou = (relogio.dia - linhagem.inicioReinado) / 28 + 1;
+    // 1.37: quem passou o reinado esquecido contesta; os outros deixam os postos aos mais novos
+    const Membro* tio = quemVaiContestar();
+    linhagem.disputa = tio ? tio->id : 0;
+    const std::string nomeTio = tio ? tio->nome : "";
+    const bool ocupados = std::ranges::any_of(irmaosDoReinado(), [](const Membro* m) { return !m->destino.empty() && !m->destino.starts_with("faccao:"); });
     antigo.vivo = false;
     // O conselho: quem educou o novo herdeiro fica feliz; pular o mais velho incomoda
     for (const auto& [cargo, npc] : conselho) {
@@ -177,6 +178,17 @@ bool World::passarCoroa(int filho, bool natural) {
     linhagem.inicioReinado = relogio.dia;
     linhagem.proximoNascimento = 0;
     novoReinadoSemChamado();  // 1.36: cada reinado tem o seu chamado
+    // 1.37: nos anos do salto, os irmãos também cresceram; quem era mais velho e foi pulado não esquece
+    if (ocupados) ultimoRelatorio.notas.push_back("Os irmãos de " + antigo.nome + " deixaram os seus postos: agora é a vez dos mais novos.");
+    std::string esperam;
+    for (Membro& f : linhagem.membros) {
+        if (f.genitor != antigo.id || f.id == filho || !f.vivo) continue;
+        f.magoa = dados().linhagem.irmaos.magoaInicial + (f.adulto && f.id < filho ? dados().linhagem.irmaos.magoaPreterido : 0.0f);
+        if (!f.adulto) crescer(f, true);
+        esperam += (esperam.empty() ? "" : " e ") + f.nome;
+    }
+    if (!esperam.empty()) ultimoRelatorio.notas.push_back(std::format("{} {} um destino no novo reinado (Y: a família).", esperam, esperam.find(" e ") == std::string::npos ? "espera" : "esperam"));
+    if (!nomeTio.empty()) ultimoRelatorio.notas.push_back(nomeTio + " diz que a coroa devia ser sua, e parte do povo escuta (Y: a família).");
     aplicarTracos();
     jogador.vida = jogador.vidaMax;
     const std::string texto = std::format("{} {} depois de {} ano{} de reinado. {} anos se passaram: {} é {} de Valdren ({}).", antigo.nome,
@@ -189,6 +201,24 @@ bool World::passarCoroa(int filho, bool natural) {
         eventos_.push_back({EventoJogo::Tipo::Cartao, jogador.pos, "coroacao", std::format("{}, {}º reinado", novo.nome, linhagem.reinado), 0, "A coroa passa adiante"});
     marcar(std::format("sucessao:{}", linhagem.reinado), novo.nome);
     return true;
+}
+
+// Maioridade: um traço herdado e um do tutor (se ele for leal)
+std::string World::crescer(Membro& m, bool silencioso) {
+    const DadosLinhagem& d = dados().linhagem;
+    std::string doTutor;
+    if (!m.tutor.empty()) {
+        const std::string npc = ocupante(m.tutor);
+        const auto it = lealdade.find(npc);
+        if (!npc.empty() && it != lealdade.end() && it->second >= d.tutorLealdade && d.tutores.contains(m.tutor)) doTutor = d.tutores.at(m.tutor);
+    }
+    const Membro* g1 = linhagem.membro(m.genitor);
+    const Membro* g2 = linhagem.membro(m.outroGenitor);
+    m.tracos = tracosDaMaioridade(d, g1 ? g1->tracos : std::vector<std::string>{}, g2 ? g2->tracos : std::vector<std::string>{}, doTutor,
+                                  misturar(sementeBase_, static_cast<uint32_t>(m.id) * 7919u));
+    m.adulto = true;
+    marcar(std::format("maioridade:{}", m.id), m.nome, silencioso);
+    return std::format("{} chegou à maioridade: {}.", m.nome, textoTracos(d, m.tracos, mulher(m)));
 }
 
 // Depois da virada do dia: nascimentos, maioridade, velhice e a morte natural de quem reinou demais
@@ -224,20 +254,7 @@ void World::noiteDaLinhagem(std::vector<std::string>& notas) {
     }
     for (Membro& m : linhagem.membros) {
         if (m.adulto || !m.vivo || relogio.dia - m.nasceu < d.maioridade) continue;
-        // Maioridade: um traço herdado e um do tutor (se ele for leal)
-        std::string doTutor;
-        if (!m.tutor.empty()) {
-            const std::string npc = ocupante(m.tutor);
-            const auto it = lealdade.find(npc);
-            if (!npc.empty() && it != lealdade.end() && it->second >= d.tutorLealdade && d.tutores.contains(m.tutor)) doTutor = d.tutores.at(m.tutor);
-        }
-        const Membro* g1 = linhagem.membro(m.genitor);
-        const Membro* g2 = linhagem.membro(m.outroGenitor);
-        m.tracos = tracosDaMaioridade(d, g1 ? g1->tracos : std::vector<std::string>{}, g2 ? g2->tracos : std::vector<std::string>{}, doTutor,
-                                      misturar(sementeBase_, static_cast<uint32_t>(m.id) * 7919u));
-        m.adulto = true;
-        notas.push_back(std::format("{} chegou à maioridade: {}.", m.nome, textoTracos(d, m.tracos, mulher(m))));
-        marcar(std::format("maioridade:{}", m.id), m.nome);
+        notas.push_back(crescer(m));
     }
     // Velhice: um aviso; no fim, a coroa passa sozinha para o filho adulto mais velho
     const int dias = relogio.dia - linhagem.inicioReinado;

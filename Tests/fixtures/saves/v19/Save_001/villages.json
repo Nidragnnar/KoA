@@ -1,0 +1,30 @@
+{
+  "aldeias": {
+    "ermo_velas": {
+      "gratidao": 0,
+      "povo": 18,
+      "prosperidade": 44.0,
+      "proxima_caravana": 7,
+      "sumiu": false,
+      "ultimo_tributo": 0
+    },
+    "pedra_alta": {
+      "gratidao": 0,
+      "povo": 45,
+      "prosperidade": 52.0,
+      "proxima_caravana": 6,
+      "sumiu": false,
+      "ultimo_tributo": 0
+    },
+    "vau_cinzento": {
+      "gratidao": 0,
+      "povo": 30,
+      "prosperidade": 48.0,
+      "proxima_caravana": 5,
+      "sumiu": false,
+      "ultimo_tributo": 0
+    }
+  },
+  "noticias": [],
+  "pedidos": []
+}

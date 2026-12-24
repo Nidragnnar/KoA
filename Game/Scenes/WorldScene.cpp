@@ -451,6 +451,46 @@ void WorldScene::entradaChamado() {
     mundo_.passo(static_cast<float>(1.0 / 60.0), {});
 }
 
+// 1.37: o destino de um irmão; ao fechar, volta para a família
+void WorldScene::entradaIrmao() {
+    ke::Input& in = ctx_.app.input();
+    const auto opcoes = mundo_.destinosDe(irmao_);
+    const int n = static_cast<int>(opcoes.size());
+    if (n == 0 || in.pressionou(SDL_SCANCODE_ESCAPE) || cliqueFecha(in, hud_.cliques)) {
+        fechar(Painel::Irmao);
+        abrir(Painel::Familia);
+        return;
+    }
+    selIrmao_ = std::clamp(selIrmao_, 0, n - 1);
+    if (in.pressionou(SDL_SCANCODE_W) || in.pressionou(SDL_SCANCODE_UP)) selIrmao_ = (selIrmao_ + n - 1) % n;
+    if (in.pressionou(SDL_SCANCODE_S) || in.pressionou(SDL_SCANCODE_DOWN)) selIrmao_ = (selIrmao_ + 1) % n;
+    const bool clique = listaComMouse(in, hud_.cliques, selIrmao_, n);
+    if (!(in.pressionou(SDL_SCANCODE_E) || in.pressionou(SDL_SCANCODE_RETURN) || in.pressionou(SDL_SCANCODE_SPACE) || clique)) return;
+    if (!mundo_.destinar(irmao_, opcoes[selIrmao_].id)) return;
+    ctx_.app.audio().tocar(ke::Som::Construir);
+    fechar(Painel::Irmao);
+    abrir(Painel::Familia);
+    salvar();
+}
+
+void WorldScene::entradaDisputa() {
+    ke::Input& in = ctx_.app.input();
+    const auto opcoes = mundo_.opcoesDaDisputa();
+    const int n = static_cast<int>(opcoes.size());
+    if (n == 0 || in.pressionou(SDL_SCANCODE_ESCAPE) || cliqueFecha(in, hud_.cliques)) {
+        fechar(Painel::Disputa);
+        return;
+    }
+    selDisputa_ = std::clamp(selDisputa_, 0, n - 1);
+    if (in.pressionou(SDL_SCANCODE_W) || in.pressionou(SDL_SCANCODE_UP)) selDisputa_ = (selDisputa_ + n - 1) % n;
+    if (in.pressionou(SDL_SCANCODE_S) || in.pressionou(SDL_SCANCODE_DOWN)) selDisputa_ = (selDisputa_ + 1) % n;
+    const bool clique = listaComMouse(in, hud_.cliques, selDisputa_, n);
+    if (!(in.pressionou(SDL_SCANCODE_E) || in.pressionou(SDL_SCANCODE_RETURN) || in.pressionou(SDL_SCANCODE_SPACE) || clique)) return;
+    if (!mundo_.resolverDisputa(opcoes[selDisputa_].id)) return;
+    fechar(Painel::Disputa);
+    salvar();
+}
+
 std::vector<std::string> WorldScene::opcoesObras() const {
     std::vector<std::string> v;
     const auto& grandes = ctx_.dados.chamados.obras;  // 1.36: as grandes obras só aparecem quando um reinado é chamado para elas
@@ -1456,6 +1496,13 @@ void WorldScene::atualizar(double dtD) {
         hud_.definirTeclas(nomeTecla(in, "livro"), nomeTecla(in, "obras"), nomeTecla(in, "mensagens"), nomeTecla(in, "conselho"));
     }
 
+    // 1.37: a coroa contestada se abre sozinha, uma vez por dia, até ter resposta
+    if (mundo_.pretendente() && disputaVista_ != mundo_.relogio.dia && pilha_.empty() && transicao_ < 0.0f && tituloEra_ <= 0.0f && tituloNovo_ <= 0.0f &&
+        cartao_.tempo <= 0.0f && colocando_.empty() && !mundo_.emBatalha() && mundo_.noVilarejo()) {
+        disputaVista_ = mundo_.relogio.dia;
+        selDisputa_ = 0;
+        abrir(Painel::Disputa);
+    }
     // 1.36: um reinado sem chamado: a escolha se abre uma vez, quando nada mais está na tela
     if (mundo_.coroaEterna() && mundo_.chamado.oferecido < mundo_.linhagem.reinado && pilha_.empty() && transicao_ < 0.0f && tituloEra_ <= 0.0f &&
         tituloNovo_ <= 0.0f && cartao_.tempo <= 0.0f && colocando_.empty() && !mundo_.emBatalha() && mundo_.noVilarejo() && (!ctx_.roteiro || ctx_.roteiro->noChamado())) {
@@ -1525,6 +1572,8 @@ void WorldScene::atualizar(double dtD) {
     } else if (aberto(Painel::Conversa)) entradaDialogo(dt);
     else if (aberto(Painel::Escolha)) entradaEscolha();
     else if (aberto(Painel::Chamado)) entradaChamado();
+    else if (aberto(Painel::Irmao)) entradaIrmao();
+    else if (aberto(Painel::Disputa)) entradaDisputa();
     else if (aberto(Painel::Decisao)) entradaDecisao();
     else if (aberto(Painel::Conselho)) entradaConselho();
     else if (aberto(Painel::Guilda)) entradaGuilda();
@@ -1728,6 +1777,8 @@ void WorldScene::renderizar(float) {
     }
     if (aberto(Painel::Escolha)) hud_.painelEscolha(r, mundo_, ctx_.dados.escolhas.at(escolha_), selEscolha_, tempo_);
     if (aberto(Painel::Chamado)) hud_.painelChamado(r, mundo_, selChamado_, tempo_);
+    if (aberto(Painel::Irmao)) hud_.painelIrmao(r, mundo_, irmao_, selIrmao_, tempo_);
+    if (aberto(Painel::Disputa)) hud_.painelDisputa(r, mundo_, selDisputa_, tempo_);
     if (aberto(Painel::Relatorio) && transicao_ < 0.0f && !aberto(Painel::Leitura)) hud_.relatorioManha(r, mundo_);
     if (const int aba = abaAberta(); aba >= 0) {
         std::vector<std::string> nomes, teclas;
@@ -1900,6 +1951,15 @@ void WorldScene::entradaFamilia() {
     } else if (a.starts_with("k:")) {  // 1.36
         fechar(Painel::Familia);
         abrirChamado();
+    } else if (a.starts_with("i:")) {  // 1.37
+        fechar(Painel::Familia);
+        irmao_ = std::stoi(id);
+        selIrmao_ = 0;
+        abrir(Painel::Irmao);
+    } else if (a.starts_with("d:")) {
+        fechar(Painel::Familia);
+        selDisputa_ = 0;
+        abrir(Painel::Disputa);
     } else {
         const int filho = std::stoi(id);
         if (!mundo_.podeSuceder(filho).empty()) {

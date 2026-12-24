@@ -94,6 +94,9 @@ public:
     // 1.36: o chamado do reinado. Ações: "o:<chamado>" (escolher) ou "e:<facção>" (mandar emissário)
     std::vector<std::string> acoesChamado(const World& w) const;
     void painelChamado(ke::Renderer2D& r, const World& w, int sel, float tempo);
+    // 1.37: o destino de um irmão de quem reina e a coroa contestada
+    void painelIrmao(ke::Renderer2D& r, const World& w, int irmao, int sel, float tempo);
+    void painelDisputa(ke::Renderer2D& r, const World& w, int sel, float tempo);
     std::vector<std::string> acoesFamilia(const World& w) const;
     void painelFamilia(ke::Renderer2D& r, const World& w, int sel, int confirmar, float tempo);
     // 1.15: a Guarda Real. Linhas: "p:<esq>" posto, "t:" treinar, "r:" reforçar, "d:" dispensar, "f:<tipo>" formar (ids = índice)

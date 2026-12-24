@@ -15,6 +15,7 @@ Esquadra* World::esquadra(int id) {
 BonusGuarda World::bonusGuarda(const Esquadra& e) const {
     BonusGuarda b;
     b.nivelForja = nivelForja();
+    b.comandante = comandoDaEsquadra(e.id);  // 1.37
     if (const std::string m = ocupante("marechal"); !m.empty()) {
         const auto it = lealdade.find(m);
         const int l = it == lealdade.end() ? 50 : it->second;
@@ -200,7 +201,11 @@ bool World::reforcarEsquadra(int id) {
     return true;
 }
 
-bool World::dispensarEsquadra(int id) { return std::erase_if(esquadras, [&](const Esquadra& e) { return e.id == id; }) > 0; }
+bool World::dispensarEsquadra(int id) {
+    if (std::erase_if(esquadras, [&](const Esquadra& e) { return e.id == id; }) == 0) return false;
+    for (const std::string& n : conferirDestinos()) eventos_.push_back({EventoJogo::Tipo::Aviso, jogador.pos, "", "", 0, n});  // 1.37: quem a comandava
+    return true;
+}
 
 bool World::regiaoGuardada(const std::string& regiao) const {
     return std::ranges::any_of(esquadras, [&](const Esquadra& e) { return e.posto == "regiao:" + regiao && e.soldados > 0; });

@@ -36,6 +36,22 @@ struct ConjugeDef {
     std::string id() const { return npc.empty() ? faccao : npc; }
 };
 
+// 1.37: o destino de quem não herda a coroa e a disputa de quem foi esquecido
+struct DadosIrmaos {
+    float magoaInicial = 20.0f, magoaPreterido = 30.0f, magoaNoite = 2.0f, alivioNoite = 3.0f, magoaDisputa = 60.0f;
+    int esperaTroca = 7;
+    std::map<std::string, std::vector<std::string>> vocacoes;  // aldeia | esquadra | faccao | guilda → traços que ajudam
+    float prosperidade = 1.5f, prosperidadeVocacao = 2.5f, comando = 0.25f, comandoVocacao = 0.4f;
+    int tributo = 12, tributoVocacao = 18, tributoDias = 7;
+    float relacaoMin = 20.0f, relacao = 15.0f, relacaoVocacao = 25.0f;
+    Custo festa;
+    int viagem = 8, diasFerido = 5, saque = 30;
+    float chanceFerido = 0.2f, chanceReliquia = 0.2f, chanceReliquiaVocacao = 0.35f;
+    Custo terras;
+    float justica = 5.0f, pesoDoPovo = 0.2f, derrotaFelicidade = 12.0f, derrotaOuro = 0.2f, exilioFelicidade = 8.0f, exilioGenerosidade = 10.0f, adiarFelicidade = 3.0f;
+    int derrotaOuroMax = 150;
+};
+
 struct DadosLinhagem {
     std::string fundadorNome = "Aren";
     std::vector<std::string> fundadorTracos;
@@ -47,6 +63,7 @@ struct DadosLinhagem {
     std::vector<ConjugeDef> conjuges;
     std::map<std::string, std::string> tutores;                     // cargo do conselho → traço que ele ensina
     std::map<std::string, std::map<std::string, float>> reacoesTraco;  // traço → facção → mudança na relação
+    DadosIrmaos irmaos;  // 1.37
 
     const TracoLinhagem* traco(const std::string& id) const;
     const ConjugeDef* conjuge(const std::string& id) const;  // pelo npc ou pela facção
@@ -67,6 +84,11 @@ struct Membro {
     int reinou = 0;                      // número do reinado dele (0 = não reinou)
     bool vivo = true, adulto = true;
     std::string tutor;                   // cargo do conselho que educa (filhos)
+    // 1.37: para quem não herdou a coroa
+    std::string destino;                 // "aldeia:<id>" | "esquadra:<id>" | "faccao:<id>" | "guilda" | "exilio" | "" (nenhum)
+    int desde = 0, proximo = 0;          // dia em que foi para lá; dia do próximo tributo ou da volta da estrada
+    bool ferido = false;                 // voltou ferido da guilda
+    float magoa = 0.0f;                  // 0..100: cresce sem destino
 };
 
 struct Linhagem {
@@ -77,6 +99,7 @@ struct Linhagem {
     int anosSaltados = 0;       // anos somados pelos saltos das sucessões
     int proximoId = 1;
     int proximoNascimento = 0;  // dia do próximo nascimento (0 = sem casamento)
+    int disputa = 0;            // 1.37: quem contesta a coroa agora (0 = ninguém)
 
     Membro* membro(int id);
     const Membro* membro(int id) const;

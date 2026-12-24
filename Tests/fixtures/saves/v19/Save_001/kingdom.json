@@ -1,0 +1,70 @@
+{
+  "construcoes": [
+    {
+      "construida": true,
+      "def": "casa",
+      "id": "casa_herdeiro",
+      "nivel": 1,
+      "tile": [
+        20,
+        13
+      ]
+    },
+    {
+      "construida": true,
+      "def": "muralha",
+      "id": "muralha_leste",
+      "nivel": 1,
+      "tile": [
+        60,
+        16
+      ]
+    },
+    {
+      "construida": true,
+      "def": "castelo",
+      "id": "castelo",
+      "nivel": 1,
+      "tile": [
+        27,
+        2
+      ]
+    },
+    {
+      "construida": true,
+      "def": "farol",
+      "id": "farol_1",
+      "nivel": 3,
+      "tile": [
+        31,
+        25
+      ]
+    },
+    {
+      "construida": true,
+      "def": "biblioteca",
+      "id": "biblioteca_1",
+      "nivel": 3,
+      "tile": [
+        31,
+        27
+      ]
+    },
+    {
+      "construida": true,
+      "def": "jardim_reis",
+      "id": "jardim_reis_1",
+      "nivel": 3,
+      "tile": [
+        30,
+        30
+      ]
+    }
+  ],
+  "era_visual": 1.4604158401489258,
+  "povo": {
+    "felicidade": 40.0,
+    "imposto": 1,
+    "populacao": 8
+  }
+}

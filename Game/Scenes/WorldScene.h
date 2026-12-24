@@ -25,7 +25,8 @@ enum class Painel {
     Mercado,  // fase 20
     Familia,  // fase 21
     Guarda,   // 1.15
-    Chamado   // 1.36
+    Chamado,  // 1.36
+    Irmao, Disputa  // 1.37
 };
 
 // O vilarejo jogável
@@ -90,6 +91,8 @@ public:
 private:
     void entradaEscolha();
     void entradaChamado();  // 1.36
+    void entradaIrmao();    // 1.37
+    void entradaDisputa();
     void entradaConselho();
     void entradaDecisao();
     void entradaGuilda();
@@ -205,6 +208,7 @@ private:
     std::string escolha_;  // chefe rendido esperando a decisão ("" = nenhuma)
     int selEscolha_ = 0;
     int selChamado_ = 0;
+    int irmao_ = 0, selIrmao_ = 0, selDisputa_ = 0, disputaVista_ = 0;  // 1.37: disputaVista_ = dia em que a disputa se abriu sozinha
     float tempoEncanto_ = 0.0f;  // vagalumes e brilhos da terra purificada
     // Fase 12
     int selConselho_ = 0, selDecisao_ = 0;

@@ -1,0 +1,41 @@
+{
+  "habitantes": [
+    {
+      "chegou": 1,
+      "cumprido": false,
+      "desejo": "casa_pedra",
+      "esperando": 0,
+      "familia": "da Ponte",
+      "id": 1,
+      "nome": "Brida",
+      "profissao": "pedreiro",
+      "traco": "festeiro",
+      "variante": 6
+    },
+    {
+      "chegou": 1,
+      "cumprido": false,
+      "desejo": "brasao",
+      "esperando": 0,
+      "familia": "da Ponte",
+      "id": 2,
+      "nome": "Vera",
+      "profissao": "lavrador",
+      "traco": "sonhador",
+      "variante": 6
+    },
+    {
+      "chegou": 1,
+      "cumprido": false,
+      "desejo": "seguranca",
+      "esperando": 0,
+      "familia": "Serrano",
+      "id": 3,
+      "nome": "Joana",
+      "profissao": "lavrador",
+      "traco": "rabugento",
+      "variante": 7
+    }
+  ],
+  "proximo": 4
+}

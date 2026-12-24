@@ -48,6 +48,7 @@ float forcaEsquadra(const DadosGuarda& d, const Esquadra& e, const BonusGuarda& 
     float f = e.soldados * t->forca * (1.0f + 0.25f * e.nivel);
     f *= b.nivelForja >= 3 ? 1.4f : b.nivelForja >= 2 ? 1.2f : 1.0f;  // armas de ferro da forja
     f *= 1.0f + b.marechal;
+    f *= 1.0f + b.comandante;
     if (b.heroiPresente) f *= 1.5f;
     if (e.posto.starts_with("regiao:")) f *= t->regiao;
     if (e.posto.starts_with("escolta")) f *= t->escolta;

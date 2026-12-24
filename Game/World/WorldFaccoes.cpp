@@ -126,7 +126,7 @@ void World::noiteDasFaccoes(std::vector<std::string>& notas) {
         const float alvo = std::clamp(f.gosta.justica * reputacao.justica + f.gosta.generosidade * reputacao.generosidade +
                                           f.gosta.devocao * reputacao.devocao,
                                       -100.0f, 100.0f);
-        if (const float anda = (alvo - relacoes[f.id]) * 0.02f; anda > 0.0f || !unindoPovos()) relacoes[f.id] += anda;  // 1.36: com emissários na estrada, ninguém esfria
+        if (const float anda = (alvo - relacoes[f.id]) * 0.02f; anda > 0.0f || (!unindoPovos() && !irmaoEm("faccao:" + f.id))) relacoes[f.id] += anda;  // com emissários na estrada (1.36) ou alguém da família lá (1.37), não esfria
         // Emissários: de vez em quando, uma proposta que já dá para aceitar
         if ((relogio.dia + static_cast<int>(k) * 2) % 6 == 0)
             for (const TratadoDef& t : df.tratados)

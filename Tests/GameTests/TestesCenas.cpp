@@ -71,7 +71,7 @@ TEST(Cenas, TudoQueOsDadosPedemTemImagem) {
     for (const auto& x : d.faccoes.faccoes) rostinho("lider_" + x.id);
     for (const auto& x : d.guarda.tipos) rostinho(x.id);
     for (const auto& x : d.linhagem.conjuges) rosto(x.npc.empty() ? "conjuge_" + x.faccao : x.npc);
-    for (const char* n : {"heroi", "heroina", "principe", "menino", "menina", "rei_velho", "rainha_velha"}) rosto(n);
+    for (const char* n : {"heroi", "heroina", "principe", "principe_azul", "principe_vinho", "heroina_azul", "heroina_vinho", "menino", "menina", "rei_velho", "rainha_velha"}) rosto(n);
     for (const auto& [id, i] : d.inimigos)
         if (i.chefe && !d.chamados.brasaDoInimigo(id)) rostinho(id);  // 1.36: a brasa em bicho comum fica sem rosto na barra
     for (const auto& [id, n] : d.npcs)

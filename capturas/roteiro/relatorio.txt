@@ -206,7 +206,7 @@ captura: 10_carregado
 [OK] andou pelo píer até a água (y = 36)
 captura: 10b_pier
 captura: 11_morador_andando
-[OK] Bram anda sozinho na troca de rotina (49 px)
+[OK] Bram anda sozinho na troca de rotina (50 px)
 [OK] Bram segue um caminho (A*)
 [OK] às 15:30 o Oswin pesca no píer
 captura: 11b_oswin_pier
@@ -437,7 +437,7 @@ captura: 88_mensagens
 [OK] 41 pessoas com nome; 16 andando pela vila, cada uma com a sua ficha
 [OK] hoje chove (a horta foi regada pela chuva)
 captura: 89_chuva
-[OK] 120 quadros por segundo com 46 pessoas e chuva
+[FALHOU] 32 quadros por segundo com 46 pessoas e chuva
 [OK] a figura segue o nome: 11 mulheres entre 16 na rua
 [OK] E perto de uma aldeã abre a ficha dela
 captura: 90_ficha
@@ -577,4 +577,19 @@ captura: 121_obra_farol_noite
 captura: 122_chamado_unir
 captura: 123_chamado_fita
 captura: 124_familia_chamado
-RESULTADO: 0 falha(s)
+[OK] a família mostra os dois irmãos de quem reina (1.37)
+captura: 125_familia_irmaos
+[OK] E abre o destino do irmão
+captura: 126_irmao_destinos
+[OK] E manda Davan governar uma aldeia
+[OK] Petra comanda a esquadra, que fica mais forte
+captura: 127_familia_com_destinos
+captura: 128_guarda_comandante
+[OK] quem foi esquecida vai contestar
+[OK] a coroa passa e Petra a contesta
+[OK] a coroa contestada se abre sozinha
+captura: 129_disputa
+[OK] Esc deixa para depois, e a família lembra
+captura: 130_familia_disputa
+[OK] dar terras encerra a disputa
+RESULTADO: 1 falha(s)

@@ -35,6 +35,19 @@
     { "faccao": "culto", "nome": "Sera, a Cinzenta", "feminino": true, "traco": "astuto", "dote": { "ouro": 150 } }
   ],
   "tutores": { "marechal": "valente", "tesoureiro": "astuto", "intendente": "frugal", "obras": "sabio" },
+  "_irmaos": "1.37. O destino de quem não herda a coroa: cada irmão adulto de quem reina recebe um (aldeia, esquadra, casamento com um povo vizinho ou guilda). 'vocacoes' diz que traços fazem melhor cada um. Sem destino, a mágoa cresce 'magoa_noite' por noite (com um, cai 'alivio_noite'); quem foi pulado sendo mais velho já começa com 'magoa_preterido' a mais. Quem chega à sucessão seguinte com 'magoa_disputa' ou mais contesta a coroa: dar terras (custo), levar ao conselho (lealdade média + felicidade x peso_do_povo contra a mágoa) ou mandar embora. Cada noite sem resposta custa 'adiar_felicidade'.",
+  "irmaos": {
+    "magoa_inicial": 20, "magoa_preterido": 30, "magoa_noite": 2, "alivio_noite": 3, "magoa_disputa": 60, "espera_troca": 7,
+    "vocacoes": { "aldeia": ["frugal", "carismatico"], "esquadra": ["valente", "forte", "impetuoso"], "faccao": ["carismatico", "devoto"], "guilda": ["astuto", "sabio"] },
+    "aldeia": { "prosperidade": 1.5, "prosperidade_vocacao": 2.5, "tributo": 12, "tributo_vocacao": 18, "tributo_dias": 7 },
+    "esquadra": { "comando": 0.25, "comando_vocacao": 0.4 },
+    "faccao": { "relacao_min": 20, "relacao": 15, "relacao_vocacao": 25, "festa": { "comida": 30, "ouro": 60 } },
+    "guilda": { "viagem": 8, "dias_ferido": 5, "saque": 30, "chance_ferido": 0.2, "chance_reliquia": 0.2, "chance_reliquia_vocacao": 0.35 },
+    "disputa": {
+      "terras": { "ouro": 150, "comida": 60 }, "justica": 5, "peso_do_povo": 0.2, "derrota_felicidade": 12, "derrota_ouro": 0.2, "derrota_ouro_max": 150,
+      "exilio_felicidade": 8, "exilio_generosidade": 10, "adiar_felicidade": 3
+    }
+  },
   "reacoes_traco": [
     { "traco": "valente", "anoes": 8 },
     { "traco": "forte", "anoes": 5 },

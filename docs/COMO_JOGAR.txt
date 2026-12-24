@@ -56,6 +56,8 @@ CONTROLES
                        coroa (passar a coroa pede E duas vezes: não tem volta);
                         depois do final, também o chamado do reinado: um objetivo
                         para cada rei ou rainha (caçar, construir, unir os povos)
+                        do segundo reinado em diante, dê um destino aos irmãos de
+                        quem reina (na árvore, W/S e E): esquecidos, contestam a coroa
   Mouse parado em cima dos números mostra uma dica.
   Esc ................ menu (continuar, salvar, opções, controles, título, sair)
   F5 ................. salvar
