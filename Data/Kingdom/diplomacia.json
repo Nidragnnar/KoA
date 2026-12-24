@@ -1,0 +1,89 @@
+{
+  "_como_funciona": "Diplomacia (versão 1.39): o que os povos vizinhos fazem entre si e com Valdren. Tudo depende do mundo vivo (a estrada leste limpa). PRESENTE: pelo mapa das Terras, 'custo' por 'ganho' de relação, uma vez a cada 'intervalo' dias por povo. CONFLITOS: um de cada vez; o primeiro começa 'primeiro' dias depois da estrada limpa e os outros, 'intervalo' dias depois do anterior; dura 'dura' noites. A balança vai de -100 (vence b) a 100 (vence a): anda até 'sorte' pontos por noite, mais 'vitoria' ou 'derrota' por esquadra que lutou por um lado (a luta usa 'forca' do conflito) e 'suprimentos' por ajuda enviada. Mediar encerra na hora. No fim, com menos de 'decide' pontos, os dois se cansam e fica uma trégua; senão, a aldeia de quem perdeu sofre 'prejuizo'. VISITAS: a cada 'a_cada' dias um emissário vem à praça (das 'chega' às 'sai', em minutos). O motivo é o primeiro da lista que couber ('quando'); empate entre povos: quem veio há mais tempo. Quem não é recebido perde 'ignorar' de relação. Opções: custo (e 'custo_povo': o que o povo pede, × o valor), 'oferta_povo' (recebe o que o povo oferece), relacao, rival (com o outro lado do conflito), justica, generosidade, felicidade, seguranca (mínimo para poder), acao (tratado = assina o tratado oferecido; suprimentos = conta como ajuda no conflito). Nos textos: {povo}, {do_povo}, {lider}, {rival}, {tratado}, {efeito}, {pede}, {oferta} e {herdeiro|herdeira}.",
+  "presente": { "custo": { "ouro": 30, "comida": 15 }, "ganho": 6, "intervalo": 7 },
+  "conflitos": {
+    "primeiro": 5, "intervalo": 9, "dura": 6, "sorte": 14, "vitoria": 30, "derrota": 8, "decide": 20, "prejuizo": 15,
+    "suprimentos": { "custo": { "comida": 40, "ouro": 20 }, "balanca": 20, "relacao": 4, "magoa": 4 },
+    "apoio": { "relacao": 6, "magoa": 8 },
+    "mediar": { "custo": { "ouro": 80 }, "requer": 10, "relacao": 8, "justica": 4 },
+    "fim": { "venceu": 10, "perdeu": 5, "contra": 5 },
+    "lista": [
+      { "id": "bosque", "a": "elfos", "b": "anoes", "nome": "A Lenha das Forjas", "forca": 15,
+        "causa": "Os anões derrubaram árvores antigas do Bosque Branco para alimentar as forjas. Os elfos fecharam a trilha." },
+      { "id": "totens", "a": "tribos", "b": "culto", "nome": "Os Totens Queimados", "forca": 13,
+        "causa": "Alguém queimou os totens do Vale do Lobo e deixou cinzas em volta. As tribos juram que foi o Culto." },
+      { "id": "pregadores", "a": "ordem", "b": "culto", "nome": "A Caça aos Pregadores", "forca": 17,
+        "causa": "A Ordem quer calar os pregadores das cinzas antes que eles achem o selo. O Culto pegou em armas." },
+      { "id": "cervos", "a": "tribos", "b": "elfos", "nome": "Os Cervos Brancos", "forca": 14,
+        "causa": "Caçadores das tribos seguiram um cervo branco bosque adentro. Para os elfos, ele é sagrado." }
+    ]
+  },
+  "visitas": {
+    "a_cada": 4, "primeira": 2, "chega": 420, "sai": 1080, "ignorar": 2, "entrada": [61, 18], "lugar": [32, 23],
+    "motivos": [
+      { "id": "saudacao", "quando": "primeira",
+        "texto": {
+          "elfos": "As árvores contaram que a estrada de Valdren voltou a ter passos. A Rainha Aelwen quer saber de quem são. O Bosque Branco lembra do seu avô: ele pedia licença antes de cortar.",
+          "tribos": "Torvald manda dizer que viu a fumaça das suas chaminés lá do Vale do Lobo. No norte, chaminé acesa quer dizer gente viva, e gente viva a gente visita. Trouxe fome e boas histórias.",
+          "anoes": "Hagar mandou olhar as suas pedras. As antigas são nossas, dá para ver pelo corte. As novas... bom. Pedra-Funda pode ensinar, se Valdren souber ouvir.",
+          "ordem": "A Arquimaga acompanha Valdren desde que a primeira luz voltou às janelas. O Observatório tem perguntas, e talvez algumas respostas. Podemos começar por um chá.",
+          "culto": "Não tenha medo do capuz. O Pregador só quer que {o herdeiro|a herdeira} saiba: há quem reze por este lugar desde a noite em que ele queimou. Rezamos de gratidão."
+        },
+        "opcoes": [
+          { "id": "banquete", "nome": "Servir um banquete", "custo": { "comida": 25 }, "relacao": 8, "generosidade": 1,
+            "resposta": "Ninguém em {povo} vai esquecer esta mesa." },
+          { "id": "ouvir", "nome": "Ouvir e agradecer a visita", "relacao": 3, "resposta": "Vou contar que Valdren sabe receber." },
+          { "id": "mandar", "nome": "Mandar embora", "relacao": -8, "generosidade": -1, "resposta": "Então a estrada está limpa só de um lado." }
+        ] },
+      { "id": "apoio", "quando": "conflito",
+        "texto": "{causa} Não vim pedir que Valdren morra por nós. Vim pedir que não finja que não viu.",
+        "opcoes": [
+          { "id": "suprimentos", "nome": "Mandar suprimentos", "acao": "suprimentos", "resposta": "Com a barriga cheia se luta melhor. Obrigado." },
+          { "id": "palavra", "nome": "Prometer falar com os dois lados", "relacao": 1, "justica": 1, "resposta": "Palavras. Às vezes bastam. Às vezes não." },
+          { "id": "negar", "nome": "Ficar de fora", "relacao": -4, "resposta": "Vou lembrar quem ficou em casa." }
+        ] },
+      { "id": "ameaca", "quando": "hostil",
+        "texto": "{lider} perdeu a paciência com Valdren. Pague pelo que nos deve em respeito, ou a próxima visita não vai ter bandeira branca.",
+        "opcoes": [
+          { "id": "pagar", "nome": "Pagar para acalmar", "custo": { "ouro": 45 }, "relacao": 10, "resposta": "O ouro fala mais alto que o orgulho. Por enquanto." },
+          { "id": "guarda", "nome": "Mostrar os muros e a guarda", "seguranca": 35, "relacao": 5, "justica": 1, "felicidade": 2,
+            "resposta": "Hm. Bons muros. Vou aconselhar calma." },
+          { "id": "rir", "nome": "Rir da ameaça", "relacao": -6, "felicidade": -3, "resposta": "Guarde esse riso para quando precisar dele." }
+        ] },
+      { "id": "tratado", "quando": "tratado",
+        "texto": "{lider} mandou um acordo já escrito: {tratado}. Todo dia: {efeito}. Falta só um nome embaixo.",
+        "opcoes": [
+          { "id": "assinar", "nome": "Assinar {tratado}", "acao": "tratado", "relacao": 2, "resposta": "Que dure mais do que a tinta." },
+          { "id": "pensar", "nome": "Pedir tempo para pensar", "resposta": "O acordo fica de pé. {lider} tem paciência." },
+          { "id": "recusar", "nome": "Recusar o acordo", "relacao": -4, "resposta": "Uma pena. Volto quando a mesa estiver mais vazia." }
+        ] },
+      { "id": "oferta", "quando": "amigo", "sorte": 0.55,
+        "texto": {
+          "elfos": "O outono foi generoso no Bosque Branco. A Rainha separou uma parte para quem não corta sem pedir: {oferta}.",
+          "tribos": "A caçada foi boa e Torvald não gosta de comer sozinho. Isto é de vocês: {oferta}.",
+          "anoes": "Sobrou do inverno. Anão não joga fora, anão empresta. Mas Hagar disse que desta vez é dado: {oferta}.",
+          "ordem": "Os nossos alunos quebraram menos frascos do que o esperado este ano. A Arquimaga reparte a sorte: {oferta}.",
+          "culto": "As oferendas transbordaram do altar. O Pregador acha que as cinzas querem isto aqui: {oferta}."
+        },
+        "opcoes": [
+          { "id": "retribuir", "nome": "Aceitar e mandar comida de volta", "oferta_povo": true, "custo": { "comida": 20 }, "relacao": 7, "generosidade": 1,
+            "resposta": "Presente que volta vale por dois." },
+          { "id": "aceitar", "nome": "Aceitar e agradecer", "oferta_povo": true, "relacao": 2, "resposta": "Façam bom uso." },
+          { "id": "recusar", "nome": "Recusar com educação", "relacao": -2, "justica": 1, "resposta": "Orgulho também alimenta. Dizem." }
+        ] },
+      { "id": "pedido", "quando": "sempre",
+        "texto": {
+          "elfos": "Uma praga desceu pelas raízes e o Bosque Branco precisa de ajuda até a primavera. Pedimos {pede}. Não é fácil para um elfo pedir.",
+          "tribos": "A neve chegou antes da hora no Vale do Lobo e as crianças não comem histórias. Precisamos de {pede}.",
+          "anoes": "Um túnel cedeu em Pedra-Funda. Ninguém morreu, mas as escoras viraram lenha. Precisamos de {pede}.",
+          "ordem": "O selo pede uma manutenção que não cabe no nosso cofre. A Arquimaga pede {pede}, e discrição.",
+          "culto": "As cinzas pedem uma oferenda de quem tem castelo: {pede}. Não vai doer. Quase nada dói depois."
+        },
+        "opcoes": [
+          { "id": "dar", "nome": "Dar tudo o que pedem", "custo_povo": 1.0, "relacao": 9, "generosidade": 1, "resposta": "Valdren acaba de ganhar amigos de inverno." },
+          { "id": "metade", "nome": "Dar a metade", "custo_povo": 0.5, "relacao": 4, "resposta": "Metade é mais do que nada. Obrigado." },
+          { "id": "negar", "nome": "Dizer que não dá", "relacao": -4, "resposta": "Entendo. Os cofres são fundos dos dois lados." }
+        ] }
+    ]
+  }
+}

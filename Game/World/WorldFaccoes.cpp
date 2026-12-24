@@ -12,6 +12,7 @@ void World::iniciarFaccoes() {
     reputacao = {};
     desvios.clear();
     suspeito.clear();
+    diplomacia = {};
 }
 
 float World::relacaoCom(const std::string& faccao) const {
@@ -26,6 +27,7 @@ void World::mudarRelacao(const std::string& faccao, float delta) {
     if (!f || delta == 0.0f) return;
     float& r = relacoes[faccao];
     r = std::clamp(r + delta, -100.0f, 100.0f);
+    if (!povoConhecido(faccao)) return;  // 1.39: quem ainda não apareceu não entra nas Crônicas
     if (r >= 50.0f) marcar("faccao_aliada:" + faccao, f->nome);
     if (r <= -50.0f) marcar("faccao_hostil:" + faccao, f->nome);
 }
@@ -59,7 +61,7 @@ EfeitosTratado World::efeitosTratados() const {
 
 std::string World::podeAssinar(const std::string& id) const {
     const TratadoDef* t = dados().faccoes.tratado(id);
-    if (!t) return "Tratado desconhecido.";
+    if (!t || !povoConhecido(t->faccao)) return "Tratado desconhecido.";
     if (tratados.contains(id)) return "Já assinado.";
     if (relacaoCom(t->faccao) < static_cast<float>(t->requer))
         return std::format("Pede relação {} (hoje {:.0f}).", t->requer, relacaoCom(t->faccao));
@@ -127,11 +129,11 @@ void World::noiteDasFaccoes(std::vector<std::string>& notas) {
                                           f.gosta.devocao * reputacao.devocao,
                                       -100.0f, 100.0f);
         if (const float anda = (alvo - relacoes[f.id]) * 0.02f; anda > 0.0f || (!unindoPovos() && !irmaoEm("faccao:" + f.id))) relacoes[f.id] += anda;  // com emissários na estrada (1.36) ou alguém da família lá (1.37), não esfria
-        // Emissários: de vez em quando, uma proposta que já dá para aceitar
-        if ((relogio.dia + static_cast<int>(k) * 2) % 6 == 0)
+        // Emissários: de vez em quando, uma proposta que já dá para aceitar (1.39: com a estrada limpa, eles vêm em pessoa)
+        if (!mundoVivoAtivo() && (relogio.dia + static_cast<int>(k) * 2) % 6 == 0)
             for (const TratadoDef& t : df.tratados)
                 if (t.faccao == f.id && !tratados.contains(t.id) && relacaoCom(f.id) >= t.requer) {
-                    notas.push_back(std::format("Um emissário de {} propõe o tratado {} (T para ver).", f.nome, t.nome));
+                    notas.push_back(std::format("Um emissário {} propõe o tratado {} (T para ver).", f.de(), t.nome));
                     break;
                 }
         // O Culto hostil suja a praça de cinzas
@@ -151,19 +153,19 @@ void World::noiteDasFaccoes(std::vector<std::string>& notas) {
     for (const auto& id : rompidos) {
         const TratadoDef* t = df.tratado(id);
         tratados.erase(id);
-        notas.push_back(std::format("{} romperam o tratado {}.", df.faccao(t->faccao)->nome, t->nome));
+        notas.push_back(std::format("{} {} o tratado {}.", df.faccao(t->faccao)->inicio(), df.faccao(t->faccao)->singular() ? "rompeu" : "romperam", t->nome));
         marcar("rompeu:" + id, t->nome);
     }
     if (const int c = efeitosTratados().cristalDia; c > 0) {
         inventario.adicionar("cristal", c);
         ultimoRelatorio.variacoes.push_back({"cristal|tratados", c});
     }
-    // Rivais se enfrentam: quem está aliado a um lado perde com o outro
-    if (relogio.dia % 7 == 3)
+    // Rivais se enfrentam: quem está aliado a um lado perde com o outro (1.39: com o mundo vivo, os conflitos de verdade tomam o lugar)
+    if (relogio.dia % 7 == 3 && !mundoVivoAtivo())
         for (const auto& [a, b, perda] : df.rivais) {
             const FaccaoDef *fa = df.faccao(a), *fb = df.faccao(b);
-            if (!fa || !fb) continue;
-            notas.push_back(std::format("{} e {} se enfrentaram perto de {}.", fa->nome, fb->nome, nomeRegiao(fb->territorio)));
+            if (!fa || !fb || !povoConhecido(a) || !povoConhecido(b)) continue;
+            notas.push_back(std::format("{} e {} se enfrentaram perto {}.", fa->inicio(), fb->comArtigo(), "d" + (fb->onde.starts_with("no ") ? fb->onde.substr(1) : "e " + fb->lar)));
             if (relacaoCom(a) >= 50.0f) mudarRelacao(b, -5.0f);
             if (relacaoCom(b) >= 50.0f) mudarRelacao(a, -5.0f);
         }

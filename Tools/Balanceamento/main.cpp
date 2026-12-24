@@ -54,7 +54,7 @@ int main(int argc, char** argv) {
                               jogador.historico().size() >= 60 ? jogador.historico()[59].desejos : 0, jogador.historico().back().partiram);
     if (!jogador.historico().empty()) {
         const Amostra& f = jogador.historico().back();
-        resumo += std::format("- Vizinhos no fim: anões {:+.0f}, Ordem {:+.0f}, Culto {:+.0f}; tratados em vigor: {}; fama: justiça {:+.0f}, generosidade {:+.0f}, devoção {:+.0f}\n", f.anoes, f.ordem, f.culto, f.tratados, f.fama.justica, f.fama.generosidade, f.fama.devocao);
+        resumo += std::format("- Vizinhos no fim: anões {:+.0f}, Ordem {:+.0f}, Culto {:+.0f}, elfos {:+.0f}, tribos {:+.0f}; emissários recebidos: {}; conflitos entre povos: {}; tratados em vigor: {}; fama: justiça {:+.0f}, generosidade {:+.0f}, devoção {:+.0f}\n", f.anoes, f.ordem, f.culto, f.elfos, f.tribos, f.visitas, f.conflitos, f.tratados, f.fama.justica, f.fama.generosidade, f.fama.devocao);
         resumo += std::format("- Intriga: desvios descobertos {}; ouro ainda sumido {}\n", f.descobertos, f.sumido);
         // Fase 20: a comida que sobra tem destino (o preço da comida no dia 60 e no fim mostra que ela segue valendo)
         const float comida60 = jogador.historico().size() >= 60 ? jogador.historico()[59].precoComida : 0.0f;

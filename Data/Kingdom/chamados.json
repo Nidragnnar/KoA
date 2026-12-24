@@ -10,7 +10,7 @@
       "premio": "O monumento fica no vilarejo e rende para todos os reinados que vierem.",
       "facilita": "as etapas esperam 3 dias, em vez de 5" },
     { "id": "unir", "nome": "Unir os povos", "vocacao": ["carismatico", "astuto", "devoto"], "finais": ["destruir"],
-      "descricao": "Os três vizinhos nunca se sentaram à mesma mesa. Emissários, paciência e tratados podem mudar isso.",
+      "descricao": "Os vizinhos nunca se sentaram à mesma mesa. Com emissários, paciência e tratados, traga três povos para ela.",
       "premio": "A Paz dos Três Povos: +8 de felicidade, +8 de segurança e 6 de ouro por dia, para sempre.",
       "facilita": "cada emissário rende 15 de relação, em vez de 10" }
   ],
@@ -24,6 +24,6 @@
     ]
   },
   "obra": { "obras": ["farol", "biblioteca", "jardim_reis"], "espera": 5, "espera_vocacao": 3 },
-  "unir": { "relacao": 30, "custo": { "ouro": 60, "comida": 20 }, "ganho": 10, "ganho_vocacao": 15, "intervalo": 2, "rivalidade": 0.5,
+  "unir": { "povos": 3, "relacao": 30, "custo": { "ouro": 60, "comida": 20 }, "ganho": 10, "ganho_vocacao": 15, "intervalo": 2, "rivalidade": 0.5,
             "efeitos": { "felicidade": 8, "seguranca": 8, "ouro_dia": 6 } }
 }

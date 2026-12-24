@@ -51,7 +51,8 @@ public static class MapaTerras {
         var lugar = new Dictionary<string, PointF>();
         for (int i = 0; i < ids.Length; i++) lugar[ids[i]] = new PointF((float)pos[i * 2] * 2, (float)pos[i * 2 + 1] * 2);
         PointF valdren = lugar["valdren"], floresta = lugar["regiao:floresta"], pantano = lugar["regiao:pantano"], minas = lugar["regiao:minas"], cripta = lugar["marco:cripta"],
-               torre = lugar["marco:torre"], pedra = lugar["aldeia:pedra_alta"], vau = lugar["aldeia:vau_cinzento"], ermo = lugar["aldeia:ermo_velas"];
+               torre = lugar["marco:torre"], pedra = lugar["aldeia:pedra_alta"], vau = lugar["aldeia:vau_cinzento"], ermo = lugar["aldeia:ermo_velas"],
+               elfos = lugar["povo:elfos"], tribos = lugar["povo:tribos"], anoes = lugar["povo:anoes"], ordem = lugar["povo:ordem"], culto = lugar["povo:culto"];  // 1.39
         var ls = new List<List<PointF>>(); foreach (var e in estradas) ls.Add(Curva(e));
         var estrada = Distancia(ls);
         var rio = Distancia(new List<List<PointF>> { Curva(new double[] { vau.X / 2 - 22, -10, vau.X / 2 - 20, 30, vau.X / 2 - 14, 70, vau.X / 2 - 24, 110, vau.X / 2 - 40, 150, vau.X / 2 - 52, 210 }) });
@@ -64,11 +65,15 @@ public static class MapaTerras {
             if (Perto(minas, 84, 58, x, y) + n * 1.1 < 1 || Perto(pedra, 74, 62, x, y) + n * 1.1 < 1) t = "terreno_1";
             if (Perto(cripta, 78, 56, x, y) + n * 1.0 < 1) t = "terreno_2";
             if (Perto(valdren, 78, 54, x, y) + n * 0.8 < 0.72) t = "terreno_1";
+            if (Perto(anoes, 66, 46, x, y) + n * 1.1 < 1) t = "terreno_1";
+            if (Perto(culto, 62, 44, x, y) + n * 1.1 < 1) t = "terreno_2";
+            double neve = 1 - (Perto(tribos, 86, 50, x, y) + n * 1.3);  // o Vale do Lobo fica debaixo de neve
             double r = Math.Min(rio[y * L + x] - 9, (Perto(lago, 78, 40, x, y) - 1) * 40) + n * 9;
             if (r < 0) { t = "terreno_3"; luz = r > -3 ? 0.72 : 1.05; } else if (r < 4) luz = 0.78;
             double c = estrada[y * L + x] + n * 5;
             if (c < 5.5) { t = r < 2 ? "terreno_4" : "terreno_1"; luz = c > 3.8 ? 0.72 : 1.22; }
             Color k = Chao(t, x, y);
+            if (neve > 0 && c >= 5.5 && r >= 4) { double q = Math.Min(1, neve * 5) * 0.86, l0 = 0.75 + (k.R + k.G + k.B) / 765.0 * 0.6; k = Color.FromArgb(Lim(k.R * (1 - q) + 214 * l0 * q), Lim(k.G * (1 - q) + 222 * l0 * q), Lim(k.B * (1 - q) + 236 * l0 * q)); }
             bmp.SetPixel(x, y, Color.FromArgb(255, Lim(k.R * luz), Lim(k.G * luz), Lim(k.B * luz)));
         }
         // As peças: a natureza espalhada (longe das estradas, da água e do meio dos lugares) e, por cima, as construções
@@ -80,7 +85,11 @@ public static class MapaTerras {
             if (estrada[i] < 13 || copa < 13 || rio[i] < 17 || Perto(lago, 92, 54, x, y) < 1) continue;
             bool livre = true; foreach (var kv in lugar) { var meio = new PointF(kv.Value.X, kv.Value.Y + 16); if (Perto(meio, kv.Key == "valdren" ? 74 : 46, kv.Key == "valdren" ? 66 : 46, x, y) < 1) livre = false; }
             if (!livre) continue;
-            if (Perto(floresta, 150, 92, x, y) < 1) { if (s < 0.8) ps.Add(P(q < 0.42 ? "pinheiro_0" : q < 0.84 ? "pinheiro_1" : "outono_0", x, y, 0.5f)); }
+            if (Perto(elfos, 84, 62, x, y) < 1) { if (s < 0.72) ps.Add(P(q < 0.5 ? "povo_elfos_arvore" : q < 0.8 ? "pinheiro_1" : "outono_0", x, y, 0.42f)); }
+            else if (Perto(tribos, 84, 50, x, y) < 1) { if (s < 0.45) ps.Add(P(q < 0.7 ? "pinheiro_0" : "rocha_0", x, y, q < 0.7 ? 0.45f : 0.6f)); }
+            else if (Perto(anoes, 72, 52, x, y) < 1) { if (s < 0.6) ps.Add(P("rocha_" + (int)(q * 1.99), x, y, 0.8f)); }
+            else if (Perto(culto, 66, 48, x, y) < 1) { if (s < 0.55) ps.Add(P("arvore_morta_" + (int)(q * 2.99), x, y, 0.5f)); }
+            else if (Perto(floresta, 150, 92, x, y) < 1) { if (s < 0.8) ps.Add(P(q < 0.42 ? "pinheiro_0" : q < 0.84 ? "pinheiro_1" : "outono_0", x, y, 0.5f)); }
             else if (Perto(pantano, 130, 74, x, y) < 1 || Perto(torre, 80, 56, x, y) < 1) { if (s < 0.5) ps.Add(P("pantano_arvore_morta_" + (int)(q * 2.99), x, y, 0.5f)); else if (s < 0.7) ps.Add(P("pantano_arbusto_" + (int)(q * 1.99), x, y, 0.6f)); }
             else if (Perto(minas, 94, 66, x, y) < 1 || Perto(pedra, 86, 72, x, y) < 1) { if (s < 0.55) ps.Add(P("rocha_" + (int)(q * 1.99), x, y, 0.8f)); else if (s < 0.68) ps.Add(P("pinheiro_0", x, y, 0.45f)); }
             else if (Perto(cripta, 90, 64, x, y) < 1) { if (s < 0.6) ps.Add(P("arvore_morta_" + (int)(q * 2.99), x, y, 0.5f)); }
@@ -95,6 +104,12 @@ public static class MapaTerras {
         ps.Add(P("torre_n2", torre.X, torre.Y + 10, 0.42f));
         ps.Add(P("pantano_arvore_morta_1", pantano.X - 6, pantano.Y + 6, 0.62f)); ps.Add(P("pantano_rocha_0", pantano.X + 18, pantano.Y + 8, 0.7f));
         ps.Add(P("pinheiro_0", floresta.X - 14, floresta.Y - 14, 0.62f)); ps.Add(P("outono_0", floresta.X + 12, floresta.Y - 16, 0.6f)); 
+        // 1.39: as terras dos povos vizinhos
+        ps.Add(P("povo_elfos_salao", elfos.X, elfos.Y + 14, 0.36f)); ps.Add(P("povo_elfos_casa", elfos.X + 34, elfos.Y + 22, 0.32f)); ps.Add(P("povo_elfos_arvore", elfos.X - 34, elfos.Y + 22, 0.42f));
+        ps.Add(P("povo_tribos_salao", tribos.X, tribos.Y + 10, 0.34f)); ps.Add(P("povo_tribos_tenda", tribos.X - 40, tribos.Y + 24, 0.32f)); ps.Add(P("povo_tribos_totem", tribos.X + 38, tribos.Y + 22, 0.42f));
+        ps.Add(P("povo_anoes_portao", anoes.X, anoes.Y + 10, 0.36f)); ps.Add(P("povo_anoes_casa", anoes.X - 38, anoes.Y + 24, 0.3f)); ps.Add(P("povo_anoes_runa", anoes.X + 34, anoes.Y + 22, 0.42f));
+        ps.Add(P("povo_ordem_torre", ordem.X, ordem.Y + 14, 0.4f)); ps.Add(P("povo_ordem_cristal", ordem.X + 30, ordem.Y + 22, 0.46f));
+        ps.Add(P("povo_culto_santuario", culto.X, culto.Y + 12, 0.36f)); ps.Add(P("povo_culto_braseiro", culto.X - 32, culto.Y + 20, 0.5f)); ps.Add(P("povo_culto_braseiro", culto.X + 32, culto.Y + 20, 0.5f));
         ps.Sort((a, b) => a.y.CompareTo(b.y));
         using (var g = Graphics.FromImage(bmp)) {
             g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.PixelOffsetMode = PixelOffsetMode.HighQuality; g.SmoothingMode = SmoothingMode.AntiAlias;

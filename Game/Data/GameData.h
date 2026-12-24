@@ -22,6 +22,7 @@
 #include "Game/Kingdom/CoroaEterna.h"
 #include "Game/Kingdom/Chamados.h"
 #include "Game/Kingdom/Dinastia.h"
+#include "Game/Kingdom/Diplomacia.h"
 #include "Game/Kingdom/Defesa.h"
 #include "Game/Kingdom/Guilda.h"
 #include "Game/Kingdom/Estacoes.h"
@@ -98,6 +99,7 @@ struct GameData {
     DadosCoroa coroa;                            // 1.18: a Quinta Era, Coroa Eterna
     DadosChamados chamados;                      // 1.36: o chamado de cada reinado
     DadosDinastia dinastia;                      // 1.38: o livro da família e a nova dinastia
+    DadosDiplomacia diplomacia;                  // 1.39: conflitos entre os povos e as visitas dos emissários
     DadosCotidiano cotidiano;                    // fase 15: horta, pesca, animais, cozinha e presentes
 
     const InimigoDef* inimigoPorLetra(char c) const {

@@ -8,7 +8,7 @@ gente de volta e descubra o que causou a Queda das Cinzas.
 É uma mistura de **simulação de vida, gestão de reino e RPG de ação** em pixel art, para Windows. O jogo inteiro é em
 português e roda numa engine própria, feita em C++20.
 
-**Versão atual:** 1.38 ([o que mudou em cada versão](docs/HISTORICO.md))
+**Versão atual:** 1.39 ([o que mudou em cada versão](docs/HISTORICO.md))
 
 ## O mundo muda com o seu reino
 

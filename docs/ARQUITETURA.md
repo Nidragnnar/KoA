@@ -283,7 +283,17 @@ O plano da 2.0 está em `docs/VISAO_2.0.md`.
 - **A herança** é uma relíquia exposta que não conta em `reliquiasExpostas`. As relíquias da história (`nao_levar`) ficam.
 - **Tela** (`Game/UI/HudDinastia.cpp`): `Painel::Dinastia` abre sozinho uma vez (marco `livro_da_familia`) e depois pela Família (`h:historia`); `Painel::Heranca` tem três passos. O resumo de um espaço (`Game/Save/ResumoSave.h`) é o mesmo do título.
 - **Save v21**: `dinastia` no `family.json`; sem ela, é a primeira, sem herança.
-- **Testes**: 328 (10 novos), um save v20 nas amostras e o roteiro com a etapa 66. `roteiro.ps1 -Fora` roda com a janela fora da tela, sem tirar o foco de quem usa o computador; ali o desempenho só fica anotado, porque os quadros vêm limitados a uns 33 por segundo.
+- **Testes**: 328 (10 novos), um save v20 nas amostras e o roteiro com a etapa 66 (67 desde a 1.39). `roteiro.ps1 -Fora` roda com a janela fora da tela, sem tirar o foco de quem usa o computador; ali o desempenho só fica anotado, porque os quadros vêm limitados a uns 33 por segundo.
+
+### Os povos em conflito (versão 1.39)
+
+- **Dados**: `Game/Kingdom/Diplomacia.h` (`DadosDiplomacia`: presente, `ConflitoDef`, `MotivoVisita` e as opções; `EstadoDiplomacia` vai para o save), lidos de `Data/Kingdom/diplomacia.json`. `FaccaoDef` ganhou `artigo` e `lar` (para as frases concordarem), `requer` (o marco que faz o povo aparecer), `pede` e `oferta`.
+- **No mundo** (`WorldDiplomacia.cpp`): `povoConhecido` filtra quem ainda não apareceu em toda a interface. `noiteDosConflitos` roda em `noiteDoMundo`, antes de recolher as esquadras: começa, move a balança (-100 a 100) e termina o conflito. `agirNoPovo` cumpre presente, suprimentos e mediação. Com o mundo vivo ativo, a nota antiga de rivais e o emissário por escrito ficam calados.
+- **Pelo mapa**: os lugares `povo:<id>` de `mundo.json` e o posto de esquadra `guerra:<id>`; `OrdemMapa::acao` leva o que não é ordem de esquadra. O fundo é refeito por `ferramentas/mapa_terras.ps1`.
+- **O emissário**: `manhaDaVisita` escolhe o povo e o motivo (o primeiro da lista que couber); a entidade `Emissario` anda da estrada leste até a praça e volta às 18h. `audiencia()` monta o texto e as opções na hora, e `responderAudiencia` aplica.
+- **Telas** (`Game/UI/HudDiplomacia.cpp`): os Vizinhos mostram um povo de cada vez; `Painel::Audiencia` é a conversa na praça.
+- **Save v22**: `diplomacia` no `factions.json`; sem ela, todos em paz e nenhuma visita marcada. Um povo que o save não conhecia nasce com as reações aos marcos que já aconteceram.
+- **Testes**: 340 (12 novos), um save v21 nas amostras e o roteiro com a etapa 66 (o livro da família passou para a 67).
 
 ## Desvios (e por quê)
 

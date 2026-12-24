@@ -23,7 +23,8 @@ struct Amostra {
     int obras = 0, nivelCastelo = 0, alas = 0, expedicoes = 0, hordas = 0, saques = 0, estragou = 0;
     int desejos = 0, partiram = 0;  // fase 18: desejos realizados e gente que desistiu de esperar (desde o começo)
     // Fase 19: relação com cada povo, a fama, tratados em vigor e a intriga (desvios descobertos, ouro ainda sumido)
-    float anoes = 0.0f, ordem = 0.0f, culto = 0.0f;
+    float anoes = 0.0f, ordem = 0.0f, culto = 0.0f, elfos = 0.0f, tribos = 0.0f;
+    int visitas = 0, conflitos = 0;  // 1.39
     Reputacao fama;
     int tratados = 0, descobertos = 0, sumido = 0;
     // Fase 20: o mercado (comida vendida pelo jogador automático, ouro recebido e pago desde o começo, preço da comida hoje)
@@ -53,6 +54,8 @@ private:
     const GameData& dados_;
     Ritmo ritmo_;
     int obras_ = 0, expedicoes_ = 0, comidaVendida_ = 0, ajudas_ = 0, noticiasMax_ = 0, soldoPago_ = 0;
+    int visitas_ = 0, conflitos_ = 0;
+    std::string conflito_;
     std::vector<Amostra> historico_;
 };
 

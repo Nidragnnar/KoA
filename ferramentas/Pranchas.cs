@@ -28,10 +28,45 @@ public static class Pranchas {
     }
     static int A(int c) { return (c >> 24) & 255; }
 
+    // 1.39: prancha que veio com fundo branco: apaga o branco ligado à borda (e os vãos fechados) e suaviza a beirada
+    static int[] SemFundo(int[] p, int w, int h) {
+        Func<int, int> min = c => Math.Min((c >> 16) & 255, Math.Min((c >> 8) & 255, c & 255));
+        Func<int, bool> halo = c => min(c) >= 200 && Math.Max((c >> 8) & 255, c & 255) - ((c >> 16) & 255) >= 9;  // o clarão em volta de um cristal
+        if (A(p[0]) < 250 || min(p[0]) < 240 || A(p[p.Length - 1]) < 250 || min(p[p.Length - 1]) < 240) return p;
+        var fora = new bool[p.Length]; var fila = new Stack<int>(); var visto = new bool[p.Length];
+        Action<int, int, List<int>> encher = (inicio, limite, lista) => {
+            fila.Push(inicio); visto[inicio] = true;
+            while (fila.Count > 0) {
+                int k = fila.Pop(), x = k % w, y = k / w; lista.Add(k);
+                for (int d = 0; d < 4; d++) {
+                    int xx = x + (d == 0 ? 1 : d == 1 ? -1 : 0), yy = y + (d == 2 ? 1 : d == 3 ? -1 : 0);
+                    if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+                    int q = yy * w + xx; if (!visto[q] && (min(p[q]) >= limite || (limite < 250 && halo(p[q])))) { visto[q] = true; fila.Push(q); }
+                }
+            }
+        };
+        var borda = new List<int>(); encher(0, 238, borda); foreach (int k in borda) fora[k] = true;
+        for (int i = 0; i < p.Length; i++) {
+            if (visto[i] || min(p[i]) < 252) continue;
+            var vao = new List<int>(); encher(i, 250, vao); if (vao.Count <= 120) continue;
+            var dentro = new HashSet<int>(vao); double claro = 0; int em = 0;  // um vão tem contorno escuro em volta; o brilho da neve, não
+            foreach (int k in vao) foreach (int d in new[] { 5, -5, 5 * w, -5 * w }) { int q = k + d; if (q >= 0 && q < p.Length && !dentro.Contains(q)) { claro += min(p[q]); em++; } }
+            if (em > 0 && claro / em < 185) foreach (int k in vao) fora[k] = true;
+        }
+        var s = (int[])p.Clone();
+        for (int i = 0; i < p.Length; i++) {
+            if (fora[i]) { s[i] = 0; continue; }
+            int x = i % w, y = i / w; bool beira = false;
+            for (int dy = -2; dy <= 2 && !beira; dy++) for (int dx = -2; dx <= 2; dx++) { int xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < w && yy < h && fora[yy * w + xx]) { beira = true; break; } }
+            if (beira && min(p[i]) > 120) s[i] = 0;  // o meio-tom entre o contorno e o branco
+        }
+        return s;
+    }
+
     // Os desenhos da prancha, linha por linha (linhas = quantos há em cada uma), da esquerda para a direita
     public static List<Peca> Separar(string arquivo, int[] linhas) {
         int w, h; int[] p;
-        using (var b = new Bitmap(arquivo)) { w = b.Width; h = b.Height; p = Ler(b); }
+        using (var b = new Bitmap(arquivo)) { w = b.Width; h = b.Height; p = SemFundo(Ler(b), w, h); }
         int bw = (w + B - 1) / B, bh = (h + B - 1) / B, n = linhas.Sum();
         var cheio = new bool[bw * bh];
         for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (A(p[y * w + x]) > 60) cheio[y / B * bw + x / B] = true;
@@ -85,6 +120,35 @@ public static class Pranchas {
         throw new Exception("desenhos grudados em " + arquivo);
     }
 
+    // 1.39: prancha em grade regular com desenhos que se encostam: corta na faixa mais vazia perto de cada divisa
+    public static List<Peca> SepararGrade(string arquivo, int colunas, int linhas) {
+        int w, h; int[] p;
+        using (var b = new Bitmap(arquivo)) { w = b.Width; h = b.Height; p = SemFundo(Ler(b), w, h); }
+        Func<int, int, int, bool, int> corte = (perto, de, ate, deitado) => {  // a divisa de menor tinta em volta de "perto"
+            int folga = (deitado ? h / linhas : w / colunas) / 6, melhor = perto; double menos = double.MaxValue;
+            for (int k = perto - folga; k <= perto + folga; k++) {
+                double t = Math.Abs(k - perto) * 0.02;
+                for (int o = de; o < ate; o++) if (A(deitado ? p[k * w + o] : p[o * w + k]) > 60) t++;
+                if (t < menos) { menos = t; melhor = k; }
+            }
+            return melhor;
+        };
+        var saida = new List<Peca>(); int y0 = 0;
+        for (int l = 0; l < linhas; l++) {
+            int y1 = l == linhas - 1 ? h : corte((l + 1) * h / linhas, 0, w, true), x0 = 0;
+            for (int c = 0; c < colunas; c++) {
+                int x1 = c == colunas - 1 ? w : corte((c + 1) * w / colunas, y0, y1, false);
+                int ax = w, ay = h, bx = -1, by = -1;
+                for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) if (A(p[y * w + x]) > 60) { ax = Math.Min(ax, x); bx = Math.Max(bx, x); ay = Math.Min(ay, y); by = Math.Max(by, y); }
+                var o = new Peca { W = bx - ax + 1, H = by - ay + 1 }; o.P = new int[o.W * o.H]; double s = 0, m = 0;
+                for (int y = ay; y <= by; y++) for (int x = ax; x <= bx; x++) if (A(p[y * w + x]) > 24) { o.P[(y - ay) * o.W + x - ax] = p[y * w + x]; s += x - ax; m++; }
+                o.Cx = s / m; saida.Add(o); x0 = x1;
+            }
+            y0 = y1;
+        }
+        return saida;
+    }
+
     // Reduz a peça para o sprite w×h, com a base embaixo. ex/ey = escala; massa = centra pelo centro de massa (animações não tremem)
     public static void Gravar(Peca o, int w, int h, double ex, double ey, bool massa, bool contorno, bool espelhar, string destino) {
         int dw = Math.Max(1, (int)Math.Round(o.W * ex)), dh = Math.Max(1, (int)Math.Round(o.H * ey)), folga = contorno ? 1 : 0;
@@ -103,6 +167,21 @@ public static class Pranchas {
             if (espelhar) tela.RotateFlip(RotateFlipType.RotateNoneFlipX);
             Salvar(Ler(tela), w, h, contorno, destino);
         }
+    }
+
+    // Um passo visto de frente ou de costas: o corpo sobe 2 px e só um dos pés fica no chão
+    public static void Passo(string origem, bool esquerdo, string destino) {
+        int w, h; int[] p;
+        using (var b = new Bitmap(origem)) { w = b.Width; h = b.Height; p = Ler(b); }
+        var s = new int[p.Length]; int pes = h - 7;
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            int c = p[y * w + x]; if (c == 0) continue;
+            if (y - 2 >= 0) s[(y - 2) * w + x] = c;
+        }
+        for (int y = pes; y < h; y++) for (int x = 0; x < w; x++)
+            if (x < w / 2 == esquerdo) { if (p[y * w + x] != 0 || y >= h - 2) s[y * w + x] = p[y * w + x]; }
+            else if (y >= h - 2) s[y * w + x] = 0;
+        using (var b = Criar(s, w, h)) b.Save(destino, ImageFormat.Png);
     }
 
     // Canteiros: escala pela altura e emenda a metade esquerda com a direita (as cercas ficam, o meio encurta)

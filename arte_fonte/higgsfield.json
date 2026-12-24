@@ -1,6 +1,18 @@
 {
     "nota":  "Pranchas do Higgsfield (Seedream 5.5, fundo transparente), importadas por ferramentas/importar_pranchas.ps1. Cada texto de linhas = os sprites de uma fileira da prancha, da esquerda para a direita; \"-\" = nao usa; \"a+b\" = o mesmo desenho nos dois; \"a~b\" = b e o mesmo desenho 2 px mais baixo.",
     "pranchas":  [
+    { "arquivo": "visitantes", "modo": "povos", "grade": true, "contorno": true, "linhas": [
+      "emissario_elfos_baixo_ - emissario_elfos_cima_ - emissario_elfos_lado_ emissario_elfos_lado_",
+      "emissario_tribos_baixo_ - emissario_tribos_cima_ - emissario_tribos_lado_ emissario_tribos_lado_",
+      "emissario_anoes_baixo_ - emissario_anoes_cima_ - emissario_anoes_lado_ emissario_anoes_lado_",
+      "emissario_ordem_baixo_ - emissario_ordem_cima_ - emissario_ordem_lado_ emissario_ordem_lado_",
+      "emissario_culto_baixo_ - emissario_culto_cima_ - emissario_culto_lado_ emissario_culto_lado_",
+      "chefe_elfos chefe_tribos chefe_anoes chefe_ordem chefe_culto guerreira_tribos"], "menores": { "anoes": 0.9 } },
+    { "arquivo": "terras_povos", "modo": "cabe", "grade": true, "contorno": true, "linhas": [
+      "povo_elfos_salao povo_elfos_casa povo_elfos_poste povo_elfos_arvore",
+      "povo_tribos_salao povo_tribos_tenda povo_tribos_totem povo_tribos_fogueira",
+      "povo_anoes_portao povo_anoes_casa povo_anoes_runa povo_anoes_vagoneta",
+      "povo_ordem_torre povo_ordem_cristal povo_culto_santuario povo_culto_braseiro"] },
                      {
                          "arquivo":  "grandes_obras",
                          "modo":  "cabe",

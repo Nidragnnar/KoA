@@ -1,6 +1,7 @@
 #include "Sprites.h"
 
 #include <cmath>
+#include <array>
 #include <cstdio>
 #include <format>
 #include <fstream>
@@ -1111,6 +1112,41 @@ void construcoesFase5(Lista& l) {
         a.capuz = v == 3;
         for (int d = 0; d < 3; ++d)
             for (int q = 0; q < 4; ++q) l.emplace_back(std::format("aldeao_{}_{}_{}", v, dirs[d], q), morador(a, d, q));
+    }
+    // 1.39: os emissários dos povos (mais largos: capa, pele de lobo) e quem os lidera, parado de frente
+    const std::pair<const char*, std::array<const char*, 4>> povos[] = {{"elfos", {"#e8c0a0", "#d8d4c0", "#5a7a34", "#e0dcc8"}},
+                                                                       {"tribos", {"#d8a884", "#c8963c", "#5a4030", "#8a8480"}},
+                                                                       {"anoes", {"#d0a080", "#a03a1c", "#5a3a24", "#7a7a84"}},
+                                                                       {"ordem", {"#e0b898", "#1e2028", "#2c3f74", "#c09040"}},
+                                                                       {"culto", {"#3a3434", "#8a857c", "#8a857c", "#6a4a3a"}}};
+    auto largo = [](const Img& m, int w, int h) {
+        Img t(w, h);
+        t.colar(m, (w - m.w) / 2, h - m.h);
+        return t;
+    };
+    for (const auto& [id, c] : povos) {
+        AparenciaNpc a{hex(c[0]), hex(c[1]), hex(c[2]), hex(c[3])};
+        const std::string povo = id;
+        a.barba = povo == "tribos" || povo == "anoes";
+        a.elmo = povo == "anoes";
+        a.capuz = povo == "culto";
+        a.saia = povo == "elfos" || povo == "ordem";
+        for (int d = 0; d < 3; ++d)
+            for (int q = 0; q < 4; ++q) l.emplace_back(std::format("emissario_{}_{}_{}", povo, dirs[d], q), largo(morador(a, d, q), 20, 24));
+        l.emplace_back("chefe_" + povo, largo(morador(a, 0, 0), 24, 26));
+        if (povo == "tribos") l.emplace_back("guerreira_tribos", largo(morador(a, 0, 0), 24, 26));
+    }
+    // 1.39: as construções e os enfeites das terras deles (a arte vem de Assets/Arte)
+    const std::tuple<const char*, int, int> terras[] = {
+        {"elfos_salao", 96, 104}, {"elfos_casa", 64, 52},  {"elfos_poste", 20, 44},  {"elfos_arvore", 44, 56},
+        {"tribos_salao", 112, 76}, {"tribos_tenda", 64, 54}, {"tribos_totem", 24, 46}, {"tribos_fogueira", 48, 42},
+        {"anoes_portao", 104, 82}, {"anoes_casa", 72, 54},  {"anoes_runa", 36, 42},   {"anoes_vagoneta", 32, 28},
+        {"ordem_torre", 80, 88},  {"ordem_cristal", 26, 38}, {"culto_santuario", 88, 70}, {"culto_braseiro", 22, 32}};
+    for (const auto& [n, w, h] : terras) {
+        Img t(w, h);
+        t.rect(1, h / 3, w - 2, h - h / 3 - 1, hex("#6e6a62"));
+        t.contornar(CONTORNO);
+        l.emplace_back(std::string("povo_") + n, t);
     }
 }
 

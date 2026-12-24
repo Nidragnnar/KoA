@@ -76,7 +76,7 @@ std::string World::podeDestinar(int membro, const std::string& destino) const {
     } else if (tipo == "esquadra") {
         if (std::ranges::none_of(esquadras, [&](const Esquadra& e) { return std::to_string(e.id) == alvo; })) return "Forme uma esquadra (U).";
     } else if (tipo == "faccao") {
-        if (!dados().faccoes.faccao(alvo)) return "Ninguém com esse nome.";
+        if (!dados().faccoes.faccao(alvo) || !povoConhecido(alvo)) return "Ninguém com esse nome.";
     } else if (tipo == "guilda") {
         if (nivelGuilda() == 0) return "Construa a guilda.";
     } else {
@@ -111,8 +111,8 @@ std::vector<World::DestinoPossivel> World::destinosDe(int membro) const {
     if (esquadras.empty()) por("esquadra:", "Comandar uma esquadra", comando);
     for (const Esquadra& e : esquadras) por("esquadra:" + std::to_string(e.id), "Comandar " + e.nome, comando);
     const std::string festa = textoCusto(dados(), d.festa);
-    for (const FaccaoDef& f : dados().faccoes.faccoes)
-        por("faccao:" + f.id, "Casamento: " + f.nome,
+    for (const FaccaoDef* f : povosConhecidos())
+        por("faccao:" + f->id, "Casamento: " + f->nome,
             std::format("+{:.0f} de relação, que não esfria mais; para sempre ({})", vf ? d.relacaoVocacao : d.relacao, festa));
     por("guilda", "Entrar na guilda",
         std::format("Viaja {} dias por vez: ouro, relíquia ({:.0f}%) ou ferimento", d.viagem, (vg ? d.chanceReliquiaVocacao : d.chanceReliquia) * 100.0f));

@@ -321,6 +321,24 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
         lista.push_back({p.v.y, &s, glm::floor(p.v - glm::vec2(8, 22)), olha == Direcao::Esquerda});
         lista.back().pose = pose;
     }
+    // 1.39: o emissário de um povo vizinho; enquanto ninguém o recebe, um aviso flutua por cima
+    for (auto [e, p, mv, m] : w.reg.view<const Posicao, const Movimento, const Emissario>().each()) {
+        if (!visivel(p.v)) continue;
+        const float fase = static_cast<float>(entt::to_integral(e) % 97u);
+        const Direcao olha = mv.andando ? mv.dir : olharEmVolta(mv.dir, tempo, fase);
+        const char* dir = olha == Direcao::Baixo ? "baixo" : olha == Direcao::Cima ? "cima" : "lado";
+        const ke::SpriteRegion& s = rec_.regiao(std::format("emissario_{}_{}_{}", m.povo, dir, mv.andando ? static_cast<int>(mv.tempoAnim * 7.0f) % 4 : 0));
+        r.sprite(sombra, {std::floor(p.v.x) - 8, std::floor(p.v.y) - 3});
+        lista.push_back({p.v.y, &s, glm::floor(p.v - glm::vec2(s.tamanho.x / 2.0f, s.tamanho.y - 2.0f)), olha == Direcao::Esquerda});
+        lista.back().pose = mv.andando ? Pose{} : poseParado(tempo, fase);
+        if (!w.diplomacia.visita.ouvida && !m.saindo)
+            lista.push_back({p.v.y + 0.02f, nullptr, {}, false, 0.0f, [&r, b = glm::floor(p.v - glm::vec2(4, 36 + std::round(1.5f * std::sin(tempo * 4.0f))))] {
+                                 r.retangulo(b, {8, 10}, {0.95f, 0.78f, 0.36f, 1.0f});
+                                 r.contorno(b, {8, 10}, {0.1f, 0.07f, 0.05f, 1.0f});
+                                 r.retangulo(b + glm::vec2(3, 2), {2, 4}, {0.1f, 0.07f, 0.05f, 1.0f});
+                                 r.retangulo(b + glm::vec2(3, 7), {2, 1}, {0.1f, 0.07f, 0.05f, 1.0f});
+                             }});
+    }
     // Fase 15: galinhas e vacas passeando no terreiro
     for (auto [e, p, a] : w.reg.view<const Posicao, const Animal>().each()) {
         if (!visivel(p.v)) continue;
@@ -658,7 +676,7 @@ void WorldRenderer::desenharAlvo(ke::Renderer2D& r, const ke::BitmapFont& f, con
     const AlvoInteracao& a = w.alvo();
     if (a.tipo == TipoInteracao::Nenhuma) return;
     glm::vec2 topo = a.ponto - glm::vec2(0, 18);
-    if (a.tipo == TipoInteracao::Conversar) {
+    if (a.tipo == TipoInteracao::Conversar || a.tipo == TipoInteracao::Receber) {
         topo = w.reg.get<Posicao>(a.entidade).v - glm::vec2(0, 28);
     } else if (a.tipo == TipoInteracao::Construcao) {
         if (const BuildingData* b = w.reino.construcao(w.reg.get<ConstrucaoRef>(a.entidade).id)) topo = w.pontoPorta(*b) - glm::vec2(0, 30);

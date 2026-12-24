@@ -70,6 +70,8 @@ std::string World::podeCasar(const std::string& id) const {
     if (!c->npc.empty()) {
         if (const int a = afinidadeCom(c->npc); a < d.amizadeMin)
             return std::format("Pede {} corações de amizade (hoje {}).", d.amizadeMin / 100, a / 100);
+    } else if (!povoConhecido(c->faccao)) {
+        return "Valdren ainda não conhece esse povo.";
     } else if (const float r = relacaoCom(c->faccao); r < d.relacaoMin) {
         return std::format("Pede relação {:.0f} com {} (hoje {:.0f}).", d.relacaoMin, dados().faccoes.faccao(c->faccao)->nome, r);
     }

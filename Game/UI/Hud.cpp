@@ -15,6 +15,8 @@ namespace {
 // Recursos sempre na mesma ordem na interface (o cristal só depois das minas)
 const char* ORDEM_RECURSOS[] = {"madeira", "pedra", "ouro", "comida", "cristal"};
 
+}
+
 // Corta o texto na largura (sem partir letra acentuada) e põe reticências
 std::string caber(const ke::BitmapFont& f, std::string t, int largura) {
     if (f.largura(t) <= largura) return t;
@@ -30,8 +32,6 @@ std::string caber(const ke::BitmapFont& f, std::string t, int largura) {
 std::string minusculo(std::string t) {
     if (!t.empty()) t[0] = static_cast<char>(std::tolower(static_cast<unsigned char>(t[0])));
     return t;
-}
-
 }
 
 std::vector<std::string> quebrarLinhas(const ke::BitmapFont& f, const std::string& texto, int largura) {
@@ -1327,12 +1327,19 @@ void Hud::painelRegioes(ke::Renderer2D& r, const World& w, const std::string& lu
             if (e.prosperidade >= dm.cresceAcima) return {"prosperando" + grata, cor::bom};
             return {"vivendo" + grata, cor::texto};
         }
+        if (id.starts_with("povo:")) {  // 1.39
+            const std::string x = id.substr(5);
+            if (!w.rivalNoConflito(x).empty()) return {"em guerra", cor::ruim};
+            const float rel = w.relacaoCom(x);
+            return {w.faixaCom(x), rel >= 10 ? cor::bom : rel <= -10 ? cor::ruim : cor::texto};
+        }
         return {"", cor::texto};
     };
     auto nome = [&](const std::string& id) {
         if (id == "valdren") return std::string("Valdren");
         const std::string x = id.substr(id.find(':') + 1);
         if (id.starts_with("aldeia:")) return dm.aldeia(x)->nome;
+        if (id.starts_with("povo:")) return dados_.faccoes.faccao(x)->lar;
         return id.starts_with("regiao:") ? w.nomeRegiao(x) : w.regioes.at(x).nome;
     };
     // A sombra vermelha da corrupção e a névoa do que o herdeiro ainda não conhece
@@ -1343,6 +1350,18 @@ void Hud::painelRegioes(ke::Renderer2D& r, const World& w, const std::string& lu
         } else if (l.id.starts_with("regiao:")) {
             const float c = w.estadoRegioes.at(l.id.substr(7)).corrupcao / 100.0f;
             r.sprite(luz, m + l.pos - glm::vec2(48, 52), {0.55f, 0.04f, 0.08f, (0.6f + 0.06f * std::sin(tempo * 2.0f)) * c}, false, 1.5f);
+        }
+    }
+    // 1.39: a guerra entre dois povos: uma trilha de brasas entre as terras deles
+    if (const ConflitoDef* g = w.conflitoAtual()) {
+        const LugarMapa *la = dm.lugar("povo:" + g->a), *lb = dm.lugar("povo:" + g->b);
+        if (la && lb) {
+            const float d = glm::distance(la->pos, lb->pos);
+            const int n = std::max(2, static_cast<int>(d / 9.0f));
+            for (int k = 1; k < n; ++k) {
+                const float onda = 0.55f + 0.45f * std::sin(tempo * 3.0f - k * 0.7f);
+                r.retangulo(glm::round(m + glm::mix(la->pos, lb->pos, static_cast<float>(k) / n)) - 1.0f, {3, 3}, {0.86f, 0.24f, 0.12f, onda});
+            }
         }
     }
     // Os lugares: o nome numa plaquinha, a esquadra ao lado e um sinal em quem pediu ajuda
@@ -1363,12 +1382,20 @@ void Hud::painelRegioes(ke::Renderer2D& r, const World& w, const std::string& lu
         cliques.area({std::min(o.x, c.x - 22), c.y - 24}, {std::max(lt, 44.0f), o.y + 13 - (c.y - 24)}, ID_LUGAR + k);
         const std::string dica = l.id.starts_with("regiao:")   ? (w.transformacao(l.id.substr(7)) ? w.transformacao(l.id.substr(7))->dica : w.regioes.at(l.id.substr(7)).vida.dica)
                                  : l.id.starts_with("aldeia:") ? dm.aldeia(l.id.substr(7))->descricao
+                                 : l.id.starts_with("povo:")   ? dados_.faccoes.faccao(l.id.substr(5))->descricao
                                                                : std::string("O portão, o castelo e a reserva da Guarda Real.");
         areaDica({c.x - 22, c.y - 24}, {44, 36}, dica);
         int n = 0;
         for (const Esquadra& e : w.esquadras)
-            if (e.posto == l.id || (l.id == "valdren" && (e.posto == "reserva" || e.posto == "escolta")))
+            if (e.posto == l.id || (l.id.starts_with("povo:") && e.posto == "guerra:" + l.id.substr(5)) || (l.id == "valdren" && (e.posto == "reserva" || e.posto == "escolta")))
                 r.sprite(rec_.regiao("soldado_0"), glm::round(c + glm::vec2((l.id == "valdren" ? -26 : -30) + 9 * n++, l.id == "valdren" ? -2 : -12)));
+        if (l.id.starts_with("povo:") && !w.rivalNoConflito(l.id.substr(5)).empty()) {  // duas lâminas cruzadas
+            const glm::vec2 b{c.x + 12, c.y - 26 - std::round(1.0f + std::sin(tempo * 5.0f))};
+            r.retangulo(b, {13, 13}, {0.42f, 0.09f, 0.07f, 0.95f});
+            r.contorno(b, {13, 13}, cor::carvao);
+            for (int d = 0; d < 9; ++d) r.retangulo(b + glm::vec2(2 + d, 2 + d), {1, 1}, cor::texto), r.retangulo(b + glm::vec2(10 - d, 2 + d), {1, 1}, cor::texto);
+            for (const float dx : {2.0f, 9.0f}) r.retangulo(b + glm::vec2(dx, 8), {2, 1}, cor::ouro), r.retangulo(b + glm::vec2(dx == 2.0f ? 3 : 9, 9), {1, 2}, cor::ouro);
+        }
         if (std::ranges::any_of(w.mundoVivo.pedidos, [&](const PedidoAberto& q) { return q.aldeia.empty() ? l.id == "valdren" : l.id == "aldeia:" + q.aldeia; })) {
             const glm::vec2 b{c.x + 15, c.y - 26 - std::round(1.5f + 1.5f * std::sin(tempo * 5.0f))};
             r.retangulo(b, {9, 12}, cor::ouro);
@@ -1420,7 +1447,33 @@ void Hud::painelRegioes(ke::Renderer2D& r, const World& w, const std::string& lu
     const std::string id = lugar.substr(lugar.find(':') + 1);
     const float xT = cena(r, "mini/" + (lugar == "valdren" ? std::string("ala_quartel") : lugar.substr(0, lugar.find(':')) + "_" + id), {x + 1, y + 1}, {60, 32}) ? x + 68 : x;
     const float lT = x + larg - xT;
-    if (lugar == "valdren") {
+    const bool ehPovo = lugar.starts_with("povo:");
+    if (ehPovo) {  // 1.39: o rosto de quem lidera, a relação e o conflito
+        const float rel = w.relacaoCom(id);
+        const auto [sit, cs] = situacao(lugar);
+        retrato(r, "mini/lider_" + id, {x + 1, y + 1}, 36);
+        const float xp = x + 44, lp = larg - 44;
+        f_.desenhar(r, caber(f_, dados_.faccoes.faccao(id)->nome, static_cast<int>(lp)), {xp, y}, cor::texto);
+        barra(r, {xp, y + 14}, lp - 30, (rel + 100.0f) / 200.0f, rel >= 10 ? cor::bom : rel <= -10 ? cor::ruim : cor::ouro);
+        f_.desenhar(r, std::format("{:+.0f}", rel), {xp + lp - 24, y + 12}, cor::texto);
+        f_.desenhar(r, sit, {xp, y + 25}, cs);
+        areaDica({xp, y + 10}, {lp, 12}, "Relação com Valdren. Tratados e missões: T");
+        if (const std::string rival = w.rivalNoConflito(id); !rival.empty()) {
+            const ConflitoDef& g = *w.conflitoAtual();
+            y += 44;
+            const int faltam = std::max(1, w.diplomacia.conflito.fim - w.relogio.dia);
+            f_.desenhar(r, caber(f_, std::format("{}: mais {} noite{}", g.nome, faltam, faltam == 1 ? "" : "s"), static_cast<int>(larg)), {x, y}, cor::ruim);
+            const float v = w.vantagemDe(id);
+            const std::string dele = dados_.faccoes.faccao(rival)->lar;
+            r.retangulo({x, y + 13}, {larg, 5}, {0.42f, 0.13f, 0.1f, 1});
+            r.retangulo({x, y + 13}, {std::round(larg * v), 5}, cor::bom);
+            r.retangulo({x + std::floor(larg / 2), y + 11}, {1, 9}, cor::texto);
+            f_.desenhar(r, nome(lugar), {x, y + 21}, cor::bom);
+            f_.desenhar(r, dele, {x + larg - f_.largura(dele), y + 21}, cor::ruim);
+            areaDica({x, y + 8}, {larg, 24}, g.causa);
+            y -= 4;
+        }
+    } else if (lugar == "valdren") {
         const int defesa = w.defesaDoReino();
         f_.desenhar(r, std::format("defesa {}", defesa), {xT, y + 2}, cor::texto);
         f_.desenhar(r, w.guardaDisponivel() ? std::format("{} de {} esquadras", w.esquadras.size(), dados_.guarda.esquadrasMax) : "sem Quartel Real", {xT, y + 13}, cor::apagado);
@@ -1476,6 +1529,25 @@ void Hud::painelRegioes(ke::Renderer2D& r, const World& w, const std::string& lu
             y += alt + 2;
             continue;
         }
+        if (!o.acao.empty()) {  // 1.39: presente, suprimentos ou mediação
+            const DadosDiplomacia& dd = dados_.diplomacia;
+            const std::string falta = w.podeAgirNoPovo(o.acao, id);
+            const Custo& custo = o.acao == "presente" ? dd.presente : o.acao == "suprimentos" ? dd.suprimentos : dd.mediar;
+            const std::string rotulo = o.acao == "presente"      ? std::format("Mandar um presente (+{:.0f})", dd.ganhoPresente)
+                                       : o.acao == "suprimentos" ? std::format("Mandar suprimentos (+{:.0f})", dd.relacaoSuprimentos)
+                                                                 : std::string("Mediar a paz entre os dois");
+            if (s1) r.retangulo({x - 4, y - 3}, {larg + 8, 25}, fundo);
+            cliques.area({x - 4, y - 3}, {larg + 8, 25}, k);
+            f_.desenhar(r, caber(f_, rotulo, static_cast<int>(larg)), {x, y - 1}, s1 ? cor::ouro : cor::texto);
+            if (falta.empty() || falta.starts_with("Faltam")) {
+                marcaSimNao(r, {x + 2, y + 10}, falta.empty());
+                custoEmLinha(r, custo, w.inventario, {x + 14, y + 10});
+            } else {
+                f_.desenhar(r, caber(f_, falta, static_cast<int>(larg) - 4), {x + 2, y + 10}, cor::apagado);
+            }
+            y += 27;
+            continue;
+        }
         const auto it = std::ranges::find(w.esquadras, o.esquadra, &Esquadra::id);
         if (it == w.esquadras.end()) continue;
         const ResultadoLuta luta = w.previsaoNoPosto(*it, o.posto);
@@ -1487,6 +1559,7 @@ void Hud::painelRegioes(ke::Renderer2D& r, const World& w, const std::string& lu
         if (o.posto == "reserva") faz = "reserva no portão", conta2 = std::format("+{:.0f} soldados contra a horda", std::round(luta.forca / 6.0f));
         else if (o.posto == "escolta") faz = "todas as caravanas", conta2 = std::format("{:.0f}% do risco; ajuda expedições", dados_.guarda.escoltaCaravana * 100.0f);
         else if (o.posto.starts_with("escolta:")) faz = "escoltar a caravana", conta2 = conta + std::format(", pedágio ×{}", dados_.guarda.escoltaPedagio), c2 = luta.vitoria ? cor::bom : cor::ruim;
+        else if (o.posto.starts_with("guerra:")) faz = "lutar por eles", conta2 = conta, c2 = luta.vitoria ? cor::bom : cor::ruim;
         else if (o.posto.starts_with("regiao:")) faz = "guardar a terra", conta2 = conta, c2 = luta.vitoria ? cor::bom : cor::ruim;
         else if (socorro) faz = "socorrer a aldeia", conta2 = conta + ", sem ouro", c2 = luta.vitoria ? cor::bom : cor::ruim;
         else faz = "proteger a aldeia", conta2 = std::format("+{:.1f} de prosperidade por noite", dados_.guarda.protecaoProsperidade);
@@ -1499,7 +1572,8 @@ void Hud::painelRegioes(ke::Renderer2D& r, const World& w, const std::string& lu
                     o.aqui ? cor::bom : c2);
         y += 27;
     }
-    if (w.esquadras.empty())
+    if (ehPovo && w.rivalNoConflito(id).empty()) {
+    } else if (w.esquadras.empty())
         paragrafo(w.guardaDisponivel() ? "Forme uma esquadra da Guarda Real (U) para dar ordens pelo mapa." : "Com o Quartel Real no castelo, a Guarda recebe ordens por aqui.", cor::apagado);
     else if (lugar.starts_with("aldeia:") && w.mundoVivo.aldeias.at(id).sumiu) paragrafo("Não há mais ninguém para proteger aqui.", cor::apagado);
     rodapeTeclas(r, ordens.empty() ? "A/D ou clique lugar   R ou Esc fechar" : "A/D ou clique lugar   W/S escolher   E ou clique dar a ordem   R ou Esc fechar", p.y + s.y - 10);
@@ -1793,146 +1867,6 @@ void Hud::painelPovo(ke::Renderer2D& r, const World& w, int sel, int rolagem) {
     rodapeTeclas(r, "W/S rolar   E ficha   P ou Esc fechar", p.y + s.y - 12);
 }
 
-// ---------- Fase 19: os vizinhos ----------
-
-std::vector<std::string> Hud::acoesVizinhos() const {
-    std::vector<std::string> v;
-    for (const FaccaoDef& f : dados_.faccoes.faccoes) {
-        for (const TratadoDef& t : dados_.faccoes.tratados)
-            if (t.faccao == f.id) v.push_back("t:" + t.id);
-        for (const MissaoDef& m : dados_.missoes)
-            if (m.faccao == f.id) v.push_back("m:" + m.id);
-    }
-    return v;
-}
-
-void Hud::painelVizinhos(ke::Renderer2D& r, const World& w, int sel, float tempo) {
-    r.retangulo({0, 0}, {640, 360}, {0, 0, 0, 0.5f});
-    const glm::vec2 p{36, 14}, s{568, 332};
-    desenharPainel(r, p, s);
-    painelClicavel(p, s);
-    f_.desenharCentralizado(r, "Os Vizinhos de Valdren", {320, p.y + 11}, cor::ouro, true, 2);
-    const DadosFaccoes& df = dados_.faccoes;
-    // A reputação: três barras de -100 a 100, com o nome de cada ponta (centralizadas)
-    static const std::tuple<const char*, const char*, const char*> eixos[] = {
-        {"justica", "Tirano", "Justo"}, {"generosidade", "Avarento", "Generoso"}, {"devocao", "Arcano", "Devoto"}};
-    constexpr float LB = 44.0f, GAP = 18.0f;
-    float total = -GAP;
-    for (const auto& [eixo, neg, pos] : eixos) total += f_.largura(neg) + 5 + LB + 5 + f_.largura(pos) + GAP;
-    float x = 320 - total / 2;
-    for (const auto& [eixo, neg, pos] : eixos) {
-        const float v = w.reputacao.eixo(eixo);
-        f_.desenhar(r, neg, {x, p.y + 26}, v <= -df.limiteFama ? cor::ruim : cor::apagado);
-        const float bx = x + f_.largura(neg) + 5;
-        r.retangulo({bx, p.y + 28}, {LB, 4}, {0.12f, 0.1f, 0.09f, 1});
-        r.retangulo({bx + LB / 2, p.y + 26}, {1, 8}, cor::borda);
-        r.retangulo({std::floor(bx + LB / 2 + v / 100.0f * LB / 2) - 1, p.y + 25}, {3, 10}, cor::ouro);
-        f_.desenhar(r, pos, {bx + LB + 5, p.y + 26}, v >= df.limiteFama ? cor::bom : cor::apagado);
-        x = bx + LB + 5 + f_.largura(pos) + GAP;
-    }
-    r.retangulo({p.x + 12, p.y + 40}, {s.x - 24, 1}, cor::borda);
-    // Cada povo: relação e, em duas colunas, tratados (esquerda) e missões (direita); W/S segue a ordem de acoesVizinhos
-    const auto acoes = acoesVizinhos();
-    const float cw = (s.x - 28) / 2;
-    float y = p.y + 46;
-    int k = 0;
-    for (const FaccaoDef& f : df.faccoes) {
-        const float rel = w.relacaoCom(f.id);
-        const glm::vec4 cr = rel >= 10 ? cor::bom : rel <= -10 ? cor::ruim : cor::texto;
-        f_.desenhar(r, f.nome, {p.x + 14, y}, cor::ouro);
-        const std::string faixa = std::format("{:+.0f} {}", rel, w.faixaCom(f.id));
-        const float fx = p.x + s.x - 14 - f_.largura(faixa);
-        f_.desenhar(r, faixa, {fx, y}, cr);
-        barra(r, {fx - 78, y + 1}, 70, (rel + 100.0f) / 200.0f, cr);
-        y += 13;
-        int linhas = 0, nt = 0, nm = 0;
-        while (k < static_cast<int>(acoes.size())) {
-            const bool tratado = acoes[k].starts_with("t:");
-            const std::string id = acoes[k].substr(2);
-            std::string nome, detalhe, estado;
-            glm::vec4 corEstado = cor::apagado;
-            if (tratado) {
-                const TratadoDef* t = df.tratado(id);
-                if (!t || t->faccao != f.id) break;
-                nome = t->nome;
-                detalhe = textoTratado(t->efeitos);
-                if (w.tratados.contains(id)) estado = "em vigor", corEstado = cor::bom;
-                else if (w.relacaoCom(f.id) < t->requer) estado = std::format("pede {:+d}", t->requer);
-                else if (!w.inventario.tem(t->custo)) estado = "sem recursos", corEstado = cor::ruim;
-                else estado = "E assina", corEstado = cor::ouro;
-            } else {
-                const auto it = std::ranges::find(dados_.missoes, id, &MissaoDef::id);
-                if (it == dados_.missoes.end() || it->faccao != f.id) break;
-                nome = it->nome;
-                detalhe = it->descricao;
-                const auto em = w.missoes.find(id);
-                if (em == w.missoes.end()) estado = "E aceita", corEstado = cor::ouro;
-                else if (em->second.concluida) estado = "cumprida", corEstado = cor::bom;
-                else estado = std::format("{}/{}", std::min(w.progressoMissao(*it), it->objetivo.quantidade), it->objetivo.quantidade);
-            }
-            const int linha = tratado ? nt++ : nm++;
-            linhas = std::max(linhas, linha + 1);
-            const glm::vec2 o{p.x + 10 + (tratado ? 0.0f : cw + 8), y + linha * 22.0f};
-            const bool s1 = k == sel;
-            if (s1) r.retangulo({o.x, o.y - 2}, {cw, 22}, {0.45f, 0.36f, 0.22f, 0.4f + 0.05f * std::sin(tempo * 4.0f)});
-            cliques.area({o.x, o.y - 2}, {cw, 22}, k);
-            f_.desenhar(r, estado, {o.x + cw - 4 - f_.largura(estado), o.y}, corEstado);
-            f_.desenhar(r, caber(f_, nome, static_cast<int>(cw) - 16 - f_.largura(estado)), {o.x + 4, o.y}, s1 ? cor::ouro : cor::texto);
-            f_.desenhar(r, caber(f_, detalhe, static_cast<int>(cw) - 14), {o.x + 10, o.y + 10}, cor::apagado);
-            ++k;
-        }
-        y += linhas * 22.0f + 6;
-    }
-    // Detalhes da linha escolhida: descrição, efeitos, custo e o que falta
-    r.retangulo({p.x + 12, y}, {s.x - 24, 1}, cor::borda);
-    y += 5;
-    if (sel >= 0 && sel < static_cast<int>(acoes.size())) {
-        const std::string id = acoes[sel].substr(2);
-        const float lx = p.x + 60, yd = y;  // 1.31: à esquerda, o rosto de quem lidera
-        const int larg = static_cast<int>(s.x) - 76;
-        auto descricao = [&](const std::string& t) {
-            const auto ls = quebrarLinhas(f_, t, larg);
-            for (size_t i = 0; i < std::min<size_t>(2, ls.size()); ++i, y += 11) f_.desenhar(r, ls[i], {lx, y}, cor::texto);
-        };
-        const FaccaoDef* f = nullptr;
-        if (acoes[sel].starts_with("t:")) {
-            const TratadoDef* t = df.tratado(id);
-            f = df.faccao(t->faccao);
-            f_.desenhar(r, f->nome + " - Tratado: " + t->nome, {lx, y}, cor::ouro);
-            y += 12;
-            descricao(t->descricao);
-            f_.desenhar(r, "Todo dia: " + textoTratado(t->efeitos), {lx, y}, cor::bom);
-            y += 12;
-            const std::string falta = w.podeAssinar(id);
-            float cx = lx;
-            if (!t->custo.empty()) {
-                f_.desenhar(r, "Custa:", {lx, y}, cor::apagado);
-                custoEmLinha(r, t->custo, w.inventario, {lx + f_.largura("Custa:") + 6, y});
-                cx = lx + 200;
-            }
-            const std::string estado = w.tratados.contains(id) ? "Em vigor. Romper custa 15 de relação."
-                                       : falta.empty()         ? "Pronto para assinar (E)."
-                                                               : falta;
-            f_.desenhar(r, caber(f_, estado, static_cast<int>(p.x + s.x - 16 - cx)), {cx, y}, falta.empty() ? cor::bom : cor::apagado);
-            y += 12;
-        } else {
-            const auto it = std::ranges::find(dados_.missoes, id, &MissaoDef::id);
-            f = df.faccao(it->faccao);
-            f_.desenhar(r, f->nome + " - Missão: " + it->nome, {lx, y}, cor::ouro);
-            y += 12;
-            descricao(it->descricao);
-            std::string premio;
-            for (const auto& [rid, q] : it->recompensa) premio += std::format("{}{} de {}", premio.empty() ? "" : ", ", q, minusculo(dados_.nomeRecurso(rid)));
-            premio += std::format("{}+{} de relação", premio.empty() ? "" : " e ", it->relacao);
-            f_.desenhar(r, "Recompensa: " + premio, {lx, y}, cor::bom);
-            y += 12;
-        }
-        retrato(r, "mini/lider_" + f->id, {p.x + 16, yd + 1}, 36);
-        f_.desenhar(r, caber(f_, std::format("{}, em {}. {}", f->lider, w.nomeRegiao(f->territorio), f->descricao), larg), {lx, y}, cor::apagado);
-    }
-    rodapeTeclas(r, "W/S ou mouse escolher   E assina, rompe ou aceita   T ou Esc fechar", p.y + s.y - 10);
-}
-
 // ---------- Fase 20: o mercado vivo ----------
 
 void Hud::painelMercado(ke::Renderer2D& r, const World& w, bool corvin, int aba, int sel, int rolagem, float tempo) {
@@ -2107,7 +2041,8 @@ std::vector<std::string> Hud::acoesChamado(const World& w) const {
     std::vector<std::string> v;
     for (const OpcaoChamado& o : w.chamadosOferecidos()) v.push_back("o:" + o.id);
     if (w.chamado.id == "unir" && !w.chamado.cumprido)
-        for (const FaccaoDef& f : dados_.faccoes.faccoes) v.push_back("e:" + f.id);
+        for (const FaccaoDef& f : dados_.faccoes.faccoes)
+            if (w.povoConhecido(f.id)) v.push_back("e:" + f.id);
     return v;
 }
 
@@ -2171,7 +2106,8 @@ void Hud::painelChamado(ke::Renderer2D& r, const World& w, int sel, float tempo)
         return;
     }
     const auto acoes = acoesChamado(w);
-    const glm::vec2 s{560, 250}, p{40, 55};
+    const float alt = 250.0f + 27.0f * std::max(0, static_cast<int>(acoes.size()) - 3);  // 1.39: até cinco povos
+    const glm::vec2 s{560, alt}, p{40, std::floor(180 - alt / 2)};
     desenharPainel(r, p, s);
     painelClicavel(p, s);
     const ChamadoDef* c = d.chamado(w.chamado.id);
@@ -2203,7 +2139,7 @@ void Hud::painelChamado(ke::Renderer2D& r, const World& w, int sel, float tempo)
             if (s1) r.retangulo({xd - 4, y - 3}, {static_cast<float>(ld) + 8, 26}, {0.45f, 0.36f, 0.22f, 0.45f});
             cliques.area({xd - 4, y - 3}, {static_cast<float>(ld) + 8, 26}, static_cast<int>(i));
             f_.desenhar(r, dados_.faccoes.faccao(id)->nome, {xd, y}, unido ? cor::bom : s1 ? cor::ouro : cor::texto);
-            const std::string rel = std::format("relação {:+.0f} de {:.0f}   {}", w.relacaoCom(id), d.relacao, tratado ? "tratado assinado" : "sem tratado (V)");
+            const std::string rel = std::format("relação {:+.0f} de {:.0f}   {}", w.relacaoCom(id), d.relacao, tratado ? "tratado assinado" : "sem tratado (T)");
             f_.desenhar(r, unido ? "em paz com Valdren" : rel, {xd + 6, y + 11}, unido ? cor::bom : cor::apagado);
             y += 27;
         }
@@ -2221,7 +2157,8 @@ std::vector<std::string> Hud::acoesFamilia(const World& w) const {
     const Membro* c = w.linhagem.membro(h.conjuge);
     if (w.pretendente()) v.push_back("d:" + std::to_string(w.linhagem.disputa));  // 1.37: a coroa contestada vem primeiro
     if (!c || !c->vivo)
-        for (const ConjugeDef& cj : dados_.linhagem.conjuges) v.push_back("c:" + cj.id());
+        for (const ConjugeDef& cj : dados_.linhagem.conjuges)
+            if (cj.faccao.empty() || w.povoConhecido(cj.faccao)) v.push_back("c:" + cj.id());
     for (const Membro* f : w.linhagem.filhosDe(h.id))
         if (f->vivo) v.push_back(std::string(f->adulto ? "s:" : "t:") + std::to_string(f->id));
     if (w.dinastiaCompleta()) v.push_back("h:historia");  // 1.38: o livro da família, no canto
@@ -2348,7 +2285,7 @@ void Hud::painelFamilia(ke::Renderer2D& r, const World& w, int sel, int confirma
     const auto acoes = acoesFamilia(w);
     y = p.y + 190;
     const auto naLista = std::ranges::count_if(acoes, [](const std::string& a) { return !a.starts_with("k:") && !a.starts_with("i:") && !a.starts_with("h:"); });
-    const float passo = naLista > 8 ? 12.5f : 14.0f;  // 1.37: com a coroa contestada são até 9 linhas
+    const float passo = std::min(14.0f, 113.0f / std::max<float>(1.0f, static_cast<float>(naLista)));  // 1.39: com os cinco povos e a coroa contestada são até 11 linhas
     if (naLista == 0)
         f_.desenhar(r, h.conjuge ? std::format("{} com {}. O próximo filho nasce em {} dias.", w.mulher(h) ? "Casada" : "Casado", w.linhagem.membro(h.conjuge)->nome,
                                                std::max(0, w.linhagem.proximoNascimento - w.relogio.dia))

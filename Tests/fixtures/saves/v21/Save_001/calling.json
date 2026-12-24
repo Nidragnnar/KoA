@@ -1,0 +1,20 @@
+{
+  "alvo": "floresta",
+  "cumprido": false,
+  "feitos": [
+    {
+      "alvo": "",
+      "id": "unir",
+      "reinado": 1
+    },
+    {
+      "alvo": "farol",
+      "id": "obra",
+      "reinado": 2
+    }
+  ],
+  "id": "cacar",
+  "inicio": 63,
+  "oferecido": 3,
+  "proximo": 0
+}

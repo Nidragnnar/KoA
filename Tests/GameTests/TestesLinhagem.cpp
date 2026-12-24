@@ -55,7 +55,7 @@ bool temNota(const World& w, const std::string& trecho) {
 TEST(Linhagem, DadosEFundador) {
     const DadosLinhagem& d = dados().linhagem;
     EXPECT_EQ(d.tracos.size(), 9u);
-    EXPECT_EQ(d.conjuges.size(), 8u);
+    EXPECT_EQ(d.conjuges.size(), 10u);
     EXPECT_EQ(d.tutores.size(), 4u);
     World w = vilarejo();
     EXPECT_EQ(w.herdeiro().nome, "Aren");

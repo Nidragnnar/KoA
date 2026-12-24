@@ -39,7 +39,7 @@ bool temNota(const World& w, const std::string& trecho) {
 
 TEST(Faccoes, DadosDosVizinhos) {
     const DadosFaccoes& d = dados().faccoes;
-    ASSERT_EQ(d.faccoes.size(), 3u);
+    ASSERT_EQ(d.faccoes.size(), 5u);  // 1.39: elfos e tribos
     for (const FaccaoDef& f : d.faccoes) {
         SCOPED_TRACE(f.id);
         EXPECT_EQ(std::ranges::count_if(d.tratados, [&](const TratadoDef& t) { return t.faccao == f.id; }), 2);
@@ -105,7 +105,7 @@ TEST(Faccoes, RelacaoQueDespencaRompeOTratado) {
     w.mudarRelacao("culto", -60.0f);
     w.dormir(false);
     EXPECT_FALSE(w.tratados.contains("tributo_cinzas"));
-    EXPECT_TRUE(temNota(w, "romperam o tratado Tributo das Cinzas"));
+    EXPECT_TRUE(temNota(w, "rompeu o tratado Tributo das Cinzas"));
     EXPECT_TRUE(w.marcos.contains("rompeu:tributo_cinzas"));
 }
 

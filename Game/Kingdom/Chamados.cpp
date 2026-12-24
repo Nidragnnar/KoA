@@ -49,6 +49,7 @@ bool lerChamados(const nlohmann::json& j, DadosChamados& d, std::string* erro) {
         d.esperaVocacao = o.value("espera_vocacao", d.esperaVocacao);
         const auto& u = j.at("unir");
         d.relacao = u.value("relacao", d.relacao);
+        d.povos = std::max(1, u.value("povos", d.povos));
         d.ganho = u.value("ganho", d.ganho);
         d.ganhoVocacao = u.value("ganho_vocacao", d.ganhoVocacao);
         d.rivalidade = u.value("rivalidade", d.rivalidade);

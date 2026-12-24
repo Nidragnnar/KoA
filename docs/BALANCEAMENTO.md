@@ -31,12 +31,12 @@ inverno quase não o afeta; quem tem poucas hortas sente a comida cair (ex.: 1 h
 - O Despertar da Coroa: dia 6
 - Reino Renascido: dia 16
 - Reino da Alta Fantasia: dia 30
-- Desejos realizados: 43 (dia 60: 28); desistiram de esperar: 16
-- Vizinhos no fim: anões +98, Ordem +44, Culto -34; tratados em vigor: 2; fama: justiça +75, generosidade +100, devoção +10
+- Desejos realizados: 38 (dia 60: 28); desistiram de esperar: 12
+- Vizinhos no fim: anões +100, Ordem +39, Culto -7, elfos +35, tribos +99; emissários recebidos: 29; conflitos entre povos: 8; tratados em vigor: 6; fama: justiça +75, generosidade +100, devoção +10
 - Intriga: desvios descobertos 0; ouro ainda sumido 0
-- Mundo vivo: 3 de 3 aldeias de pé no fim; 49 ajudas dadas; no máximo 2 notícias num relatório
-- Guarda Real: 1 esquadra(s) no fim; 260 de ouro de soldo em 120 dias
-- Mercado: 3890 de comida vendida; 1895 de ouro em vendas e 15982 em compras; comida a 0.51 a unidade no dia 60 e 0.47 no fim
+- Mundo vivo: 3 de 3 aldeias de pé no fim; 50 ajudas dadas; no máximo 2 notícias num relatório
+- Guarda Real: 1 esquadra(s) no fim; 268 de ouro de soldo em 120 dias
+- Mercado: 3470 de comida vendida; 1698 de ouro em vendas e 15545 em compras; comida a 0.77 a unidade no dia 60 e 0.47 no fim
 - Alarmes: nenhum
 
 | Dia | Era | Desenv. | Povo | Feliz. | Ouro | Madeira | Pedra | Comida (dias) | Estragou | Obras | Castelo/alas | Exped. | Hordas/saques |
@@ -46,29 +46,29 @@ inverno quase não o afeta; quem tem poucas hortas sente a comida cair (ex.: 1 h
 | 3 | 0 | 5 | 8/15 | 49 | 12 | 9 | 9 | 21 (2.6) | 0 | 5 | 1/0 | 0 | 0/0 |
 | 5 | 0 | 7 | 10/15 | 51 | 24 | 18 | 9 | 26 (2.6) | 0 | 7 | 1/0 | 0 | 0/0 |
 | 10 | 1 | 18 | 16/27 | 56 | 93 | 7 | 14 | 107 (6.7) | 0 | 18 | 1/0 | 0 | 0/0 |
-| 20 | 2 | 30 | 23/35 | 62 | 144 | 19 | 16 | 255 (11.1) | 0 | 30 | 1/0 | 1 | 1/5 |
-| 30 | 3 | 52 | 33/47 | 67 | 146 | 79 | 23 | 334 (10.1) | 0 | 52 | 1/0 | 6 | 2/11 |
-| 40 | 3 | 68 | 43/59 | 71 | 124 | 25 | 12 | 598 (13.9) | 68 | 68 | 1/0 | 11 | 2/11 |
-| 50 | 3 | 73 | 53/60 | 74 | 235 | 226 | 162 | 709 (13.4) | 62 | 73 | 1/0 | 16 | 3/13 |
-| 60 | 3 | 91 | 63/124 | 67 | 182 | 253 | 197 | 732 (11.6) | 0 | 91 | 2/1 | 21 | 4/13 |
-| 70 | 3 | 93 | 73/132 | 61 | 327 | 714 | 734 | 927 (12.7) | 50 | 93 | 2/1 | 26 | 4/13 |
-| 80 | 3 | 107 | 83/132 | 52 | 251 | 993 | 1282 | 927 (11.2) | 0 | 107 | 2/1 | 31 | 5/13 |
-| 90 | 3 | 111 | 89/132 | 52 | 332 | 1355 | 1817 | 1186 (13.3) | 94 | 111 | 2/1 | 36 | 6/13 |
-| 100 | 3 | 112 | 91/132 | 49 | 343 | 1784 | 2339 | 1379 (15.2) | 192 | 112 | 2/1 | 41 | 7/14 |
-| 110 | 3 | 113 | 93/132 | 50 | 153 | 2254 | 2884 | 1044 (11.2) | 0 | 113 | 2/1 | 46 | 7/14 |
-| 120 | 3 | 114 | 95/132 | 54 | 184 | 2700 | 3436 | 1286 (13.5) | 114 | 114 | 2/1 | 51 | 8/14 |
+| 20 | 2 | 30 | 25/31 | 63 | 119 | 7 | 24 | 237 (9.5) | 0 | 30 | 1/0 | 0 | 1/5 |
+| 30 | 3 | 48 | 35/47 | 69 | 208 | 75 | 22 | 207 (5.9) | 0 | 48 | 1/0 | 5 | 2/12 |
+| 40 | 3 | 62 | 45/59 | 72 | 260 | 93 | 64 | 585 (13.0) | 43 | 62 | 1/0 | 10 | 2/12 |
+| 50 | 3 | 68 | 56/60 | 76 | 289 | 317 | 118 | 686 (12.2) | 31 | 68 | 1/0 | 15 | 3/14 |
+| 60 | 3 | 87 | 66/132 | 68 | 318 | 281 | 213 | 595 (9.0) | 0 | 87 | 2/1 | 20 | 4/14 |
+| 70 | 3 | 87 | 76/132 | 59 | 391 | 795 | 831 | 853 (11.2) | 0 | 87 | 2/1 | 25 | 4/14 |
+| 80 | 3 | 105 | 84/132 | 50 | 287 | 1152 | 1496 | 899 (10.7) | 0 | 105 | 2/1 | 30 | 5/14 |
+| 90 | 3 | 123 | 90/132 | 52 | 381 | 1257 | 1746 | 1274 (14.2) | 145 | 123 | 2/1 | 35 | 6/14 |
+| 100 | 3 | 125 | 98/132 | 50 | 433 | 1744 | 2258 | 1544 (15.8) | 261 | 125 | 2/1 | 40 | 7/14 |
+| 110 | 3 | 127 | 98/132 | 48 | 417 | 2175 | 2760 | 1183 (12.1) | 4 | 127 | 2/1 | 45 | 7/14 |
+| 120 | 3 | 130 | 104/134 | 53 | 438 | 2480 | 3106 | 1455 (14.0) | 154 | 130 | 2/1 | 50 | 8/14 |
 
 ### Coletas por dia: 25 | Chefe derrotado no dia: 25 | Dias simulados: 120
 
 - O Despertar da Coroa: dia 5
 - Reino Renascido: dia 12
 - Reino da Alta Fantasia: dia 25
-- Desejos realizados: 30 (dia 60: 30); desistiram de esperar: 15
-- Vizinhos no fim: anões +100, Ordem +46, Culto -37; tratados em vigor: 2; fama: justiça +76, generosidade +100, devoção +10
+- Desejos realizados: 40 (dia 60: 31); desistiram de esperar: 13
+- Vizinhos no fim: anões +100, Ordem +38, Culto -8, elfos +36, tribos +99; emissários recebidos: 29; conflitos entre povos: 8; tratados em vigor: 6; fama: justiça +77, generosidade +100, devoção +10
 - Intriga: desvios descobertos 0; ouro ainda sumido 0
-- Mundo vivo: 3 de 3 aldeias de pé no fim; 50 ajudas dadas; no máximo 2 notícias num relatório
-- Guarda Real: 1 esquadra(s) no fim; 268 de ouro de soldo em 120 dias
-- Mercado: 3480 de comida vendida; 1672 de ouro em vendas e 16489 em compras; comida a 0.51 a unidade no dia 60 e 0.47 no fim
+- Mundo vivo: 3 de 3 aldeias de pé no fim; 51 ajudas dadas; no máximo 2 notícias num relatório
+- Guarda Real: 1 esquadra(s) no fim; 264 de ouro de soldo em 120 dias
+- Mercado: 3590 de comida vendida; 1714 de ouro em vendas e 16316 em compras; comida a 0.51 a unidade no dia 60 e 0.47 no fim
 - Alarmes: nenhum
 
 | Dia | Era | Desenv. | Povo | Feliz. | Ouro | Madeira | Pedra | Comida (dias) | Estragou | Obras | Castelo/alas | Exped. | Hordas/saques |
@@ -78,29 +78,29 @@ inverno quase não o afeta; quem tem poucas hortas sente a comida cair (ex.: 1 h
 | 3 | 0 | 6 | 8/15 | 47 | 12 | 73 | 34 | 21 (2.6) | 0 | 6 | 1/0 | 0 | 0/0 |
 | 5 | 1 | 8 | 9/15 | 53 | 10 | 80 | 34 | 49 (5.4) | 0 | 8 | 1/0 | 0 | 0/0 |
 | 10 | 1 | 22 | 17/39 | 56 | 102 | 34 | 28 | 76 (4.5) | 0 | 22 | 1/0 | 0 | 0/0 |
-| 20 | 2 | 36 | 26/67 | 64 | 172 | 52 | 30 | 224 (8.6) | 0 | 36 | 1/0 | 1 | 1/3 |
-| 30 | 3 | 58 | 36/79 | 69 | 214 | 241 | 29 | 310 (8.6) | 0 | 58 | 1/0 | 6 | 2/10 |
-| 40 | 3 | 72 | 46/95 | 71 | 330 | 444 | 58 | 591 (12.8) | 40 | 72 | 1/0 | 11 | 2/10 |
-| 50 | 3 | 78 | 56/96 | 73 | 250 | 641 | 52 | 700 (12.5) | 33 | 78 | 2/1 | 16 | 3/12 |
-| 60 | 3 | 96 | 66/96 | 66 | 354 | 847 | 492 | 861 (13.0) | 62 | 96 | 2/1 | 21 | 4/12 |
-| 70 | 3 | 96 | 76/96 | 60 | 367 | 1556 | 1152 | 1052 (13.8) | 110 | 96 | 2/1 | 26 | 4/12 |
-| 80 | 3 | 97 | 86/96 | 51 | 398 | 2190 | 1775 | 1004 (11.7) | 0 | 97 | 2/1 | 31 | 5/12 |
-| 90 | 3 | 97 | 90/96 | 52 | 412 | 2928 | 2419 | 1159 (12.9) | 69 | 97 | 2/1 | 36 | 6/12 |
-| 100 | 3 | 98 | 92/96 | 53 | 286 | 3634 | 3000 | 1327 (14.4) | 165 | 98 | 2/1 | 41 | 7/12 |
-| 110 | 3 | 98 | 92/96 | 50 | 296 | 4365 | 3676 | 1005 (10.9) | 0 | 98 | 2/1 | 46 | 7/12 |
-| 120 | 3 | 112 | 96/152 | 51 | 178 | 4824 | 4169 | 1255 (13.1) | 84 | 112 | 2/1 | 51 | 8/12 |
+| 20 | 2 | 36 | 26/67 | 64 | 172 | 52 | 30 | 174 (6.7) | 0 | 36 | 1/0 | 1 | 1/3 |
+| 30 | 3 | 68 | 36/79 | 72 | 150 | 204 | 30 | 324 (9.0) | 0 | 68 | 1/0 | 6 | 2/10 |
+| 40 | 3 | 86 | 47/95 | 69 | 187 | 365 | 79 | 731 (15.6) | 124 | 86 | 1/0 | 11 | 2/10 |
+| 50 | 3 | 95 | 58/96 | 77 | 198 | 658 | 64 | 838 (14.4) | 116 | 95 | 1/0 | 16 | 3/12 |
+| 60 | 3 | 96 | 68/96 | 68 | 344 | 1074 | 533 | 872 (12.8) | 54 | 96 | 2/1 | 21 | 4/12 |
+| 70 | 3 | 96 | 78/96 | 59 | 382 | 1746 | 1177 | 1070 (13.7) | 105 | 96 | 2/1 | 26 | 4/12 |
+| 80 | 3 | 96 | 86/96 | 49 | 391 | 2510 | 1917 | 1009 (11.7) | 0 | 96 | 2/1 | 31 | 5/12 |
+| 90 | 3 | 97 | 90/96 | 53 | 323 | 3221 | 2481 | 1164 (12.9) | 72 | 97 | 2/1 | 36 | 6/12 |
+| 100 | 3 | 98 | 92/96 | 53 | 180 | 3920 | 3073 | 1331 (14.5) | 168 | 98 | 2/1 | 41 | 7/12 |
+| 110 | 3 | 118 | 98/168 | 52 | 215 | 4359 | 3289 | 1025 (10.5) | 0 | 118 | 2/1 | 46 | 7/12 |
+| 120 | 3 | 120 | 102/170 | 49 | 449 | 4911 | 3812 | 1310 (12.8) | 58 | 120 | 2/1 | 51 | 8/12 |
 
 ### Coletas por dia: 40 | Chefe derrotado no dia: 15 | Dias simulados: 120
 
 - O Despertar da Coroa: dia 5
 - Reino Renascido: dia 10
 - Reino da Alta Fantasia: dia 16
-- Desejos realizados: 33 (dia 60: 33); desistiram de esperar: 16
-- Vizinhos no fim: anões +96, Ordem +43, Culto -33; tratados em vigor: 2; fama: justiça +76, generosidade +100, devoção +10
+- Desejos realizados: 45 (dia 60: 33); desistiram de esperar: 14
+- Vizinhos no fim: anões +100, Ordem +39, Culto -8, elfos +30, tribos +99; emissários recebidos: 29; conflitos entre povos: 8; tratados em vigor: 6; fama: justiça +78, generosidade +100, devoção +10
 - Intriga: desvios descobertos 0; ouro ainda sumido 0
-- Mundo vivo: 3 de 3 aldeias de pé no fim; 50 ajudas dadas; no máximo 2 notícias num relatório
-- Guarda Real: 1 esquadra(s) no fim; 260 de ouro de soldo em 120 dias
-- Mercado: 4110 de comida vendida; 1973 de ouro em vendas e 16692 em compras; comida a 0.51 a unidade no dia 60 e 0.47 no fim
+- Mundo vivo: 3 de 3 aldeias de pé no fim; 51 ajudas dadas; no máximo 2 notícias num relatório
+- Guarda Real: 1 esquadra(s) no fim; 276 de ouro de soldo em 120 dias
+- Mercado: 3910 de comida vendida; 1866 de ouro em vendas e 16469 em compras; comida a 0.51 a unidade no dia 60 e 0.47 no fim
 - Alarmes: nenhum
 
 | Dia | Era | Desenv. | Povo | Feliz. | Ouro | Madeira | Pedra | Comida (dias) | Estragou | Obras | Castelo/alas | Exped. | Hordas/saques |
@@ -109,30 +109,30 @@ inverno quase não o afeta; quem tem poucas hortas sente a comida cair (ex.: 1 h
 | 2 | 0 | 5 | 8/15 | 45 | 9 | 54 | 30 | 24 (3.0) | 0 | 5 | 1/0 | 0 | 0/0 |
 | 3 | 0 | 6 | 8/15 | 49 | 10 | 85 | 19 | 32 (4.0) | 0 | 6 | 1/0 | 0 | 0/0 |
 | 5 | 1 | 8 | 10/15 | 53 | 30 | 108 | 42 | 47 (4.7) | 0 | 8 | 1/0 | 0 | 0/0 |
-| 10 | 2 | 29 | 18/39 | 55 | 59 | 28 | 6 | 174 (9.7) | 0 | 29 | 1/0 | 0 | 0/0 |
-| 20 | 3 | 48 | 27/67 | 66 | 132 | 130 | 6 | 357 (13.2) | 35 | 48 | 1/0 | 3 | 1/3 |
-| 30 | 3 | 61 | 37/87 | 71 | 108 | 329 | 43 | 366 (9.9) | 0 | 61 | 1/0 | 8 | 2/10 |
-| 40 | 3 | 73 | 48/96 | 71 | 144 | 559 | 50 | 596 (12.4) | 27 | 73 | 1/0 | 13 | 2/10 |
-| 50 | 3 | 81 | 58/96 | 73 | 257 | 854 | 227 | 707 (12.2) | 21 | 81 | 2/1 | 18 | 3/10 |
-| 60 | 3 | 93 | 68/96 | 65 | 290 | 1239 | 697 | 859 (12.6) | 44 | 93 | 2/1 | 23 | 4/10 |
-| 70 | 3 | 93 | 78/96 | 54 | 305 | 2044 | 1386 | 1049 (13.4) | 92 | 93 | 2/1 | 28 | 4/10 |
-| 80 | 3 | 93 | 86/96 | 49 | 336 | 2853 | 2079 | 1000 (11.6) | 0 | 93 | 2/1 | 33 | 5/10 |
-| 90 | 3 | 93 | 90/96 | 52 | 348 | 3641 | 2740 | 1130 (12.6) | 49 | 93 | 2/1 | 38 | 6/10 |
-| 100 | 3 | 93 | 92/96 | 52 | 254 | 4563 | 3418 | 1294 (14.1) | 143 | 93 | 2/1 | 43 | 7/11 |
-| 110 | 3 | 112 | 92/96 | 50 | 211 | 5158 | 3778 | 1072 (11.7) | 0 | 112 | 2/1 | 48 | 7/11 |
-| 120 | 3 | 126 | 96/152 | 51 | 180 | 5771 | 4296 | 1362 (14.2) | 156 | 126 | 2/1 | 53 | 8/12 |
+| 10 | 2 | 28 | 18/39 | 55 | 58 | 43 | 11 | 166 (9.2) | 0 | 28 | 1/0 | 0 | 0/0 |
+| 20 | 3 | 48 | 27/71 | 65 | 132 | 66 | 3 | 340 (12.6) | 24 | 48 | 1/0 | 4 | 1/3 |
+| 30 | 3 | 62 | 37/91 | 71 | 112 | 260 | 14 | 321 (8.7) | 0 | 62 | 1/0 | 9 | 2/10 |
+| 40 | 3 | 72 | 49/96 | 71 | 161 | 510 | 95 | 614 (12.5) | 32 | 72 | 1/0 | 14 | 2/10 |
+| 50 | 3 | 75 | 59/96 | 72 | 275 | 820 | 218 | 721 (12.2) | 22 | 75 | 2/1 | 19 | 3/10 |
+| 60 | 3 | 93 | 69/96 | 64 | 294 | 1157 | 672 | 841 (12.2) | 24 | 93 | 2/1 | 24 | 4/10 |
+| 70 | 3 | 94 | 79/96 | 58 | 348 | 2082 | 1309 | 1057 (13.4) | 88 | 94 | 2/1 | 29 | 4/10 |
+| 80 | 3 | 94 | 87/96 | 49 | 360 | 2885 | 2036 | 1016 (11.7) | 0 | 94 | 2/1 | 34 | 5/10 |
+| 90 | 3 | 95 | 91/96 | 51 | 369 | 3733 | 2649 | 1142 (12.5) | 49 | 95 | 2/1 | 39 | 6/10 |
+| 100 | 3 | 96 | 95/96 | 52 | 389 | 4619 | 3251 | 1320 (13.9) | 136 | 96 | 2/1 | 44 | 7/10 |
+| 110 | 3 | 132 | 99/168 | 51 | 281 | 4868 | 3445 | 1128 (11.4) | 0 | 132 | 2/1 | 49 | 7/10 |
+| 120 | 3 | 134 | 101/168 | 52 | 219 | 5655 | 4005 | 1402 (13.9) | 142 | 134 | 2/1 | 54 | 8/10 |
 
 ### Coletas por dia: 25 | Chefe derrotado no dia: nunca | Dias simulados: 120
 
 - O Despertar da Coroa: dia 5
 - Reino Renascido: dia 12
 - Reino da Alta Fantasia: não alcançado
-- Desejos realizados: 30 (dia 60: 30); desistiram de esperar: 16
-- Vizinhos no fim: anões +100, Ordem +46, Culto -37; tratados em vigor: 2; fama: justiça +76, generosidade +100, devoção +10
+- Desejos realizados: 40 (dia 60: 32); desistiram de esperar: 11
+- Vizinhos no fim: anões +100, Ordem +38, Culto -8, elfos +36, tribos +99; emissários recebidos: 29; conflitos entre povos: 8; tratados em vigor: 6; fama: justiça +77, generosidade +100, devoção +10
 - Intriga: desvios descobertos 0; ouro ainda sumido 0
-- Mundo vivo: 3 de 3 aldeias de pé no fim; 50 ajudas dadas; no máximo 2 notícias num relatório
-- Guarda Real: 1 esquadra(s) no fim; 268 de ouro de soldo em 120 dias
-- Mercado: 3480 de comida vendida; 1677 de ouro em vendas e 16183 em compras; comida a 0.51 a unidade no dia 60 e 0.47 no fim
+- Mundo vivo: 3 de 3 aldeias de pé no fim; 51 ajudas dadas; no máximo 2 notícias num relatório
+- Guarda Real: 1 esquadra(s) no fim; 264 de ouro de soldo em 120 dias
+- Mercado: 3590 de comida vendida; 1726 de ouro em vendas e 16377 em compras; comida a 0.51 a unidade no dia 60 e 0.47 no fim
 - Alarmes: nenhum
 
 | Dia | Era | Desenv. | Povo | Feliz. | Ouro | Madeira | Pedra | Comida (dias) | Estragou | Obras | Castelo/alas | Exped. | Hordas/saques |
@@ -142,14 +142,14 @@ inverno quase não o afeta; quem tem poucas hortas sente a comida cair (ex.: 1 h
 | 3 | 0 | 6 | 8/15 | 47 | 12 | 73 | 34 | 21 (2.6) | 0 | 6 | 1/0 | 0 | 0/0 |
 | 5 | 1 | 8 | 9/15 | 53 | 10 | 80 | 34 | 49 (5.4) | 0 | 8 | 1/0 | 0 | 0/0 |
 | 10 | 1 | 22 | 17/39 | 56 | 102 | 34 | 28 | 76 (4.5) | 0 | 22 | 1/0 | 0 | 0/0 |
-| 20 | 2 | 36 | 26/67 | 64 | 172 | 52 | 30 | 224 (8.6) | 0 | 36 | 1/0 | 1 | 1/3 |
-| 30 | 2 | 58 | 36/87 | 68 | 215 | 236 | 24 | 312 (8.7) | 0 | 58 | 1/0 | 6 | 2/10 |
-| 40 | 2 | 73 | 46/96 | 70 | 170 | 379 | 28 | 591 (12.8) | 40 | 73 | 1/0 | 11 | 2/10 |
-| 50 | 2 | 77 | 56/96 | 73 | 242 | 641 | 107 | 700 (12.5) | 33 | 77 | 2/1 | 16 | 3/12 |
-| 60 | 2 | 95 | 66/96 | 65 | 335 | 901 | 523 | 861 (13.0) | 62 | 95 | 2/1 | 21 | 4/12 |
-| 70 | 2 | 95 | 76/96 | 56 | 348 | 1583 | 1177 | 1052 (13.8) | 110 | 95 | 2/1 | 26 | 4/12 |
-| 80 | 2 | 95 | 84/96 | 50 | 361 | 2282 | 1868 | 1004 (12.0) | 0 | 95 | 2/1 | 31 | 5/12 |
-| 90 | 2 | 96 | 90/96 | 51 | 423 | 2949 | 2420 | 1156 (12.8) | 67 | 96 | 2/1 | 36 | 6/12 |
-| 100 | 2 | 97 | 92/96 | 52 | 288 | 3658 | 3006 | 1325 (14.4) | 164 | 97 | 2/1 | 41 | 7/12 |
-| 110 | 2 | 98 | 94/96 | 52 | 281 | 4395 | 3580 | 1005 (10.7) | 0 | 98 | 2/1 | 46 | 7/12 |
-| 120 | 2 | 116 | 94/168 | 50 | 295 | 4758 | 3939 | 1251 (13.3) | 82 | 116 | 2/1 | 51 | 8/12 |
+| 20 | 2 | 36 | 26/67 | 64 | 172 | 52 | 30 | 174 (6.7) | 0 | 36 | 1/0 | 1 | 1/3 |
+| 30 | 2 | 68 | 36/83 | 71 | 207 | 225 | 26 | 328 (9.1) | 0 | 68 | 1/0 | 6 | 2/10 |
+| 40 | 2 | 86 | 46/95 | 70 | 251 | 280 | 44 | 723 (15.7) | 128 | 86 | 1/0 | 11 | 2/10 |
+| 50 | 2 | 94 | 57/96 | 76 | 311 | 583 | 149 | 827 (14.5) | 117 | 94 | 1/0 | 16 | 3/14 |
+| 60 | 2 | 95 | 67/96 | 68 | 307 | 948 | 555 | 863 (12.9) | 55 | 95 | 2/1 | 21 | 4/14 |
+| 70 | 2 | 95 | 77/96 | 59 | 391 | 1686 | 1199 | 1060 (13.8) | 106 | 95 | 2/1 | 26 | 4/14 |
+| 80 | 2 | 96 | 85/96 | 50 | 392 | 2378 | 1867 | 1000 (11.8) | 0 | 96 | 2/1 | 31 | 5/14 |
+| 90 | 2 | 98 | 93/96 | 53 | 406 | 3109 | 2362 | 1180 (12.7) | 59 | 98 | 2/1 | 36 | 6/14 |
+| 100 | 2 | 118 | 99/170 | 54 | 339 | 3436 | 2562 | 1402 (14.2) | 158 | 118 | 2/1 | 41 | 7/14 |
+| 110 | 2 | 134 | 103/170 | 51 | 285 | 3937 | 3055 | 1174 (11.4) | 0 | 134 | 2/1 | 46 | 7/14 |
+| 120 | 2 | 135 | 105/170 | 52 | 363 | 4559 | 3648 | 1447 (13.8) | 141 | 135 | 2/1 | 51 | 8/14 |

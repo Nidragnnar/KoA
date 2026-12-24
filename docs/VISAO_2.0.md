@@ -208,16 +208,22 @@ O pós-jogo ganhou um fim (`Data/Kingdom/dinastia.json`). Com três chamados cum
 - **Seguir reinando**: nada se perde. Ainda há chamados, menos a caçada, porque não há mais brasa.
 - **Fundar uma nova dinastia**: um reino novo, das cinzas. Quem volta leva o nome e os traços de um antepassado, o brasão e uma relíquia, que vale desde o primeiro dia e não ocupa lugar na guilda. A maldição vai junto se não foi purificada.
 - A dinastia anterior continua salva. Se a nova ocupar um espaço já usado, uma cópia vai para `Saves/Arquivo`.
+### Os povos em conflito (feito, versão 1.39)
+Dois povos novos e uma diplomacia que acontece no mapa (`Data/Kingdom/diplomacia.json`). Tudo depende da estrada leste limpa.
+- **Elfos do Bosque Branco** e **tribos do norte**: relação, dois tratados, duas missões e um casamento cada, como os outros três. Só aparecem com a estrada limpa.
+- **Conflitos**: um de cada vez, entre dois povos, por seis noites. A balança anda sozinha e com o que Valdren faz: mandar suprimentos, mandar uma esquadra lutar por um lado ou mediar a paz. Quem perde se lembra de quem ajudou o outro, e a aldeia dele empobrece.
+- **Presentes**: ouro e comida por relação, uma vez por semana para cada povo.
+- **Emissários**: a cada quatro dias alguém vem à praça se apresentar, pedir ajuda, oferecer um tratado, trazer um presente ou ameaçar. Quem não é recebido vai embora sentido.
+- Falta: visitar a terra de cada povo a pé (1.40).
 ### Depois do plano da auditoria (para decidir mais tarde)
-- Todos os itens da auditoria estão feitos. A arte própria do que usava sprites emprestados ficou pronta (criaturas novas na 1.19; pântano, torre e Coroa Eterna na 1.20). Próximos passos naturais: mais facções (elfos, tribos do norte). Escoltar e guardar com a Guarda a partir do mapa ficou pronto na 1.34.
+- Todos os itens da auditoria estão feitos. A arte própria do que usava sprites emprestados ficou pronta (criaturas novas na 1.19; pântano, torre e Coroa Eterna na 1.20). As facções novas (elfos e tribos do norte) vieram na 1.39. Escoltar e guardar com a Guarda a partir do mapa ficou pronto na 1.34.
 ### Depois da 2.0 (para decidir mais tarde)
 - Linhagem: casamento, herdeiros, envelhecimento e sucessão.
-- Mais facções e diplomacia (elfos, tribos do norte) e conflitos entre elas no mapa.
 - Quinta era (Coroa Eterna) como estado pós-história.
 - Moradores que ganham fama e títulos próprios.
 
 ## Notas técnicas
 
-- Cada fase que mudar o que é salvo sobe a versão do save (5, 6...), sempre com migração dos saves antigos e teste com cópia de save real. A fase 11 levou o save para a v6 (`regions.json`) a 12 para a v7 (`council.json`) a 13 para a v8 (`defense.json`), a 14 para a v9 (`guild.json`), a 15 para a v10 (`life.json`), a 16 para a v11 (`castle.json`), a 17 para a v12 (a semente do sorteio no `metadata.json`) a 18 para a v13 (`people.json`) a 19 para a v14 (`factions.json`) a 20 para a v15 (`market.json`) a 21 para a v16 (`family.json`) o mundo vivo para a v17 (`villages.json`) a Guarda Real para a v18 (`guard.json`) o chamado do reinado para a v19 (`calling.json`) o destino dos irmãos para a v20 e a dinastia para a v21 (campos novos no `family.json`).
+- Cada fase que mudar o que é salvo sobe a versão do save (5, 6...), sempre com migração dos saves antigos e teste com cópia de save real. A fase 11 levou o save para a v6 (`regions.json`) a 12 para a v7 (`council.json`) a 13 para a v8 (`defense.json`), a 14 para a v9 (`guild.json`), a 15 para a v10 (`life.json`), a 16 para a v11 (`castle.json`), a 17 para a v12 (a semente do sorteio no `metadata.json`) a 18 para a v13 (`people.json`) a 19 para a v14 (`factions.json`) a 20 para a v15 (`market.json`) a 21 para a v16 (`family.json`) o mundo vivo para a v17 (`villages.json`) a Guarda Real para a v18 (`guard.json`) o chamado do reinado para a v19 (`calling.json`) o destino dos irmãos para a v20 e a dinastia para a v21 (campos novos no `family.json`) e a diplomacia para a v22 (`factions.json`).
 - Conteúdo (crônicas, títulos, eventos, cargos, estações) em JSON dentro de `Data/`, como missões e diálogos hoje.
 - O roteiro ponta a ponta ganha etapas a cada fase; a arte nova vem do NidraIA em sessão separada.

@@ -1,7 +1,7 @@
 ﻿# Importa as ilustrações da interface geradas no Higgsfield (1.31): cenas, telas cheias, retratos, ícones e o brasão
 # Uso: .\ferramentas\importar_cenas.ps1 -Origem <pasta das pranchas>
 # O que há em cada prancha está em arte_fonte\cenas.json
-param([Parameter(Mandatory)][string]$Origem)
+param([Parameter(Mandatory)][string]$Origem, [string]$So = "")  # -So retratos_f: só essa prancha de retratos
 $ErrorActionPreference = "Stop"
 $inicio = Get-Date
 $raiz = Split-Path $PSScriptRoot
@@ -11,6 +11,7 @@ if (-not ("Cenas" -as [type])) { Add-Type -Path "$PSScriptRoot\Cenas.cs" -Refere
 $l = [IO.File]::ReadAllText("$raiz\arte_fonte\cenas.json") | ConvertFrom-Json
 function Destinos($nomes, $pasta) { [string[]]@($nomes | ForEach-Object { if ($_ -eq "-") { "-" } else { "$pasta\$_.png" } }) }
 
+if (-not $So) {
 foreach ($t in $l.telas) {
     [Cenas]::Redimensionar("$Origem\$($t.arquivo).png", "$ui\telas\$($t.nome).png", 1280, 720)
     if ($t.nome -like "era_*") { [Cenas]::Redimensionar("$Origem\$($t.arquivo).png", "$ui\cenas\$($t.nome).png", 480, 270) }
@@ -20,10 +21,20 @@ foreach ($g in $l.cenas) {
     if ($g.mini) { [void][Cenas]::Grade("$Origem\$($g.arquivo).png", 2, 2, (Destinos $g.nomes "$ui\cenas\mini"), 128, 72, 3) }
     "$($g.arquivo): $m"
 }
+}
 foreach ($g in $l.retratos) {
-    $m = [Cenas]::Grade("$Origem\$($g.arquivo).png", 4, 3, (Destinos $g.nomes "$ui\retratos"), 136, 136, 3)
-    [void][Cenas]::Grade("$Origem\$($g.arquivo).png", 4, 3, (Destinos $g.nomes "$ui\retratos\mini"), 72, 72, 3)
+    if ($So -and $g.arquivo -ne $So) { continue }
+    $gc = if ($g.colunas) { $g.colunas } else { 4 }; $gl = if ($g.linhas) { $g.linhas } else { 3 }; $alinha = if ($g.topo) { 0 } else { 0.5 }
+    $m = [Cenas]::Grade("$Origem\$($g.arquivo).png", $gc, $gl, (Destinos $g.nomes "$ui\retratos"), 136, 136, 3, $alinha)
+    [void][Cenas]::Grade("$Origem\$($g.arquivo).png", $gc, $gl, (Destinos $g.nomes "$ui\retratos\mini"), 72, 72, 3, $alinha)
     "$($g.arquivo): $m"
+}
+if ($So) {
+    Get-ChildItem "$ui\retratos" -Recurse -Filter *.png | Where-Object { $_.LastWriteTime -gt $inicio } | ForEach-Object { [Cenas]::Compactar($_.FullName) }
+    return
+}
+foreach ($a in $l.adaptados) {  # 1.39: os emissários feitos a partir de retratos que já existem
+    foreach ($s in "", "mini\") { [Cenas]::Adaptar("$ui\retratos\$s$($a.de).png", "$ui\retratos\$s$($a.nome).png", [bool]$a.barba, $a.cor[0], $a.cor[1], $a.cor[2]); [Cenas]::Compactar("$ui\retratos\$s$($a.nome).png") }
 }
 foreach ($n in $l.minis_de) { New-Item -ItemType Directory -Force "$ui\retratos\mini" | Out-Null; [Cenas]::Redimensionar("$ui\retratos\$n.png", "$ui\retratos\mini\$n.png", 72, 72) }
 foreach ($g in $l.icones) { [Cenas]::Icones("$Origem\$($g.arquivo).png", $g.colunas, $g.linhas, (Destinos $g.nomes "$ui\itens"), $g.lado, $false) }

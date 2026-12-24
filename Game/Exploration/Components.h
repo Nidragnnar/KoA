@@ -51,6 +51,12 @@ struct ConstrucaoRef {
 };
 
 // Identidade estável para o salvamento ("arvore_12_5")
+// 1.39: o emissário de um povo vizinho, de visita à praça
+struct Emissario {
+    std::string povo;
+    bool saindo = false;
+};
+
 struct IdMundo {
     std::string id;
 };

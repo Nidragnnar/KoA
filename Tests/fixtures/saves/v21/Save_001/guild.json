@@ -1,0 +1,35 @@
+{
+  "aventureiros": {},
+  "expedicao": {
+    "destino": "",
+    "grupo": [],
+    "partida": 0,
+    "volta": 0
+  },
+  "reliquias": [
+    {
+      "conhecida": false,
+      "exposta": false,
+      "id": "lamina_hadrian",
+      "purificada": false
+    },
+    {
+      "conhecida": false,
+      "exposta": false,
+      "id": "calice_colheita",
+      "purificada": false
+    },
+    {
+      "conhecida": false,
+      "exposta": false,
+      "id": "moeda_rei",
+      "purificada": false
+    },
+    {
+      "conhecida": false,
+      "exposta": false,
+      "id": "coroa_ferro",
+      "purificada": false
+    }
+  ]
+}

@@ -29,7 +29,13 @@
   "retratos": [
     { "arquivo": "retratos_c", "nomes": ["lider_anoes", "lider_ordem", "lider_culto", "conjuge_anoes", "conjuge_ordem", "conjuge_culto", "kael", "ysolde", "tomas", "garrick", "lira", "dunstan"] },
     { "arquivo": "retratos_d", "nomes": ["lanceiros", "arqueiros", "cavaleiros", "nobre", "varek", "sacerdotisa_cinzas", "cavaleiro_caido", "golem_cinzas", "menino", "menina", "principe", "heroina"] },
-    { "arquivo": "retratos_e", "nomes": ["faminto", "bardo", "desertor", "mercenarios_floresta", "mercenarios_minas", "curandeira", "vau_cinzento", "pedra_alta", "ermo_velas", "bandido", "rei_velho", "rainha_velha"] }
+    { "arquivo": "retratos_e", "nomes": ["faminto", "bardo", "desertor", "mercenarios_floresta", "mercenarios_minas", "curandeira", "vau_cinzento", "pedra_alta", "ermo_velas", "bandido", "rei_velho", "rainha_velha"] },
+    { "arquivo": "retratos_f", "colunas": 3, "linhas": 2, "topo": true, "nomes": ["lider_elfos", "conjuge_elfos", "emissario_elfos", "lider_tribos", "conjuge_tribos", "emissario_tribos"] }
+  ],
+  "adaptados": [
+    { "nome": "emissario_anoes", "de": "mercenarios_minas", "barba": true, "cor": [1.0, 1.0, 1.0] },
+    { "nome": "emissario_ordem", "de": "conjuge_ordem", "cor": [0.96, 1.0, 1.1] },
+    { "nome": "emissario_culto", "de": "lider_culto", "cor": [1.06, 1.0, 0.9] }
   ],
   "minis_de": ["bram", "corvin", "edda", "heroi", "maelis", "oswin", "tilda"],
   "icones": [

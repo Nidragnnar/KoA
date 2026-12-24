@@ -10,7 +10,7 @@
   "chance_viajante": 0.25,
   "avanco": { "pressao": 1.5, "aldeia": 3 },
   "vizinhanca": { "floresta": ["minas", "pantano"], "minas": ["floresta"], "pantano": ["floresta"] },
-  "_mapa": "O mapa das Terras (versão 1.34), em unidades de tela (344 x 194). lugares: na ordem de A/D, de oeste para leste; 'marco:' só aparece desenhado. rotas: o caminho da caravana de cada aldeia até Valdren. O fundo (Assets/UI/cenas/mapa_terras.png) sai daqui com ferramentas\\mapa_terras.ps1: mudou um lugar ou uma rota, rode de novo.",
+  "_mapa": "O mapa das Terras (versão 1.34), em unidades de tela (344 x 194). lugares: na ordem de A/D, de oeste para leste; 'marco:' só aparece desenhado; 'povo:' é a terra de um vizinho (1.39). rotas: o caminho da caravana de cada aldeia até Valdren. O fundo (Assets/UI/cenas/mapa_terras.png) sai daqui com ferramentas\\mapa_terras.ps1: mudou um lugar ou uma rota, rode de novo.",
   "mapa": {
     "lugares": [
       { "id": "valdren", "pos": [58, 92] },
@@ -21,7 +21,12 @@
       { "id": "regiao:minas", "pos": [252, 146] },
       { "id": "aldeia:pedra_alta", "pos": [304, 108] },
       { "id": "marco:cripta", "pos": [304, 42] },
-      { "id": "marco:torre", "pos": [200, 170] }
+      { "id": "marco:torre", "pos": [200, 170] },
+      { "id": "povo:elfos", "pos": [36, 30] },
+      { "id": "povo:ordem", "pos": [32, 146] },
+      { "id": "povo:tribos", "pos": [178, 28] },
+      { "id": "povo:culto", "pos": [270, 80] },
+      { "id": "povo:anoes", "pos": [314, 156] }
     ],
     "rotas": {
       "vau_cinzento": [[126, 44], [112, 66], [88, 82], [58, 92]],

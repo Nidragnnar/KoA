@@ -32,7 +32,9 @@
     { "npc": "tilda", "traco": "frugal" },
     { "faccao": "anoes", "nome": "Hilda Barba-de-Ferro", "feminino": true, "traco": "forte", "dote": { "pedra": 120, "ouro": 60 } },
     { "faccao": "ordem", "nome": "Arin Vauren", "traco": "sabio", "dote": { "cristal": 8, "ouro": 40 } },
-    { "faccao": "culto", "nome": "Sera, a Cinzenta", "feminino": true, "traco": "astuto", "dote": { "ouro": 150 } }
+    { "faccao": "culto", "nome": "Sera, a Cinzenta", "feminino": true, "traco": "astuto", "dote": { "ouro": 150 } },
+    { "faccao": "elfos", "nome": "Caelion Folha-Clara", "traco": "sabio", "dote": { "madeira": 120, "cristal": 4 } },
+    { "faccao": "tribos", "nome": "Astrid Olhos-de-Neve", "feminino": true, "traco": "valente", "dote": { "comida": 120, "ouro": 40 } }
   ],
   "tutores": { "marechal": "valente", "tesoureiro": "astuto", "intendente": "frugal", "obras": "sabio" },
   "_irmaos": "1.37. O destino de quem não herda a coroa: cada irmão adulto de quem reina recebe um (aldeia, esquadra, casamento com um povo vizinho ou guilda). 'vocacoes' diz que traços fazem melhor cada um. Sem destino, a mágoa cresce 'magoa_noite' por noite (com um, cai 'alivio_noite'); quem foi pulado sendo mais velho já começa com 'magoa_preterido' a mais. Quem chega à sucessão seguinte com 'magoa_disputa' ou mais contesta a coroa: dar terras (custo), levar ao conselho (lealdade média + felicidade x peso_do_povo contra a mágoa) ou mandar embora. Cada noite sem resposta custa 'adiar_felicidade'.",
@@ -49,10 +51,10 @@
     }
   },
   "reacoes_traco": [
-    { "traco": "valente", "anoes": 8 },
+    { "traco": "valente", "anoes": 8, "tribos": 6 },
     { "traco": "forte", "anoes": 5 },
     { "traco": "devoto", "ordem": 8, "culto": -8 },
-    { "traco": "sabio", "ordem": 6 },
+    { "traco": "sabio", "ordem": 6, "elfos": 6 },
     { "traco": "astuto", "culto": 5 },
     { "traco": "impetuoso", "culto": 4, "ordem": -4 }
   ]

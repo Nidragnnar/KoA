@@ -4,7 +4,7 @@ captura: 01b_novo_jogo_espacos
 [OK] mapa e dados carregados
 captura: 02_vilarejo_inicio
 captura: 03_andando
-[OK] herói andou 67 px para a direita
+[OK] herói andou 68 px para a direita
 [OK] achou uma árvore acessível
 captura: 04_cortando
 [OK] árvore virou toco após 3 golpes
@@ -203,7 +203,7 @@ captura: 10_carregado
 [OK] casa continua no nível 2 após carregar
 [OK] 9 árvores/rochas esgotadas restauradas
 [OK] dia restaurado do save (dia 2)
-[OK] andou pelo píer até a água (y = 36)
+[OK] andou pelo píer até a água (y = 37)
 captura: 10b_pier
 captura: 11_morador_andando
 [OK] Bram anda sozinho na troca de rotina (49 px)
@@ -437,7 +437,7 @@ captura: 88_mensagens
 [OK] 41 pessoas com nome; 16 andando pela vila, cada uma com a sua ficha
 [OK] hoje chove (a horta foi regada pela chuva)
 captura: 89_chuva
-[OK] 120 quadros por segundo com 46 pessoas e chuva
+medida (janela fora da tela, sem meta): 33 quadros por segundo com 46 pessoas e chuva
 [OK] a figura segue o nome: 11 mulheres entre 16 na rua
 [OK] E perto de uma aldeã abre a ficha dela
 captura: 90_ficha
@@ -592,6 +592,23 @@ captura: 129_disputa
 [OK] Esc deixa para depois, e a família lembra
 captura: 130_familia_disputa
 [OK] dar terras encerra a disputa
+[OK] o emissário dos elfos espera na praça (1.39)
+captura: 142_emissario_na_praca
+[OK] E abre a audiência e o relógio para
+captura: 143_audiencia
+[OK] o banquete agrada os elfos
+captura: 144_audiencia_resposta
+[OK] E fecha a audiência
+[OK] os vizinhos mostram os cinco povos, e D anda entre eles
+captura: 145_vizinhos_elfos
+[OK] o clique escolhe a terra dos elfos no mapa
+captura: 146_mapa_conflito
+[OK] a esquadra parte para lutar ao lado dos elfos
+[OK] o presente parte pelo mapa
+captura: 147_mapa_guerra
+[OK] a noite de luta pende para os elfos (32)
+captura: 148_manha_do_conflito
+captura: 149_familia_povos
 [OK] com três chamados o eco se cala e o livro da família se abre (1.38)
 captura: 131_livro_capa
 captura: 132_livro_fundador

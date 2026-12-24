@@ -28,7 +28,7 @@ struct Enfeite;  // 1.26: Game/Exploration/Components.h
 enum Terreno : uint16_t { T_GRAMA = 0, T_TERRA, T_LAMA, T_AGUA, T_CALCADA, T_MURO, T_QTD };
 
 // Usar: altar e entulho (fase 11); Decidir: chefe rendido
-enum class TipoInteracao { Nenhuma, Cortar, Quebrar, Saquear, Construcao, Conversar, Ler, Usar, Decidir, Pescar, Habitante };
+enum class TipoInteracao { Nenhuma, Cortar, Quebrar, Saquear, Construcao, Conversar, Ler, Usar, Decidir, Pescar, Habitante, Receber };
 
 // Uma conversa pronta para a caixa de diálogo
 struct Conversa {
@@ -39,6 +39,18 @@ struct Conversa {
     std::string missao;  // missão oferecida nesta conversa ("" = nenhuma)
     bool loja = false;   // ao fim da conversa abre a banca (mercador)
     std::string presente;  // fase 15: o que o herdeiro pode dar agora com F ("" = nada)
+};
+
+// 1.39: o que o emissário na praça diz e o que se pode responder
+struct OpcaoAudiencia {
+    std::string id, nome, efeito, falta, resposta;  // falta: "" = pode
+    Custo custo;
+};
+
+struct Audiencia {
+    std::string povo, nome, retrato, texto;  // povo "" = não há ninguém
+    bool respondida = false;
+    std::vector<OpcaoAudiencia> opcoes;
 };
 
 struct AlvoInteracao {
@@ -79,7 +91,9 @@ struct EventoJogo {
         // 1.19
         Cambaleou, ChefePrepara, GolpeChefe,
         // 1.31: uma ilustração no canto por alguns segundos (alvo = cena, texto = título, recurso = legenda)
-        Cartao
+        Cartao,
+        // 1.39: o emissário na praça
+        AbrirAudiencia
     };
     Tipo tipo;
     glm::vec2 pos{0.0f};
@@ -447,6 +461,24 @@ public:
     float apoioDoConselho() const;
     std::vector<OpcaoDisputa> opcoesDaDisputa() const;
     bool resolverDisputa(const std::string& opcao);
+    // 1.39: a diplomacia (WorldDiplomacia.cpp): presentes, os conflitos entre os povos e o emissário na praça
+    EstadoDiplomacia diplomacia;
+    bool povoConhecido(const std::string& povo) const;  // elfos e tribos só aparecem com a estrada limpa
+    std::vector<const FaccaoDef*> povosConhecidos() const;
+    const ConflitoDef* conflitoAtual() const;
+    std::string rivalNoConflito(const std::string& povo) const;  // "" = não está em guerra
+    float vantagemDe(const std::string& povo) const;             // 0 a 1; 0,5 = empate
+    ResultadoLuta lutaDoConflito(float forca) const;
+    std::string podeAgirNoPovo(const std::string& acao, const std::string& povo) const;  // "presente", "suprimentos" ou "mediar"; "" = pode
+    bool agirNoPovo(const std::string& acao, const std::string& povo);
+    void noiteDosConflitos(std::vector<Noticia>& noticias);
+    const TratadoDef* tratadoOferecido(const std::string& povo) const;
+    const MotivoVisita* motivoDaVisita(const std::string& povo) const;
+    void manhaDaVisita(std::vector<std::string>& notas);
+    bool visitaHoje() const;
+    Audiencia audiencia() const;
+    std::string responderAudiencia(const std::string& opcao);  // o que o emissário responde ("" = não deu)
+    void sincronizarEmissario();
     // Mundo vivo (1.14): aldeias vizinhas, caravanas, viajantes e a terra tomada que avança, longe do herdeiro
     EstadoMundo mundoVivo;
     void iniciarMundoVivo();
@@ -480,16 +512,17 @@ public:
     bool dispensarEsquadra(int esquadra);
     bool regiaoGuardada(const std::string& regiao) const;
     bool aldeiaProtegida(const std::string& aldeia) const;
-    // 1.34: as ordens pelo mapa das Terras. Lugar: "valdren", "regiao:<id>" ou "aldeia:<id>"
+    // 1.34: as ordens pelo mapa das Terras. Lugar: "valdren", "regiao:<id>", "aldeia:<id>" ou "povo:<id>"
     struct OrdemMapa {
         int pedido = -1;    // índice em mundoVivo.pedidos, ou...
         int esquadra = 0;   // ...a esquadra que vai para o posto
         std::string posto;
         bool aqui = false;  // já está nesse posto: a ordem chama de volta para a reserva
+        std::string acao{};  // 1.39: "presente", "suprimentos" ou "mediar" (num lugar "povo:<id>")
     };
     std::vector<std::string> lugaresDoMapa() const;  // os que o herdeiro conhece, na ordem do mapa
     std::vector<OrdemMapa> ordensEm(const std::string& lugar) const;
-    bool cumprirOrdem(const OrdemMapa& o);
+    bool cumprirOrdem(const OrdemMapa& o, const std::string& lugar = "");
     ResultadoLuta previsaoNoPosto(const Esquadra& e, const std::string& posto) const;  // a conta da luta, se houver uma
     bool pedidoDeSocorro(const PedidoAberto& p) const;  // criaturas ou bandidos: a Guarda resolve sem ouro
     void noiteDaGuarda(std::vector<Noticia>& noticias);
@@ -581,6 +614,11 @@ private:
     void atualizarProjeteis(float dt);  // 1.16
     void atualizarBrasas(float dt);     // 1.16
     void atualizarQuedas(float dt);     // 1.32
+    // 1.39
+    void atualizarEmissario(float dt);
+    void apoiarNoConflito(const std::string& povo, float ganho, float magoa);
+    void enviarSuprimentos(const std::string& povo);
+    void fecharConflito(const std::string& como);
     void ferirHeroi(int dano, glm::vec2 de);
     void verificarSaidas();
     void atualizarMissoes();

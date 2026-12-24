@@ -66,6 +66,7 @@ std::vector<std::string> World::postosPossiveis() const {
     if (mundoVivoAtivo())
         for (const AldeiaDef& a : dados().mundo.aldeias)
             if (const auto it = mundoVivo.aldeias.find(a.id); it != mundoVivo.aldeias.end() && !it->second.sumiu) v.push_back("aldeia:" + a.id), v.push_back("escolta:" + a.id);
+    if (const ConflitoDef* c = conflitoAtual()) v.push_back("guerra:" + c->a), v.push_back("guerra:" + c->b);  // 1.39
     return v;
 }
 
@@ -77,6 +78,8 @@ std::string World::nomePosto(const std::string& posto) const {
         if (const AldeiaDef* a = dados().mundo.aldeia(posto.substr(7))) return "protegendo " + a->nome;
     if (posto.starts_with("escolta:"))
         if (const AldeiaDef* a = dados().mundo.aldeia(posto.substr(8))) return "escoltando a caravana de " + a->nome;
+    if (posto.starts_with("guerra:"))
+        if (const FaccaoDef* f = dados().faccoes.faccao(posto.substr(7))) return "lutando ao lado " + f->de();
     return posto;
 }
 
@@ -106,6 +109,7 @@ std::vector<std::string> World::lugaresDoMapa() const {
         if (l.id.starts_with("marco:")) continue;
         if (l.id.starts_with("regiao:") && (!visitadas.contains(l.id.substr(7)) || std::ranges::find(vivas, l.id.substr(7)) == vivas.end())) continue;
         if (l.id.starts_with("aldeia:") && !mundoVivoAtivo()) continue;
+        if (l.id.starts_with("povo:") && (!mundoVivoAtivo() || !povoConhecido(l.id.substr(5)))) continue;
         v.push_back(l.id);
     }
     return v;
@@ -118,7 +122,13 @@ std::vector<World::OrdemMapa> World::ordensEm(const std::string& lugar) const {
     if (lugar == "valdren" || !aldeia.empty())
         for (int k = 0; k < static_cast<int>(mundoVivo.pedidos.size()); ++k)
             if (mundoVivo.pedidos[k].aldeia == aldeia) v.push_back({.pedido = k});
-    const std::vector<std::string> aqui = lugar == "valdren" ? std::vector<std::string>{"reserva", "escolta"}
+    const std::string povoId = lugar.starts_with("povo:") ? lugar.substr(5) : "";  // 1.39
+    if (!povoId.empty()) {
+        v.push_back({.acao = "presente"});
+        if (!rivalNoConflito(povoId).empty()) v.push_back({.acao = "suprimentos"}), v.push_back({.acao = "mediar"});
+    }
+    const std::vector<std::string> aqui = !povoId.empty() ? std::vector<std::string>{"guerra:" + povoId}
+                                          : lugar == "valdren" ? std::vector<std::string>{"reserva", "escolta"}
                                           : !aldeia.empty()  ? std::vector<std::string>{lugar, "escolta:" + aldeia}
                                                              : std::vector<std::string>{lugar};
     const auto postos = postosPossiveis();
@@ -128,7 +138,8 @@ std::vector<World::OrdemMapa> World::ordensEm(const std::string& lugar) const {
     return v;
 }
 
-bool World::cumprirOrdem(const OrdemMapa& o) {
+bool World::cumprirOrdem(const OrdemMapa& o, const std::string& lugar) {
+    if (!o.acao.empty()) return lugar.starts_with("povo:") && agirNoPovo(o.acao, lugar.substr(5));
     if (o.pedido >= 0) return atenderPedido(o.pedido);
     const Esquadra* e = esquadra(o.esquadra);
     if (!e) return false;
@@ -147,6 +158,7 @@ ResultadoLuta World::previsaoNoPosto(const Esquadra& e, const std::string& posto
     la.posto = posto;
     const size_t i = posto.find(':');
     const std::string id = i == std::string::npos ? "" : posto.substr(i + 1);
+    if (posto.starts_with("guerra:")) return lutaDoConflito(forcaDaEsquadra(la));
     float corrupcao = 0.0f;
     if (posto.starts_with("regiao:")) {
         if (const auto it = estadoRegioes.find(id); it != estadoRegioes.end()) corrupcao = it->second.corrupcao;

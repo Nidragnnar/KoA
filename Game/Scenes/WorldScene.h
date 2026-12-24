@@ -27,7 +27,8 @@ enum class Painel {
     Guarda,   // 1.15
     Chamado,  // 1.36
     Irmao, Disputa,  // 1.37
-    Dinastia, Heranca  // 1.38
+    Dinastia, Heranca,  // 1.38
+    Audiencia           // 1.39: o emissário na praça
 };
 
 // O vilarejo jogável
@@ -80,6 +81,7 @@ public:
     // Fase 11
     bool painelRegioesAberto() const { return aberto(Painel::Regioes); }
     const std::string& lugarNoMapa() const { return lugarTerras_; }
+    const std::string& povoNosVizinhos() const { return povoVizinhos_; }  // 1.39
     const std::string& escolhaAberta() const { return escolha_; }
     // Fase 12
     bool conselhoAberto() const { return aberto(Painel::Conselho); }
@@ -104,6 +106,7 @@ private:
     void fundarDinastia(const std::string& slot);
     void entradaConselho();
     void entradaDecisao();
+    void entradaAudiencia();  // 1.39
     void entradaGuilda();
     void entradaCozinha();
     void entradaAlas();
@@ -171,6 +174,10 @@ private:
     int fichaId_ = 0, selPovo_ = 0, rolagemPovo_ = 0;
     float proximoRaio_ = 4.0f;
     int selVizinhos_ = 0;  // fase 19
+    std::string povoVizinhos_ = "anoes";  // 1.39: o povo aberto no painel
+    Audiencia audiencia_;                 // montada ao falar com o emissário
+    std::string respostaAudiencia_;       // o que ele respondeu ("" = ainda espera)
+    int selAudiencia_ = 0;
     bool mercadoCorvin_ = false;  // fase 20: o painel do mercado aberto na banca do Corvin (só vende e encomenda)
     int abaMercado_ = 0, selMercado_ = 0, rolagemMercado_ = 0;
     int abaLivro_ = 0;  // a última aba do Livro aberta

@@ -1,0 +1,179 @@
+{
+  "anos_saltados": 30,
+  "atual": 6,
+  "dinastia": {
+    "antes": [],
+    "numero": 1,
+    "reliquia": ""
+  },
+  "disputa": 0,
+  "inicio_reinado": 53,
+  "membros": [
+    {
+      "adulto": true,
+      "conjuge": 2,
+      "desde": 0,
+      "destino": "",
+      "faccao": "",
+      "ferido": false,
+      "genitor": 0,
+      "id": 1,
+      "magoa": 0,
+      "nasceu": 0,
+      "nome": "Aren",
+      "npc": "",
+      "outro_genitor": 0,
+      "proximo": 0,
+      "reinado": 1,
+      "reinou": 1,
+      "tracos": [
+        "valente"
+      ],
+      "tutor": "",
+      "vivo": false
+    },
+    {
+      "adulto": true,
+      "conjuge": 1,
+      "desde": 0,
+      "destino": "",
+      "faccao": "",
+      "ferido": false,
+      "genitor": 0,
+      "id": 2,
+      "magoa": 0,
+      "nasceu": 0,
+      "nome": "Edda",
+      "npc": "edda",
+      "outro_genitor": 0,
+      "proximo": 0,
+      "reinado": 1,
+      "reinou": 0,
+      "tracos": [
+        "carismatico"
+      ],
+      "tutor": "",
+      "vivo": false
+    },
+    {
+      "adulto": true,
+      "conjuge": 0,
+      "desde": 0,
+      "destino": "",
+      "faccao": "",
+      "ferido": false,
+      "genitor": 1,
+      "id": 3,
+      "magoa": 0,
+      "nasceu": 0,
+      "nome": "Joren",
+      "npc": "",
+      "outro_genitor": 2,
+      "proximo": 0,
+      "reinado": 2,
+      "reinou": 2,
+      "tracos": [
+        "sabio",
+        "frugal"
+      ],
+      "tutor": "",
+      "vivo": false
+    },
+    {
+      "adulto": true,
+      "conjuge": 0,
+      "desde": 0,
+      "destino": "aldeia:pedra_alta",
+      "faccao": "",
+      "ferido": false,
+      "genitor": 1,
+      "id": 4,
+      "magoa": 0,
+      "nasceu": 0,
+      "nome": "Davan",
+      "npc": "",
+      "outro_genitor": 2,
+      "proximo": 0,
+      "reinado": 1,
+      "reinou": 0,
+      "tracos": [
+        "carismatico"
+      ],
+      "tutor": "",
+      "vivo": true
+    },
+    {
+      "adulto": true,
+      "conjuge": 0,
+      "desde": 0,
+      "destino": "guilda",
+      "faccao": "",
+      "ferido": false,
+      "genitor": 1,
+      "id": 5,
+      "magoa": 0,
+      "nasceu": 0,
+      "nome": "Selma",
+      "npc": "",
+      "outro_genitor": 2,
+      "proximo": 0,
+      "reinado": 1,
+      "reinou": 0,
+      "tracos": [
+        "forte"
+      ],
+      "tutor": "",
+      "vivo": true
+    },
+    {
+      "adulto": true,
+      "conjuge": 0,
+      "desde": 0,
+      "destino": "",
+      "faccao": "",
+      "ferido": false,
+      "genitor": 3,
+      "id": 6,
+      "magoa": 0,
+      "nasceu": 0,
+      "nome": "Petra",
+      "npc": "",
+      "outro_genitor": 0,
+      "proximo": 0,
+      "reinado": 3,
+      "reinou": 3,
+      "tracos": [
+        "valente",
+        "sabio"
+      ],
+      "tutor": "",
+      "vivo": true
+    },
+    {
+      "adulto": true,
+      "conjuge": 0,
+      "desde": 0,
+      "destino": "",
+      "faccao": "",
+      "ferido": false,
+      "genitor": 3,
+      "id": 7,
+      "magoa": 0,
+      "nasceu": 0,
+      "nome": "Tomas",
+      "npc": "",
+      "outro_genitor": 0,
+      "proximo": 0,
+      "reinado": 1,
+      "reinou": 0,
+      "tracos": [
+        "frugal"
+      ],
+      "tutor": "",
+      "vivo": true
+    }
+  ],
+  "proximo_id": 8,
+  "proximo_nascimento": 0,
+  "reinado": 3
+}

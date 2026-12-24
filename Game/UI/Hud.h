@@ -14,6 +14,8 @@
 namespace koa {
 
 // Quebra o texto em linhas que caibam em `largura` pixels
+std::string caber(const ke::BitmapFont& f, std::string t, int largura);  // corta na largura, com reticências
+std::string minusculo(std::string t);                                      // a primeira letra
 std::vector<std::string> quebrarLinhas(const ke::BitmapFont& f, const std::string& texto, int largura);
 
 // Interface na tela (coordenadas da tela interna 640×360)
@@ -82,8 +84,9 @@ public:
     static int linhasPovo() { return 18; }
     // Fase 19: os vizinhos (reputação, relações, tratados e missões). As linhas que se usam, na ordem:
     // "t:<tratado>" e "m:<missão>" (ids de clique = índice nesta lista)
-    std::vector<std::string> acoesVizinhos() const;
-    void painelVizinhos(ke::Renderer2D& r, const World& w, int sel, float tempo);
+    std::vector<std::string> acoesVizinhos(const std::string& povo) const;  // 1.39: "p:presente", "t:<tratado>", "m:<missão>"
+    void painelVizinhos(ke::Renderer2D& r, const World& w, const std::string& povo, int sel, float tempo);  // um povo de cada vez (cliques ID_LUGAR + índice)
+    void painelAudiencia(ke::Renderer2D& r, const World& w, const Audiencia& a, const std::string& resposta, int sel, float tempo);
     // Fase 20: o mercado (linhas = World::bensNoMercado; ids de clique: 2k comprar, 2k+1 vender, 2000+k a linha;
     // no Corvin, abas 900/901 e as encomendas pelo índice)
     void painelMercado(ke::Renderer2D& r, const World& w, bool corvin, int aba, int sel, int rolagem, float tempo);

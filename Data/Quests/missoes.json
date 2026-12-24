@@ -65,6 +65,22 @@
     { "id": "pacto_lembrado", "nome": "O Pacto Lembrado", "faccao": "culto", "relacao": 30,
       "descricao": "O Culto sabe do gigante das minas. Aceite o pacto que ele oferecer.",
       "objetivo": { "tipo": "marco", "alvo": "escolha:golem_cinzas:pacto", "quantidade": 1 },
-      "recompensa": { "ouro": 80 } }
+      "recompensa": { "ouro": 80 } },
+    { "id": "lobos_doentes", "nome": "Os Lobos Doentes", "faccao": "elfos", "relacao": 15,
+      "descricao": "A corrupção enlouqueceu os lobos da floresta. Os elfos não conseguem matá-los: derrote 8 lobos corrompidos.",
+      "objetivo": { "tipo": "derrotar", "alvo": "lobo", "quantidade": 8 },
+      "recompensa": { "madeira": 60 } },
+    { "id": "raiz_antiga", "nome": "Uma Raiz em Valdren", "faccao": "elfos", "relacao": 20,
+      "descricao": "A Rainha quer ver algo vivo dentro dos seus muros. Erga o Jardim Real no castelo.",
+      "objetivo": { "tipo": "marco", "alvo": "ala:jardim", "quantidade": 1 },
+      "recompensa": { "cristal": 4, "comida": 40 } },
+    { "id": "matilha_cinzenta", "nome": "A Matilha Cinzenta", "faccao": "tribos", "relacao": 15,
+      "descricao": "Lobos que caçam juntos roubam a caça dos clãs. Derrote 6 lobos da matilha e fique com a fama.",
+      "objetivo": { "tipo": "derrotar", "alvo": "matilha", "quantidade": 6 },
+      "recompensa": { "comida": 50, "ouro": 20 } },
+    { "id": "celeiro_cheio", "nome": "Celeiro de Dois Povos", "faccao": "tribos", "relacao": 20,
+      "descricao": "Torvald só confia em quem aguenta um inverno. Junte 150 de comida no celeiro.",
+      "objetivo": { "tipo": "ter", "alvo": "comida", "quantidade": 150 },
+      "recompensa": { "ouro": 60 } }
   ]
 }

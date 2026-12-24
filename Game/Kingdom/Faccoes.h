@@ -24,11 +24,20 @@ struct FaccaoDef {
     std::string id, nome, lider, territorio, descricao;
     Reputacao gosta;  // pesos: para onde a relação anda com o jeito de governar
     float inicial = 0.0f;
+    // 1.39: as frases (artigo "a" + nome; lar; "no Observatório"), o marco para ele aparecer e o que os emissários pedem e trazem
+    std::string artigo = "os", lar, onde, requer;
+    Custo pede, oferta;
+
+    bool singular() const { return artigo == "a" || artigo == "o"; }
+    std::string comArtigo() const { return artigo + " " + nome; }   // "os Anões de Pedra-Funda"
+    std::string de() const { return "d" + artigo + " " + nome; }    // "dos Anões de Pedra-Funda"
+    std::string inicio() const;                                    // "Os Anões de Pedra-Funda", para começar a frase
 };
 
 struct EfeitosTratado {
     int pedraDia = 0, ouroDia = 0, seguranca = 0, soldados = 0, expedicao = 0, cristalDia = 0, dano = 0;
     float felicidade = 0.0f, forcaHorda = 0.0f;  // forcaHorda: fração (-0,15 = horda 15% mais fraca)
+    int madeiraDia = 0, comidaDia = 0;            // 1.39
 
     EfeitosTratado& operator+=(const EfeitosTratado& o);
 };

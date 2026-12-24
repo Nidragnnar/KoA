@@ -21,7 +21,7 @@ $escalas = @{}  # altura final de cada pessoa parada, para o ataque sair do mesm
 foreach ($p in $lista.pranchas) {
     if ($So -and $p.arquivo -notmatch $So) { continue }
     $linhas = @($p.linhas | ForEach-Object { , @($_ -split '\s+' | Where-Object { $_ }) })
-    $pecas = [Pranchas]::Separar("$Origem\$($p.arquivo).png", [int[]]@($linhas | ForEach-Object { $_.Count }))
+    $pecas = if ($p.grade) { [Pranchas]::SepararGrade("$Origem\$($p.arquivo).png", $linhas[0].Count, $linhas.Count) } else { [Pranchas]::Separar("$Origem\$($p.arquivo).png", [int[]]@($linhas | ForEach-Object { $_.Count })) }
     $i = 0; $itens = foreach ($l in 0..($linhas.Count - 1)) { foreach ($n in $linhas[$l]) { [pscustomobject]@{ nome = $n; linha = $l; peca = $pecas[$i] }; $i++ } }
     if ($p.modo -eq "pessoa") {  # todos os quadros na mesma escala
         $t = Tamanho $itens[0].nome
@@ -31,6 +31,22 @@ foreach ($p in $lista.pranchas) {
             $e = ($t[1] - 2) / $alto; $escalas[$p.arquivo] = $e * $itens[0].peca.H
         }
         foreach ($s in $itens) { [Pranchas]::Gravar($s.peca, $t[0], $t[1], $e, $e, $true, $true, $false, "$Destino\$($s.nome).png"); $total++ }
+        continue
+    }
+    if ($p.modo -eq "povos") {  # 1.39: cada emissário parado de frente, de costas e de lado (com um passo); os outros quadros saem daí
+        $e = 46 / ($itens | Where-Object { $_.linha -lt 5 } | ForEach-Object { $_.peca.H } | Measure-Object -Maximum).Maximum
+        foreach ($g in $itens | Where-Object { $_.nome -ne '-' } | Group-Object nome) {
+            $n = $g.Name; $ee = $e
+            foreach ($m in $p.menores.PSObject.Properties) { if ($n -match $m.Name) { $ee = $e * $m.Value } }
+            if ($n -notmatch '_$') { $t = Tamanho $n; [Pranchas]::Gravar($g.Group[0].peca, $t[0], $t[1], $ee, $ee, $true, $true, $false, "$Destino\$n.png"); $total++; continue }
+            $t = Tamanho "${n}0"
+            foreach ($q in 0, 2) { [Pranchas]::Gravar($g.Group[0].peca, $t[0], $t[1], $ee, $ee, $true, $true, $false, "$Destino\$n$q.png") }
+            foreach ($q in 1, 3) {
+                if ($g.Count -gt 1) { [Pranchas]::Gravar($g.Group[1].peca, $t[0], $t[1], $ee, $ee, $true, $true, $false, "$Destino\$n$q.png") }
+                else { [Pranchas]::Passo("$Destino\${n}0.png", ($q -eq 1), "$Destino\$n$q.png") }
+            }
+            $total += 4
+        }
         continue
     }
     if ($p.modo -eq "poses") {  # 1.33: o primeiro desenho é o personagem parado e só dá a escala (a altura do sprite "igual")

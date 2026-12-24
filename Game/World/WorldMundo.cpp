@@ -209,6 +209,7 @@ void World::noiteDoMundo(std::vector<std::string>& notas) {
             n.push_back({3, v->texto + " (só hoje; R: Terras)"});
         }
     }
+    noiteDosConflitos(n);  // 1.39: os povos que brigam entre si
     recolherEsquadras(n);  // a emboscada pode ter acabado com uma escolta, e a aldeia dela pode ter sumido
     publicarNoticias(std::move(n), notas);
 }

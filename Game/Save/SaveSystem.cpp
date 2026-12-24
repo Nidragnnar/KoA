@@ -131,6 +131,12 @@ bool SaveSystem::salvar(const DadosSave& d, const std::string& slot, std::string
     json pessoas = {{"habitantes", jPovo}, {"proximo", d.proximoHabitante}};
     json vizinhos = {{"relacoes", d.relacoes}, {"tratados", d.tratados}, {"desvios", d.desvios}, {"suspeito", d.suspeito},
                      {"reputacao", {{"justica", d.reputacao.justica}, {"generosidade", d.reputacao.generosidade}, {"devocao", d.reputacao.devocao}}}};
+    const EstadoDiplomacia& dip = d.diplomacia;  // v22
+    vizinhos["diplomacia"] = {{"conflito", {{"id", dip.conflito.id}, {"inicio", dip.conflito.inicio}, {"fim", dip.conflito.fim}, {"balanca", dip.conflito.balanca},
+                                            {"apoio", dip.conflito.apoio}, {"suprimentos", dip.conflito.suprimentosDia}}},
+                              {"ultimo_conflito", dip.ultimoConflito}, {"proximo_conflito", dip.proximoConflito},
+                              {"visita", {{"povo", dip.visita.povo}, {"motivo", dip.visita.motivo}, {"dia", dip.visita.dia}, {"ouvida", dip.visita.ouvida}}},
+                              {"proxima_visita", dip.proximaVisita}, {"ultima_visita", dip.ultimaVisita}, {"presentes", dip.presenteDia}};
 
     json encs = json::array();
     for (const EncomendaFeita& e : d.mercado.encomendas) encs.push_back({{"id", e.id}, {"dia", e.dia}});
@@ -313,6 +319,7 @@ json SaveSystem::migrar(json tudo, int deVersao) {
     }
     if (deVersao < 20) deVersao = 20;  // v19 não tinha o destino dos irmãos: sem os campos, todos esperam um, sem mágoa
     if (deVersao < 21) deVersao = 21;  // v20 não sabia de dinastias: sem os campos, é a primeira, sem herança
+    if (deVersao < 22) deVersao = 22;  // v21 não tinha a diplomacia: sem os campos, todos em paz e nenhuma visita marcada
     tudo["metadata"]["versao_formato"] = deVersao;
     return tudo;
 }
@@ -443,6 +450,15 @@ std::optional<DadosSave> SaveSystem::lerPasta(const std::filesystem::path& dir, 
         d.tratados = jfac.value("tratados", std::vector<std::string>{});
         d.desvios = jfac.value("desvios", std::map<std::string, int>{});
         d.suspeito = jfac.value("suspeito", "");
+        const json jdip = jfac.value("diplomacia", json::object()), jcon = jdip.value("conflito", json::object()), jvis = jdip.value("visita", json::object());
+        d.diplomacia.conflito = {jcon.value("id", ""), jcon.value("inicio", 0), jcon.value("fim", 0), std::clamp(jcon.value("balanca", 0.0f), -100.0f, 100.0f), jcon.value("apoio", ""),
+                                 jcon.value("suprimentos", 0)};
+        d.diplomacia.ultimoConflito = jdip.value("ultimo_conflito", "");
+        d.diplomacia.proximoConflito = std::max(0, jdip.value("proximo_conflito", 0));
+        d.diplomacia.visita = {jvis.value("povo", ""), jvis.value("motivo", ""), jvis.value("dia", 0), jvis.value("ouvida", false)};
+        d.diplomacia.proximaVisita = std::max(0, jdip.value("proxima_visita", 0));
+        d.diplomacia.ultimaVisita = jdip.value("ultima_visita", std::map<std::string, int>{});
+        d.diplomacia.presenteDia = jdip.value("presentes", std::map<std::string, int>{});
         if (jfac.contains("reputacao")) {
             const json& jr = jfac["reputacao"];
             d.reputacao = {jr.value("justica", 0.0f), jr.value("generosidade", 0.0f), jr.value("devocao", 0.0f)};

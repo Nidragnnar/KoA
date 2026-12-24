@@ -77,7 +77,7 @@ public static class Cenas {
     }
 
     // Uma prancha em grade: cada célula sem o vão, cortada no centro para a proporção pedida e reduzida
-    public static string Grade(string arquivo, int colunas, int linhas, string[] destinos, int w, int h, int margem) {
+    public static string Grade(string arquivo, int colunas, int linhas, string[] destinos, int w, int h, int margem, float alinha = 0.5f) {
         using (var orig = new Bitmap(arquivo))
         using (var b = orig.Clone(new Rectangle(0, 0, orig.Width, orig.Height), PixelFormat.Format32bppArgb)) {
             var p = Ler(b);
@@ -89,13 +89,29 @@ public static class Cenas {
                 int[] x = xs[i % colunas], y = ys[i / colunas];
                 float cw = x[1] - x[0] + 1 - 2 * margem, ch = y[1] - y[0] + 1 - 2 * margem;
                 float fw = Math.Min(cw, ch * w / h), fh = fw * h / w;
-                var de = new RectangleF(x[0] + margem + (cw - fw) / 2, y[0] + margem + (ch - fh) / 2, fw, fh);
+                var de = new RectangleF(x[0] + margem + (cw - fw) / 2, y[0] + margem + (ch - fh) * alinha, fw, fh);
                 using (var s = Reduzir(b, de, w, h)) Salvar(s, destinos[i], true);
                 txt += string.Format("{0:0}x{1:0} ", cw, ch);
             }
             return txt;
         }
     }
+    // 1.39: um retrato a partir de outro: espelhado e, com "barba", o preto da barba vira ruivo (o emissário não é a cara do líder)
+    public static void Adaptar(string arquivo, string destino, bool barba, float r, float g, float b) {
+        using (var i = new Bitmap(arquivo)) using (var o = new Bitmap(i.Width, i.Height, PixelFormat.Format32bppArgb)) {
+            for (int y = 0; y < i.Height; y++) for (int x = 0; x < i.Width; x++) {
+                Color c = i.GetPixel(x, y); double R = c.R * r, G = c.G * g, B = c.B * b;
+                if (barba) {
+                    double dx = (x - i.Width * 0.5) / (i.Width * 0.205), dy = (y - i.Height * 0.65) / (i.Height * 0.2), d = Math.Sqrt(dx * dx + dy * dy), v = Math.Max(c.R, Math.Max(c.G, c.B));
+                    double q = Math.Max(0, Math.Min(1, (1.08 - d) * 7)) * Math.Max(0, Math.Min(1, (105 - v) / 35.0));
+                    double l = 0.3 * c.R + 0.59 * c.G + 0.11 * c.B; R = R * (1 - q) + (24 + l * 2.2) * q; G = G * (1 - q) + (10 + l * 0.95) * q; B = B * (1 - q) + (7 + l * 0.45) * q;
+                }
+                o.SetPixel(i.Width - 1 - x, y, Color.FromArgb(c.A, (int)Math.Min(255, R), (int)Math.Min(255, G), (int)Math.Min(255, B)));
+            }
+            o.Save(destino, ImageFormat.Png);
+        }
+    }
+
     public static void Redimensionar(string arquivo, string destino, int w, int h) {
         using (var orig = new Bitmap(arquivo)) {
             float fw = Math.Min(orig.Width, orig.Height * (float)w / h), fh = fw * h / w;

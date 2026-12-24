@@ -93,6 +93,8 @@ ModificadorDia World::modificadorReino(Estacao e, int dia) const {
     // Fase 19: os tratados com os vizinhos
     const EfeitosTratado t = efeitosTratados();
     m.pedraDia += t.pedraDia;
+    m.madeiraDia += t.madeiraDia;
+    m.comidaDia += t.comidaDia;
     m.ouroDia += t.ouroDia;
     m.seguranca += t.seguranca;
     m.felicidade += t.felicidade;

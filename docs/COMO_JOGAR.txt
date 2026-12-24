@@ -1,5 +1,5 @@
 KINGDOM OF ASHES: THE LAST CROWN
-Versão 1.38
+Versão 1.39
 ==========
 
 Você é o último herdeiro de uma linhagem real. Depois de anos de exílio,
@@ -130,9 +130,13 @@ QUANDO O REINO CRESCER
 ----------------------
   Conselho (G) .. com 4 obras de pé, dê cargos aos moradores. Eles trazem
                   problemas para você decidir, e cada um tem a sua opinião.
-  Vizinhos (T) .. tratados e missões. Eles reparam no que você faz.
+  Vizinhos (T) .. tratados, missões e presentes. Eles reparam no que você
+                  faz. Dois povos só aparecem com a estrada leste limpa.
+                  Depois disso, de vez em quando um emissário vem à praça:
+                  fale com ele até as 18 horas.
   Terras (R) .... o mapa das regiões, das aldeias e das caravanas, com os
-                  pedidos de ajuda.
+                  pedidos de ajuda. Espadas cruzadas marcam dois povos em
+                  guerra: ajude um lado, faça a paz ou fique de fora.
   Guarda (U) .... precisa do Quartel Real, uma ala do castelo. Depois, dê
                   as ordens pelo mapa das Terras.
   Família (Y) ... case com quem tem 7 corações de amizade (ou com um

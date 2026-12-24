@@ -126,6 +126,19 @@ void JogadorAutomatico::governar() {
         for (auto& [r, q] : dobro) q *= 2;
         if (w_.inventario.tem(dobro) && w_.atenderPedido(k)) ++ajudas_;
     }
+    // 1.39: recebe o emissário do dia: a primeira resposta que não custe mais de um terço do que ele tem
+    if (w_.visitaHoje()) {
+        const Audiencia a = w_.audiencia();
+        for (const OpcaoAudiencia& o : a.opcoes) {
+            Custo folga = o.custo;
+            for (auto& [r, q] : folga) q *= 3;
+            if (!o.falta.empty() || !w_.inventario.tem(folga) || w_.responderAudiencia(o.id).empty()) continue;
+            ++visitas_;
+            break;
+        }
+    }
+    if (!w_.diplomacia.conflito.id.empty() && w_.diplomacia.conflito.id != conflito_) ++conflitos_;
+    conflito_ = w_.diplomacia.conflito.id;
     // Tratados com os anões e a Ordem quando sobra ouro (o do Culto custa felicidade: o jogador médio evita)
     for (const TratadoDef& t : dados_.faccoes.tratados) {
         const auto ouro = t.custo.find("ouro");
@@ -249,6 +262,10 @@ Amostra JogadorAutomatico::jogarDia() {
     a.anoes = w_.relacaoCom("anoes");
     a.ordem = w_.relacaoCom("ordem");
     a.culto = w_.relacaoCom("culto");
+    a.elfos = w_.relacaoCom("elfos");
+    a.tribos = w_.relacaoCom("tribos");
+    a.visitas = visitas_;
+    a.conflitos = conflitos_;
     a.fama = w_.reputacao;
     a.tratados = static_cast<int>(w_.tratados.size());
     a.comidaVendida = comidaVendida_;

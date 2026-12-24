@@ -808,6 +808,12 @@ AlvoInteracao World::procurarAlvo() const {
     // Fase 18: o povo com nome também conversa (quem estiver mais perto da frente do herdeiro)
     for (auto [e, p, a] : reg.view<const Posicao, const Aldeao>().each())
             if (const Habitante* h = habitante(a.habitante); h && !a.dormindo) considerar(e, p.v + glm::vec2(0, -6), 14.0f, TipoInteracao::Habitante, "Falar com " + h->nome);
+    // 1.39: o emissário na praça vem antes de quem passeia por perto
+    for (auto [e, p, m] : reg.view<const Posicao, const Emissario>().each())
+        if (const float dist = glm::distance(ponto, p.v + glm::vec2(0, -6)); !m.saindo && dist <= 18.0f && dist - 8.0f < melhorDist) {
+            melhorDist = dist - 8.0f;
+            melhor = {e, TipoInteracao::Receber, "Receber o emissário", p.v + glm::vec2(0, -6)};
+        }
     // Fase 15: nada por perto e água logo à frente: dá para pescar
     if (melhor.tipo == TipoInteracao::Nenhuma) {
         const glm::ivec2 t{static_cast<int>(ponto.x) / LADO, static_cast<int>(ponto.y) / LADO};
@@ -904,6 +910,15 @@ void World::executar(const AlvoInteracao& a) {
     case TipoInteracao::Decidir:
         if (const EscolhaDef* d = escolhaDe(a.entidade)) eventos_.push_back({EventoJogo::Tipo::AbrirEscolha, a.ponto, d->id});
         break;
+    case TipoInteracao::Receber: {  // 1.39: para onde estiver e se vira para quem o recebe
+        auto& mv = reg.get<Movimento>(a.entidade);
+        mv.caminho.clear();
+        mv.andando = false;
+        const glm::vec2 v = jogador.pos - reg.get<Posicao>(a.entidade).v;
+        mv.dir = std::abs(v.x) > std::abs(v.y) ? (v.x < 0 ? Direcao::Esquerda : Direcao::Direita) : v.y < 0 ? Direcao::Cima : Direcao::Baixo;
+        eventos_.push_back({EventoJogo::Tipo::AbrirAudiencia, a.ponto, diplomacia.visita.povo});
+        break;
+    }
     case TipoInteracao::Nenhuma: break;
     }
 }
@@ -996,6 +1011,7 @@ void World::passo(float dt, const EntradaMundo& in) {
     if (noVilarejo()) {
         atualizarAnimais(dt);
         atualizarSentinelas(dt);  // 1.25
+        atualizarEmissario(dt);   // 1.39
     }
     atualizarInimigos(dt, obst);
     atualizarProjeteis(dt);  // 1.16: tiros de quem ataca de longe
@@ -1053,6 +1069,7 @@ void World::entrarRegiao(const std::string& id, glm::ivec2 chegada, Direcao dir)
         if (noVilarejo()) {
             posicionarMoradores();  // o tempo passou enquanto o herói estava fora
             sincronizarAldeoes();
+            sincronizarEmissario();  // 1.39
         }
     }
     jogador.pos = {chegada.x * LADO + LADO / 2.0f, chegada.y * LADO + 12.0f};
@@ -1219,12 +1236,14 @@ void World::dormir(bool desmaio) {
     noiteDosIrmaos(ultimoRelatorio.notas);  // 1.37: quem não herdou a coroa
     noiteDaCoroa(ultimoRelatorio.notas);    // 1.18: a Quinta Era
     noiteDoChamado(ultimoRelatorio.notas);  // 1.36: o objetivo do reinado
+    manhaDaVisita(ultimoRelatorio.notas);   // 1.39: o emissário que vem à praça
     if (perda > 0) ultimoRelatorio.variacoes.push_back({"ouro (desmaio)", -perda});
     if (desmaio) ultimoRelatorio.cena = "desmaio";
     for (auto it = prontas.rbegin(); it != prontas.rend(); ++it) ultimoRelatorio.notas.insert(ultimoRelatorio.notas.begin(), "Obra concluída: " + *it + "!");
     bloqueio_.clear();
     posicionarMoradores();
     sincronizarAldeoes();
+    sincronizarEmissario();
     for (auto [e, mv, a] : reg.view<Movimento, Aldeao>().each()) {
         a.dormindo = false;
         mv.caminho.clear();

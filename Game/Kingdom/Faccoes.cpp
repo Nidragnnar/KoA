@@ -33,9 +33,17 @@ EfeitosTratado& EfeitosTratado::operator+=(const EfeitosTratado& o) {
     expedicao += o.expedicao;
     cristalDia += o.cristalDia;
     dano += o.dano;
+    madeiraDia += o.madeiraDia;
+    comidaDia += o.comidaDia;
     felicidade += o.felicidade;
     forcaHorda += o.forcaHorda;
     return *this;
+}
+
+std::string FaccaoDef::inicio() const {
+    std::string s = comArtigo();
+    s[0] = static_cast<char>(s[0] - 'a' + 'A');
+    return s;
 }
 
 const FaccaoDef* DadosFaccoes::faccao(const std::string& id) const {
@@ -73,6 +81,8 @@ std::string textoTratado(const EfeitosTratado& e) {
     auto junta = [&](const std::string& s) { t += (t.empty() ? "" : ", ") + s; };
     auto sinal = [](int v) { return v > 0 ? std::format("+{}", v) : std::to_string(v); };
     if (e.pedraDia) junta(sinal(e.pedraDia) + " de pedra por dia");
+    if (e.madeiraDia) junta(sinal(e.madeiraDia) + " de madeira por dia");
+    if (e.comidaDia) junta(sinal(e.comidaDia) + " de comida por dia");
     if (e.ouroDia) junta(sinal(e.ouroDia) + " de ouro por dia");
     if (e.cristalDia) junta(sinal(e.cristalDia) + " de cristal por dia");
     if (e.seguranca) junta(sinal(e.seguranca) + " de segurança");
@@ -97,7 +107,8 @@ bool lerFaccoes(const nlohmann::json& j, DadosFaccoes& d, std::string* erro) {
         };
         for (const auto& f : j.at("faccoes"))
             d.faccoes.push_back({f.at("id").get<std::string>(), f.value("nome", ""), f.value("lider", ""), f.value("territorio", ""), f.value("descricao", ""),
-                                 lerReputacao(f.value("gosta", nlohmann::json::object())), f.value("inicial", 0.0f)});
+                                 lerReputacao(f.value("gosta", nlohmann::json::object())), f.value("inicial", 0.0f), f.value("artigo", "os"), f.value("lar", ""), f.value("onde", ""),
+                                 f.value("requer", ""), f.value("pede", Custo{}), f.value("oferta", Custo{})});
         for (const auto& r : j.value("rivais", nlohmann::json::array()))
             d.rivais.emplace_back(r.at("a").get<std::string>(), r.at("b").get<std::string>(), r.value("perda", 20.0f));
         for (const auto& t : j.at("tratados")) {
@@ -111,6 +122,8 @@ bool lerFaccoes(const nlohmann::json& j, DadosFaccoes& d, std::string* erro) {
             const auto& e = t.value("efeitos", nlohmann::json::object());
             td.efeitos = {e.value("pedra_dia", 0), e.value("ouro_dia", 0), e.value("seguranca", 0), e.value("soldados", 0), e.value("expedicao", 0),
                           e.value("cristal_dia", 0), e.value("dano", 0), e.value("felicidade", 0.0f), e.value("forca_horda", 0.0f)};
+            td.efeitos.madeiraDia = e.value("madeira_dia", 0);
+            td.efeitos.comidaDia = e.value("comida_dia", 0);
             if (!d.faccao(td.faccao)) {
                 if (erro) *erro = "faccoes.json: tratado " + td.id + " de facção desconhecida";
                 return false;

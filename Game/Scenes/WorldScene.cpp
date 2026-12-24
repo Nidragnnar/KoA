@@ -409,6 +409,25 @@ void WorldScene::entradaDecisao() {
     }
 }
 
+// 1.39: o emissário na praça. E responde; Esc deixa para depois (ele espera até o fim da tarde)
+void WorldScene::entradaAudiencia() {
+    ke::Input& in = ctx_.app.input();
+    const bool ok = in.pressionou(SDL_SCANCODE_E) || in.pressionou(SDL_SCANCODE_RETURN) || in.pressionou(SDL_SCANCODE_SPACE);
+    if (!respostaAudiencia_.empty() || audiencia_.respondida || audiencia_.opcoes.empty()) {
+        if (ok || in.pressionou(SDL_SCANCODE_ESCAPE) || in.clicou(ke::BotaoMouse::Esquerdo)) fechar(Painel::Audiencia);
+        return;
+    }
+    if (in.pressionou(SDL_SCANCODE_ESCAPE)) {
+        fechar(Painel::Audiencia);
+        return;
+    }
+    const int n = static_cast<int>(audiencia_.opcoes.size());
+    if (in.pressionou(SDL_SCANCODE_W) || in.pressionou(SDL_SCANCODE_UP)) selAudiencia_ = (selAudiencia_ + n - 1) % n;
+    if (in.pressionou(SDL_SCANCODE_S) || in.pressionou(SDL_SCANCODE_DOWN)) selAudiencia_ = (selAudiencia_ + 1) % n;
+    const bool clique = listaComMouse(in, hud_.cliques, selAudiencia_, n);
+    if (ok || clique) respostaAudiencia_ = mundo_.responderAudiencia(audiencia_.opcoes[selAudiencia_].id);
+}
+
 void WorldScene::entradaEscolha() {
     ke::Input& in = ctx_.app.input();
     const EscolhaDef& d = ctx_.dados.escolhas.at(escolha_);
@@ -844,16 +863,35 @@ void WorldScene::entradaVizinhos() {
         fechar(Painel::Vizinhos);
         return;
     }
-    const auto acoes = hud_.acoesVizinhos();
+    // 1.39: A/D ou clique troca de povo; W/S escolhe o que fazer com ele
+    const auto povos = mundo_.povosConhecidos();
+    const int np = static_cast<int>(povos.size());
+    if (np == 0) return;
+    int k = static_cast<int>(std::ranges::find(povos, povoVizinhos_, &FaccaoDef::id) - povos.begin());
+    if (k >= np) k = 0;
+    const int antes = k;
+    if (in.pressionou(SDL_SCANCODE_A) || in.pressionou(SDL_SCANCODE_LEFT)) k = (k + np - 1) % np;
+    if (in.pressionou(SDL_SCANCODE_D) || in.pressionou(SDL_SCANCODE_RIGHT)) k = (k + 1) % np;
+    if (in.clicou(ke::BotaoMouse::Esquerdo))
+        if (const int id = hud_.cliques.em(in.mouse()) - Hud::ID_LUGAR; id >= 0 && id < np) k = id;
+    povoVizinhos_ = povos[k]->id;
+    if (k != antes) {
+        selVizinhos_ = 0;
+        return;  // as áreas de clique ainda são do povo anterior
+    }
+    const auto acoes = hud_.acoesVizinhos(povoVizinhos_);
     const int n = static_cast<int>(acoes.size());
     if (n == 0) return;
+    selVizinhos_ = std::clamp(selVizinhos_, 0, n - 1);
     if (in.pressionou(SDL_SCANCODE_W) || in.pressionou(SDL_SCANCODE_UP)) selVizinhos_ = (selVizinhos_ + n - 1) % n;
     if (in.pressionou(SDL_SCANCODE_S) || in.pressionou(SDL_SCANCODE_DOWN)) selVizinhos_ = (selVizinhos_ + 1) % n;
     const bool clique = listaComMouse(in, hud_.cliques, selVizinhos_, n);
     if (!(in.pressionou(SDL_SCANCODE_E) || in.pressionou(SDL_SCANCODE_RETURN) || in.pressionou(SDL_SCANCODE_SPACE) || clique)) return;
     const std::string& a = acoes[selVizinhos_];
     const std::string id = a.substr(2);
-    if (a.starts_with("t:")) {
+    if (a.starts_with("p:")) {
+        mundo_.agirNoPovo(id, povoVizinhos_);
+    } else if (a.starts_with("t:")) {
         if (mundo_.tratados.contains(id)) mundo_.romperTratado(id);
         else mundo_.assinarTratado(id);
     } else if (!mundo_.missoes.contains(id)) {
@@ -1220,6 +1258,14 @@ void WorldScene::tratarEventos() {
             som.tocar(ke::Som::Coleta);
             break;
         // ---------- Fase 18: o povo com nome ----------
+        case EventoJogo::Tipo::AbrirAudiencia:  // 1.39
+            if (audiencia_ = mundo_.audiencia(); !audiencia_.povo.empty()) {
+                respostaAudiencia_.clear();
+                selAudiencia_ = 0;
+                abrir(Painel::Audiencia);
+                som.tocar(ke::Som::Menu);
+            }
+            break;
         case EventoJogo::Tipo::AbrirFicha:
             if (mundo_.habitante(e.quantidade)) {
                 fichaId_ = e.quantidade;
@@ -1682,6 +1728,7 @@ void WorldScene::atualizar(double dtD) {
         mundo_.passo(dt, {});
     } else if (aberto(Painel::Conversa)) entradaDialogo(dt);
     else if (aberto(Painel::Escolha)) entradaEscolha();
+    else if (aberto(Painel::Audiencia)) entradaAudiencia();
     else if (aberto(Painel::Chamado)) entradaChamado();
     else if (aberto(Painel::Irmao)) entradaIrmao();
     else if (aberto(Painel::Disputa)) entradaDisputa();
@@ -1888,13 +1935,14 @@ void WorldScene::renderizar(float) {
     if (aberto(Painel::Brasao)) hud_.editorBrasao(r, mundo_, rascunho_, selBrasao_, tempo_);
     if (aberto(Painel::Mensagens)) hud_.painelMensagens(r, rolagemMensagens_);
     if (aberto(Painel::Povo)) hud_.painelPovo(r, mundo_, selPovo_, rolagemPovo_);
-    if (aberto(Painel::Vizinhos)) hud_.painelVizinhos(r, mundo_, selVizinhos_, tempo_);
+    if (aberto(Painel::Vizinhos)) hud_.painelVizinhos(r, mundo_, povoVizinhos_, selVizinhos_, tempo_);
     if (aberto(Painel::Ficha)) hud_.fichaHabitante(r, mundo_, fichaId_);
     if (aberto(Painel::Decisao) && mundo_.decisaoAtual()) {
         hud_.cliques.limpar();  // por cima do conselho: só as opções do caso valem para o mouse
         hud_.painelDecisao(r, mundo_, *mundo_.decisaoAtual(), selDecisao_, tempo_);
     }
     if (aberto(Painel::Escolha)) hud_.painelEscolha(r, mundo_, ctx_.dados.escolhas.at(escolha_), selEscolha_, tempo_);
+    if (aberto(Painel::Audiencia)) hud_.painelAudiencia(r, mundo_, audiencia_, respostaAudiencia_, selAudiencia_, tempo_);
     if (aberto(Painel::Chamado)) hud_.painelChamado(r, mundo_, selChamado_, tempo_);
     if (aberto(Painel::Irmao)) hud_.painelIrmao(r, mundo_, irmao_, selIrmao_, tempo_);
     if (aberto(Painel::Disputa)) hud_.painelDisputa(r, mundo_, selDisputa_, tempo_);
@@ -2002,7 +2050,10 @@ void WorldScene::abrirAba(int k) {
     }
     abrir(p);
     switch (p) {
-    case Painel::Vizinhos: selVizinhos_ = 0; break;
+    case Painel::Vizinhos:
+        selVizinhos_ = 0;
+        if (!mundo_.povoConhecido(povoVizinhos_)) povoVizinhos_ = ctx_.dados.faccoes.faccoes.front().id;
+        break;
     case Painel::Familia: selFamilia_ = confirmarSucessao_ = 0; break;
     case Painel::Regioes:  // 1.34: o mapa abre em quem está pedindo alguma coisa
         selRegioes_ = 0;
@@ -2131,7 +2182,7 @@ void WorldScene::entradaRegioes() {
     if (in.pressionou(SDL_SCANCODE_S) || in.pressionou(SDL_SCANCODE_DOWN)) selRegioes_ = (selRegioes_ + 1) % n;
     const bool clique = listaComMouse(in, hud_.cliques, selRegioes_, n);
     if (in.pressionou(SDL_SCANCODE_E) || in.pressionou(SDL_SCANCODE_RETURN) || in.pressionou(SDL_SCANCODE_SPACE) || clique)
-        mundo_.cumprirOrdem(ordens[selRegioes_]);
+        mundo_.cumprirOrdem(ordens[selRegioes_], lugarTerras_);
 }
 
 // 1.15: a Guarda Real. E troca o posto, treina, reforça, dispensa (com confirmação) ou forma uma esquadra

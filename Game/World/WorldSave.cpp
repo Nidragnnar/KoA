@@ -84,6 +84,7 @@ DadosSave World::capturar() const {
     d.reputacao = reputacao;
     d.desvios = desvios;
     d.suspeito = suspeito;
+    d.diplomacia = diplomacia;  // 1.39
     // Fase 20
     d.temMercado = true;
     d.mercado = mercado;
@@ -291,12 +292,21 @@ void World::aplicar(const DadosSave& d) {
     if (d.temFaccoes) {
         for (const auto& [f, v] : d.relacoes)
             if (dados().faccoes.faccao(f)) relacoes[f] = std::clamp(v, -100.0f, 100.0f);
+        for (const FaccaoDef& f : dados().faccoes.faccoes)  // 1.39: um povo que o save não conhecia já ouviu falar do que aconteceu
+            if (!d.relacoes.contains(f.id))
+                for (const std::string& m : marcos) {
+                    const ReacaoMarco r = dados().faccoes.reacaoA(m);
+                    if (const auto it = r.faccoes.find(f.id); it != r.faccoes.end()) relacoes[f.id] = std::clamp(relacoes[f.id] + it->second, -100.0f, 100.0f);
+                }
         for (const auto& t : d.tratados)
             if (dados().faccoes.tratado(t)) tratados.insert(t);
         reputacao = d.reputacao;
         for (const auto& [npc, q] : d.desvios)
             if (q > 0) desvios[npc] = q;
         suspeito = d.suspeito;
+        diplomacia = d.diplomacia;  // 1.39
+        if (!dados().diplomacia.conflito(diplomacia.conflito.id)) diplomacia.conflito = {};
+        if (!dados().faccoes.faccao(diplomacia.visita.povo) || !dados().diplomacia.motivo(diplomacia.visita.motivo)) diplomacia.visita = {};
     } else {
         const std::set<std::string> jaAconteceu = marcos;
         for (const auto& m : jaAconteceu) reagirAoMarco(m);
@@ -368,6 +378,7 @@ void World::aplicar(const DadosSave& d) {
     }
     dinastia = d.dinastia;  // 1.38
     if (!estadoReliquia(dinastia.reliquia)) dinastia.reliquia.clear();
+    sincronizarEmissario();  // 1.39
     verificarDinastia();  // quem já tinha os três chamados não espera a noite
     atualizarPistas();
     atualizarEspeciais();

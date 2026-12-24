@@ -85,7 +85,7 @@ std::string World::objetivoDoChamado() const {
         if (const int f = chamado.proximo - relogio.dia; f > 0) return std::format("{}: etapa {} de {}, a próxima em {} dia{}.", nome, b->level, o.nivelMax(), f, f == 1 ? "" : "s");
         return std::format("{}: erga a etapa {} de {}.", nome, b->level + 1, o.nivelMax());
     }
-    return std::format("Povos em paz com Valdren: {} de {}.", povosUnidos(), dados().faccoes.faccoes.size());
+    return std::format("Povos em paz com Valdren: {} de {}.", std::min(povosUnidos(), d.povos), d.povos);
 }
 
 std::string World::esperaDaObra(const BuildingData& b) const {
@@ -156,7 +156,7 @@ const Custo& World::custoEmissario() const { return dados_ ? dados().chamados.cu
 
 std::string World::podeMandarEmissario(const std::string& faccao) const {
     if (chamado.id != "unir" || chamado.cumprido) return "Só no chamado para unir os povos.";
-    if (!dados().faccoes.faccao(faccao)) return "Ninguém com esse nome.";
+    if (!dados().faccoes.faccao(faccao) || !povoConhecido(faccao)) return "Ninguém com esse nome.";
     if (relacaoCom(faccao) >= 100.0f) return "Não há como gostarem mais de Valdren.";
     if (const int f = chamado.proximo - relogio.dia; f > 0) return std::format("O emissário volta em {} dia{}.", f, f == 1 ? "" : "s");
     if (!inventario.tem(custoEmissario())) return "Faltam recursos.";
@@ -180,8 +180,8 @@ bool World::mandarEmissario(const std::string& faccao) {
 }
 
 void World::verificarUniao() {
-    if (chamado.id != "unir" || chamado.cumprido || povosUnidos() < static_cast<int>(dados().faccoes.faccoes.size())) return;
-    cumprirChamado("os três povos sentaram-se à mesma mesa");
+    if (chamado.id != "unir" || chamado.cumprido || povosUnidos() < dados().chamados.povos) return;
+    cumprirChamado("três povos sentaram-se à mesma mesa");
 }
 
 // ---------- o fim do chamado ----------

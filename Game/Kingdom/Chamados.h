@@ -34,6 +34,7 @@ struct DadosChamados {
     // unir
     float relacao = 30.0f, ganho = 10.0f, ganhoVocacao = 15.0f, rivalidade = 0.5f;
     int intervalo = 2;
+    int povos = 3;  // 1.39: quantos dos vizinhos precisam estar em paz com Valdren
     Custo custoEmissario;
     float felicidade = 0.0f;
     int seguranca = 0, ouroDia = 0;

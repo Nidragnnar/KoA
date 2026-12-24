@@ -1633,7 +1633,7 @@ void Roteiro::noMundo(WorldScene& cena) {
             return;
         }
         // ---------- Fase 19: os vizinhos, a reputação e a intriga ----------
-        case 56: {  // T abre os vizinhos: E assina a Rota da Pedra, o clique aceita a missão da Ordem; a fama aparece nas barras
+        case 56: {  // T abre os vizinhos: S e E assinam a Rota da Pedra, o clique na Ordem troca de povo e outro aceita a missão dela; a fama aparece nas barras
             if (cena.decisaoAberta() && quadro_ % 5 == 0) in.simularToque(SDL_SCANCODE_ESCAPE);
             if (quadro_ == 1) {
                 w.inventario.definir("ouro", 300);
@@ -1645,12 +1645,14 @@ void Roteiro::noMundo(WorldScene& cena) {
                 verificar(cena.aberto(Painel::Vizinhos) && w.relogio.parado, "T abre os vizinhos e o relógio para");
                 capturar("93_vizinhos");
             }
-            if (quadro_ == 16) in.simularToque(SDL_SCANCODE_E);  // a primeira linha: a Rota da Pedra
+            if (quadro_ == 16) in.simularToque(SDL_SCANCODE_S);  // a primeira linha é o presente; a segunda, a Rota da Pedra
+            if (quadro_ == 18) in.simularToque(SDL_SCANCODE_E);
             if (quadro_ == 24) {
                 const int ouro = w.inventario.quantidade("ouro");
                 verificar(w.tratados.contains("rota_pedra") && ouro == 260, std::format("E assina a Rota da Pedra (ouro {})", ouro));
             }
-            if (quadro_ == 26) in.simularClique(ke::BotaoMouse::Esquerdo, {450, 141});  // a primeira missão da Ordem (coluna da direita)
+            if (quadro_ == 26) in.simularClique(ke::BotaoMouse::Esquerdo, {120, 130});  // a Ordem, na lista de povos
+            if (quadro_ == 30) in.simularClique(ke::BotaoMouse::Esquerdo, {400, 224});  // a primeira missão dela
             if (quadro_ == 36) {
                 verificar(w.missoes.contains("floresta_doente"), "o clique aceita a missão da Ordem Arcana");
                 capturar("94_vizinhos_tratado");
@@ -2281,6 +2283,7 @@ void Roteiro::noMundo(WorldScene& cena) {
             if (quadro_ == 254) {
                 w.relogio.minutos = 12 * 60;
                 quem("carismatico");
+                w.marcar(ctx_.dados.mundo.requer, "", true);  // 1.39: com a estrada limpa são cinco povos
                 verificar(w.aceitarChamado("unir"), "o chamado para unir os povos");
                 cena.abrirChamado();
             }
@@ -2388,10 +2391,100 @@ void Roteiro::noMundo(WorldScene& cena) {
             if (quadro_ == 130) proxima();
             return;
         }
-        case 66: {  // 1.38: o livro da família e a nova dinastia (o último passo troca de cena e de partida)
+        case 66: {  // 1.39: o emissário na praça, os cinco povos e um conflito pelo mapa das Terras
+            if (cena.decisaoAberta() && quadro_ % 5 == 0) in.simularToque(SDL_SCANCODE_ESCAPE);
+            const DadosDiplomacia& dd = ctx_.dados.diplomacia;
+            if (quadro_ == 1) {
+                for (const char* r : {"madeira", "pedra", "ouro", "comida"}) w.inventario.definir(r, 900);
+                w.marcar(ctx_.dados.mundo.requer, "", true);
+                w.chamado.id.clear();  // só o que é desta etapa na tela
+                w.esquadras.clear();
+                w.esquadras.push_back({w.proximaEsquadra++, "lanceiros", "Lobos de Valdren", "reserva", 8, 3});
+                w.marcos.erase("recebeu:elfos");
+                w.diplomacia = {};
+                w.diplomacia.conflito = {"bosque", w.relogio.dia, w.relogio.dia + dd.dura, 0.0f, "", 0};
+                w.diplomacia.visita = {"elfos", "saudacao", w.relogio.dia, false};
+                w.diplomacia.proximaVisita = w.relogio.dia + 5;
+                w.mudarRelacao("elfos", 5.0f - w.relacaoCom("elfos"));
+                w.relogio.minutos = 10 * 60;
+                w.sincronizarEmissario();
+                w.jogador.pos = {dd.lugar.x * 16.0f + 8, dd.lugar.y * 16.0f + 28};
+                w.jogador.dir = Direcao::Cima;
+                espera_ = 0;
+            }
+            if (quadro_ > 1 && quadro_ < 8) return;
+            if (quadro_ == 8 && (!cena.pilha().empty() || !cena.cartao().empty())) {
+                in.simularToque(SDL_SCANCODE_ESCAPE);
+                if (++espera_ < 4000) quadro_ = 6;
+                return;
+            }
+            if (quadro_ == 40) {
+                verificar(w.alvo().tipo == TipoInteracao::Receber, "o emissário dos elfos espera na praça (1.39)");
+                capturar("142_emissario_na_praca");
+            }
+            if (quadro_ == 42) in.simularToque(SDL_SCANCODE_E);
+            if (quadro_ == 52) {
+                verificar(cena.aberto(Painel::Audiencia) && w.relogio.parado, "E abre a audiência e o relógio para");
+                capturar("143_audiencia");
+                abatesAntes_ = w.inventario.quantidade("comida");
+            }
+            if (quadro_ == 54) in.simularToque(SDL_SCANCODE_E);  // a primeira resposta: servir um banquete
+            if (quadro_ == 62) {
+                verificar(w.diplomacia.visita.ouvida && w.relacaoCom("elfos") == 13.0f && w.inventario.quantidade("comida") == abatesAntes_ - 25, "o banquete agrada os elfos");
+                capturar("144_audiencia_resposta");
+            }
+            if (quadro_ == 64) in.simularToque(SDL_SCANCODE_E);
+            if (quadro_ == 72) {
+                verificar(!cena.aberto(Painel::Audiencia), "E fecha a audiência");
+                in.simularToque(SDL_SCANCODE_T);
+            }
+            if (quadro_ >= 80 && quadro_ < 96 && quadro_ % 4 == 0 && cena.povoNosVizinhos() != "elfos") in.simularToque(SDL_SCANCODE_D);
+            if (quadro_ == 100) {
+                verificar(cena.aberto(Painel::Vizinhos) && cena.povoNosVizinhos() == "elfos", "os vizinhos mostram os cinco povos, e D anda entre eles");
+                capturar("145_vizinhos_elfos");
+            }
+            if (quadro_ == 102) in.simularToque(SDL_SCANCODE_T);
+            if (quadro_ == 110) in.simularToque(SDL_SCANCODE_R);
+            if (quadro_ == 118) in.simularClique(ke::BotaoMouse::Esquerdo, {80, 66});  // o Bosque Branco, no canto do mapa
+            if (quadro_ == 126) {
+                verificar(cena.painelRegioesAberto() && cena.lugarNoMapa() == "povo:elfos", "o clique escolhe a terra dos elfos no mapa");
+                capturar("146_mapa_conflito");
+            }
+            if (quadro_ == 128) in.simularToque(SDL_SCANCODE_W);  // dá a volta: a última ordem é a esquadra lutar por eles
+            if (quadro_ == 130) in.simularToque(SDL_SCANCODE_E);
+            if (quadro_ == 138) {
+                verificar(!w.esquadras.empty() && w.esquadras[0].posto == "guerra:elfos", "a esquadra parte para lutar ao lado dos elfos");
+                in.simularToque(SDL_SCANCODE_S);  // de volta à primeira: o presente
+            }
+            if (quadro_ == 140) in.simularToque(SDL_SCANCODE_E);
+            if (quadro_ == 148) {
+                verificar(w.diplomacia.presenteDia.contains("elfos"), "o presente parte pelo mapa");
+                capturar("147_mapa_guerra");
+            }
+            if (quadro_ == 150) in.simularToque(SDL_SCANCODE_ESCAPE);
+            if (quadro_ == 156) {
+                in.simularMouse({-1, -1});
+                w.dormir(false);
+                w.relogio.minutos = 10 * 60;
+                verificar(w.diplomacia.conflito.balanca > 0.0f && w.diplomacia.conflito.apoio == "elfos", std::format("a noite de luta pende para os elfos ({:.0f})", w.diplomacia.conflito.balanca));
+            }
+            if (quadro_ == 166) capturar("148_manha_do_conflito");
+            if (quadro_ == 168) in.simularToque(SDL_SCANCODE_E);
+            if (quadro_ == 176) in.simularToque(SDL_SCANCODE_Y);
+            if (quadro_ == 184) capturar("149_familia_povos");
+            if (quadro_ == 186) in.simularToque(SDL_SCANCODE_ESCAPE);
+            if (quadro_ == 194) {
+                w.esquadras.clear();
+                w.diplomacia = {};
+                w.diplomacia.proximaVisita = 9999;
+                proxima();
+            }
+            return;
+        }
+        case 67: {  // 1.38: o livro da família e a nova dinastia (o último passo troca de cena e de partida)
             if (cena.decisaoAberta() && quadro_ % 5 == 0) in.simularToque(SDL_SCANCODE_ESCAPE);
             if (quadro_ == 1) {
-                if (!w.coroaEterna()) {  // a etapa sozinha (-Etapa 66)
+                if (!w.coroaEterna()) {  // a etapa sozinha (-Etapa 67)
                     w.marcar("final:aprisionar", "", true), w.marcar("era:coroa_eterna", "Coroa da Chama", true);
                     w.reino.eraForcada = 3;
                     quadro_ = -500;
@@ -2479,7 +2572,7 @@ void Roteiro::noMundo(WorldScene& cena) {
             if (quadro_ == 210) proxima();
             return;
         }
-        case 67:
+        case 68:
             w.reino.eraForcada = 0;
             w.reino.eraVisual = 0.0f;
             terminar();

@@ -4,6 +4,10 @@ O que cada versão trouxe, da mais nova para a mais antiga. **Contém revelaçõ
 
 As fases 9 a 21 fazem parte do plano da 2.0, em [VISAO_2.0.md](VISAO_2.0.md).
 
+## 1.39
+
+A 1.39 trouxe dois povos novos, os elfos do Bosque Branco e as tribos do norte, com tratados, missões e casamentos. Os cinco povos agora brigam entre si no mapa das Terras: dá para mandar presentes, suprimentos ou uma esquadra, e até mediar a paz. A cada poucos dias, um emissário vem à praça falar com quem reina.
+
 ## 1.38
 
 A 1.38 deu um fim à dinastia: com três chamados cumpridos, o eco da Chama se cala e o livro conta a história da família, reinado por reinado. Dali se segue reinando ou se funda uma nova dinastia, com o nome de um antepassado, uma relíquia e o brasão.

@@ -12,6 +12,7 @@
 #include "Game/Kingdom/Chamados.h"
 #include "Game/Kingdom/Castelo.h"
 #include "Game/Kingdom/Dinastia.h"
+#include "Game/Kingdom/Diplomacia.h"
 #include "Game/Kingdom/Cotidiano.h"
 #include "Game/Kingdom/Faccoes.h"
 #include "Game/Kingdom/Mercado.h"
@@ -32,7 +33,8 @@ namespace koa {
 // v13: o povo com nome (people.json); v14: vizinhos, tratados, reputação e desvios (factions.json)
 // v19: o chamado do reinado (calling.json); v20: o destino dos irmãos e a disputa pela coroa (family.json)
 // v21: o número da dinastia, a herança e as casas anteriores (family.json)
-constexpr int VERSAO_SAVE = 21;
+// v22: a diplomacia: o conflito, a visita e os presentes (factions.json)
+constexpr int VERSAO_SAVE = 22;
 
 struct EstadoConstrucao {
     std::string id, def;
@@ -134,6 +136,7 @@ struct DadosSave {
     Reputacao reputacao;
     std::map<std::string, int> desvios;
     std::string suspeito;
+    EstadoDiplomacia diplomacia;  // v22
     // market.json (v15). Saves antigos: o mercado começa sem pressão e sem histórico
     bool temMercado = false;
     EstadoMercado mercado;

@@ -111,6 +111,8 @@
     "fama:avarento": "Dizem que o cofre de Valdren tem mais trancas que portas.",
     "fama:devoto": "As velas da capela não se apagam mais: {o herdeiro é tido como devoto|a herdeira é tida como devota}.",
     "fama:arcano": "Os mais velhos fazem o sinal das cinzas quando {o herdeiro|a herdeira} passa: dizem que {ele|ela} mexe com o que não devia.",
+    "recebeu:*": "Valdren recebeu {nome} na praça pela primeira vez. As crianças seguiram a visita até o portão.",
+    "conflito:*": "{nome}.",
     "tratado:*": "Valdren firmou um tratado: {nome}.",
     "rompeu:*": "Um tratado foi rompido: {nome}.",
     "desvio:*": "Descobriu-se que {nome} desviava ouro do cofre do reino.",
