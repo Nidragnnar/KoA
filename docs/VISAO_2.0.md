@@ -187,6 +187,13 @@ P4.3 da auditoria, como ela recomendou: não um degrau a mais de desenvolvimento
 - A ameaça nova: o eco da Chama em terras distantes atiça as criaturas (toda horda vem 25% mais forte), com notícias a cada 14 dias.
 - A partida continua: o reinado é eterno, e a linhagem segue (fase 21).
 - **Limite assumido** na 1.18: não havia arte `_e4`. Na 1.20 o vilarejo da Coroa ganhou chão, muro, água e cristal próprios do NidraIA (estilo `coroa`); as construções seguem com a arte da Alta Fantasia, sob a cor de cada Coroa.
+### O chamado do reinado (feito, versão 1.36)
+O pós-jogo ganhou um motivo para continuar (`Data/Kingdom/chamados.json`). Na Coroa Eterna, e de novo a cada sucessão, quem reina escolhe um de dois chamados. Contam os traços (a vocação também facilita), o final escolhido na Torre, a obra que ficou pela metade e o que o reinado anterior acabou de cumprir.
+- **Caçar o eco**: uma criatura marcada pela brasa acorda na região mais corrompida (floresta, cripta, minas ou pântano), e as criaturas de lá ficam com 30% mais vida. Cada uma vencida tira um terço da força que o eco dá às hordas; com três, ele se cala. A terra fica limpa e o cofre ganha 200 de ouro.
+- **Erguer uma grande obra**: Farol da Linhagem, Grande Biblioteca ou Jardim dos Reis, em três etapas com 5 dias entre elas (3 com vocação). A obra parada espera o próximo reinado que for chamado para ela.
+- **Unir os povos**: um emissário a cada 2 dias (60 de ouro, 20 de comida, +10 de relação; +15 com vocação) até os três vizinhos terem relação 30 e um tratado assinado. A paz rende para sempre. Só com emissários e tratados, a partir das relações iniciais, são 21 dias (13 com vocação).
+- O chamado que não foi cumprido até a sucessão se perde.
+- Fica para depois: o destino dos irmãos que não reinam (governar aldeia, comandar esquadra, casar com vizinho, entrar na guilda) e o fim da dinastia (três chamados cumpridos, a história da família e uma nova dinastia).
 ### Depois do plano da auditoria (para decidir mais tarde)
 - Todos os itens da auditoria estão feitos. A arte própria do que usava sprites emprestados ficou pronta (criaturas novas na 1.19; pântano, torre e Coroa Eterna na 1.20). Próximos passos naturais: mais facções (elfos, tribos do norte). Escoltar e guardar com a Guarda a partir do mapa ficou pronto na 1.34.
 ### Depois da 2.0 (para decidir mais tarde)
@@ -197,6 +204,6 @@ P4.3 da auditoria, como ela recomendou: não um degrau a mais de desenvolvimento
 
 ## Notas técnicas
 
-- Cada fase que mudar o que é salvo sobe a versão do save (5, 6...), sempre com migração dos saves antigos e teste com cópia de save real. A fase 11 levou o save para a v6 (`regions.json`) a 12 para a v7 (`council.json`) a 13 para a v8 (`defense.json`), a 14 para a v9 (`guild.json`), a 15 para a v10 (`life.json`), a 16 para a v11 (`castle.json`), a 17 para a v12 (a semente do sorteio no `metadata.json`) a 18 para a v13 (`people.json`) a 19 para a v14 (`factions.json`) a 20 para a v15 (`market.json`) a 21 para a v16 (`family.json`) o mundo vivo para a v17 (`villages.json`) e a Guarda Real para a v18 (`guard.json`).
+- Cada fase que mudar o que é salvo sobe a versão do save (5, 6...), sempre com migração dos saves antigos e teste com cópia de save real. A fase 11 levou o save para a v6 (`regions.json`) a 12 para a v7 (`council.json`) a 13 para a v8 (`defense.json`), a 14 para a v9 (`guild.json`), a 15 para a v10 (`life.json`), a 16 para a v11 (`castle.json`), a 17 para a v12 (a semente do sorteio no `metadata.json`) a 18 para a v13 (`people.json`) a 19 para a v14 (`factions.json`) a 20 para a v15 (`market.json`) a 21 para a v16 (`family.json`) o mundo vivo para a v17 (`villages.json`) a Guarda Real para a v18 (`guard.json`) e o chamado do reinado para a v19 (`calling.json`).
 - Conteúdo (crônicas, títulos, eventos, cargos, estações) em JSON dentro de `Data/`, como missões e diálogos hoje.
 - O roteiro ponta a ponta ganha etapas a cada fase; a arte nova vem do NidraIA em sessão separada.

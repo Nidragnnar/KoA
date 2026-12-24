@@ -26,6 +26,8 @@
     { "id": "rei_estandartes", "nome": "Rei dos Sete Estandartes", "nome_f": "Rainha dos Sete Estandartes", "descricao": "Sete tipos de obra de pé num reino renascido.",
       "requer": { "tipos_min": 7, "era_min": 2 } },
     { "id": "coroa_eterna", "nome": "Soberano da Coroa Eterna", "nome_f": "Soberana da Coroa Eterna", "descricao": "Levou Valdren das cinzas à Quinta Era.",
-      "requer": { "marcos": ["era:coroa_eterna"] } }
+      "requer": { "marcos": ["era:coroa_eterna"] } },
+    { "id": "chamado", "nome": "Aquele que Ouviu o Chamado", "nome_f": "Aquela que Ouviu o Chamado", "descricao": "Depois da Coroa Eterna, ainda encontrou o que fazer por Valdren.",
+      "requer": { "marcos": ["chamado_cumprido"] } }
   ]
 }

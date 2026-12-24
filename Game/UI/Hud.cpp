@@ -598,7 +598,7 @@ void Hud::combate(ke::Renderer2D& r, const World& w, float tempo) {
         const InimigoDef& d = dados_.inimigos.at(i.tipo);
         if (!d.chefe || !i.perseguindo) continue;
         desenharPainel(r, {170, 298}, {300, 26});  // embaixo, longe dos avisos
-        retrato(r, "mini/" + i.tipo, {130, 290}, 36);  // 1.31
+        retrato(r, "mini/" + (d.aparencia.empty() ? i.tipo : d.aparencia), {130, 290}, 36);  // 1.31
         f_.desenharCentralizado(r, d.nome, {320, 306}, cor::ruim);
         barra(r, {180, 313}, 280, static_cast<float>(i.vida) / i.vidaMax, {0.75f, 0.15f, 0.2f, 1});
     }
@@ -625,6 +625,7 @@ void Hud::combate(ke::Renderer2D& r, const World& w, float tempo) {
         f_.desenhar(r, prog, {8 + l - 7 - f_.largura(prog), yEsq + 3}, cor::ouro);
         yEsq += 17;
     }
+    if (!w.chamado.id.empty() && !w.chamado.cumprido) fita(r, 8, yEsq, "Chamado: " + w.objetivoDoChamado(), {0.45f, 0.7f, 1.0f, 1});  // 1.36
 }
 
 void Hud::lojaForja(ke::Renderer2D& r, const World& w, const std::vector<std::string>& itens, int sel) {
@@ -2099,6 +2100,115 @@ void Hud::desenharDica(ke::Renderer2D& r, glm::vec2 mouse, bool soPaineis) {
 
 // ---------- Fase 21: a família ----------
 
+std::vector<std::string> Hud::acoesChamado(const World& w) const {
+    std::vector<std::string> v;
+    for (const OpcaoChamado& o : w.chamadosOferecidos()) v.push_back("o:" + o.id);
+    if (w.chamado.id == "unir" && !w.chamado.cumprido)
+        for (const FaccaoDef& f : dados_.faccoes.faccoes) v.push_back("e:" + f.id);
+    return v;
+}
+
+// 1.36: com a escolha aberta, dois cartões lado a lado; depois dela, o chamado e o que falta
+void Hud::painelChamado(ke::Renderer2D& r, const World& w, int sel, float tempo) {
+    r.retangulo({0, 0}, {640, 360}, {0.02f, 0.03f, 0.06f, 0.55f});
+    const DadosChamados& d = dados_.chamados;
+    // A cena de cada chamado: a região da brasa, a obra pronta ou a mesa do conselho
+    auto imagem = [&](const std::string& id, const std::string& alvo, glm::vec2 p) {
+        if (id == "cacar") cena(r, "regiao_" + alvo, p, {240, 116});
+        else if (id == "unir") cena(r, "conselho", p, {240, 116});
+        else {
+            cena(r, "era_3", p, {240, 116}, 0.55f);
+            const ke::SpriteRegion& sp = rec_.regiao(std::format("{}_n{}", alvo, dados_.construcoes.at(alvo).nivelMax()));
+            const glm::vec2 t(sp.tamanho);
+            const glm::vec2 tam = glm::floor(t * std::min(1.5f, 110.0f / t.y));
+            r.quad(*sp.textura, {std::floor(p.x + 120 - tam.x / 2), p.y + 114 - tam.y}, tam, sp.uv);
+        }
+    };
+    const Membro& h = w.herdeiro();
+    if (const auto opcoes = w.chamadosOferecidos(); !opcoes.empty()) {
+        const glm::vec2 p{40, 24}, s{560, 304};
+        desenharPainel(r, p, s);
+        painelClicavel(p, s);
+        f_.desenharCentralizado(r, "O chamado do reinado", {320, p.y + 14}, cor::ouro, true, 2);
+        f_.desenharCentralizado(r, std::format("{}º reinado: o que {} vai deixar para Valdren?", w.linhagem.reinado, h.nome), {320, p.y + 29}, cor::apagado);
+        const float larg = 264.0f, x0 = 320.0f - (opcoes.size() * (larg + 8.0f) - 8.0f) / 2;
+        for (size_t i = 0; i < opcoes.size(); ++i) {
+            const ChamadoDef& c = *d.chamado(opcoes[i].id);
+            const glm::vec2 q{x0 + i * (larg + 8.0f), p.y + 40}, t{larg, s.y - 60};
+            const bool s1 = static_cast<int>(i) == sel;
+            r.retangulo(q, t, s1 ? glm::vec4{0.30f, 0.21f, 0.13f, 0.9f} : glm::vec4{0.047f, 0.031f, 0.024f, 0.42f});
+            const float pulso = 0.8f + 0.2f * std::sin(tempo * 4.0f);
+            r.contorno(q, t, s1 ? cor::ouro * glm::vec4(pulso, pulso, pulso, 1) : cor::borda);
+            cliques.area(q, t, static_cast<int>(i));
+            imagem(opcoes[i].id, opcoes[i].alvo, q + glm::vec2(12, 11));
+            float y = q.y + 134;
+            f_.desenhar(r, c.nome, {q.x + 12, y}, s1 ? cor::ouro : cor::texto, true, 2);
+            y += 17;
+            // Onde (a região) ou o quê (o nome da obra)
+            std::string alvo;
+            if (c.id == "cacar") alvo = "Onde: " + w.nomeRegiao(opcoes[i].alvo) + ".";
+            if (c.id == "obra") {
+                const BuildingDef& o = dados_.construcoes.at(opcoes[i].alvo);
+                const BuildingData* b = w.obraDoTipo(opcoes[i].alvo);
+                alvo = "A obra: " + o.nivel(o.nivelMax())->nome + (b ? ", que ficou pela metade." : ".");
+            }
+            auto paragrafo = [&](const std::string& txt, glm::vec4 cr) {
+                for (const auto& l : quebrarLinhas(f_, txt, static_cast<int>(larg) - 24)) f_.desenhar(r, l, {q.x + 12, y}, cr), y += 11;
+                y += 2;
+            };
+            if (!alvo.empty()) paragrafo(alvo, cor::texto);
+            paragrafo(c.descricao, cor::apagado);
+            paragrafo(c.premio, cor::bom);
+            if (w.vocacaoPara(c.id)) paragrafo("Vocação de " + h.nome + ": " + c.facilita + ".", cor::ouro);
+        }
+        rodapeTeclas(r, "A/D ou mouse escolher   E ou clique aceitar   Esc decidir depois", p.y + s.y - 10);
+        return;
+    }
+    const auto acoes = acoesChamado(w);
+    const glm::vec2 s{560, 250}, p{40, 55};
+    desenharPainel(r, p, s);
+    painelClicavel(p, s);
+    const ChamadoDef* c = d.chamado(w.chamado.id);
+    f_.desenharCentralizado(r, c ? c->nome : "O chamado do reinado", {320, p.y + 14}, cor::ouro, true, 2);
+    if (!c) {
+        f_.desenharCentralizado(r, "Valdren já ouviu todos os chamados.", {320, p.y + 60}, cor::texto);
+        rodapeTeclas(r, "Esc fechar", p.y + s.y - 12);
+        return;
+    }
+    imagem(c->id, w.chamado.alvo, {p.x + 16, p.y + 34});
+    float y = p.y + 160;
+    for (const auto& l : quebrarLinhas(f_, c->descricao, 240)) f_.desenhar(r, l, {p.x + 16, y}, cor::apagado), y += 11;
+    const float xd = p.x + 274;
+    const int ld = static_cast<int>(s.x) - 290;
+    y = p.y + 36;
+    auto linha = [&](const std::string& txt, glm::vec4 cr) {
+        for (const auto& l : quebrarLinhas(f_, w.concorda(txt), ld)) f_.desenhar(r, l, {xd, y}, cr), y += 11;
+        y += 4;
+    };
+    linha(w.objetivoDoChamado(), w.chamado.cumprido ? cor::bom : cor::texto);
+    linha(c->premio, cor::bom);
+    if (w.vocacaoPara(c->id) && !w.chamado.cumprido) linha("Vocação de " + h.nome + ": " + c->facilita + ".", cor::ouro);
+    if (!acoes.empty()) {  // os emissários
+        y += 2;
+        for (size_t i = 0; i < acoes.size(); ++i) {
+            const std::string id = acoes[i].substr(2);
+            const bool s1 = static_cast<int>(i) == sel, unido = w.povoUnido(id);
+            const bool tratado = std::ranges::any_of(w.tratados, [&](const std::string& t) { const TratadoDef* x = dados_.faccoes.tratado(t); return x && x->faccao == id; });
+            if (s1) r.retangulo({xd - 4, y - 3}, {static_cast<float>(ld) + 8, 26}, {0.45f, 0.36f, 0.22f, 0.45f});
+            cliques.area({xd - 4, y - 3}, {static_cast<float>(ld) + 8, 26}, static_cast<int>(i));
+            f_.desenhar(r, dados_.faccoes.faccao(id)->nome, {xd, y}, unido ? cor::bom : s1 ? cor::ouro : cor::texto);
+            const std::string rel = std::format("relação {:+.0f} de {:.0f}   {}", w.relacaoCom(id), d.relacao, tratado ? "tratado assinado" : "sem tratado (V)");
+            f_.desenhar(r, unido ? "em paz com Valdren" : rel, {xd + 6, y + 11}, unido ? cor::bom : cor::apagado);
+            y += 27;
+        }
+        const std::string falta = w.podeMandarEmissario(acoes[std::clamp(sel, 0, static_cast<int>(acoes.size()) - 1)].substr(2));
+        f_.desenhar(r, "Emissário:", {xd, y + 2}, cor::apagado);
+        custoEmLinha(r, w.custoEmissario(), w.inventario, {xd + f_.largura("Emissário:") + 6, y + 2});
+        f_.desenhar(r, falta.empty() ? "pronto para partir" : falta, {xd + 130, y + 2}, falta.empty() ? cor::bom : cor::ruim);
+    }
+    rodapeTeclas(r, acoes.empty() ? "Esc fechar" : "W/S ou mouse escolher   E ou clique mandar o emissário   Esc fechar", p.y + s.y - 12);
+}
+
 std::vector<std::string> Hud::acoesFamilia(const World& w) const {
     std::vector<std::string> v;
     const Membro& h = w.herdeiro();
@@ -2107,6 +2217,7 @@ std::vector<std::string> Hud::acoesFamilia(const World& w) const {
         for (const ConjugeDef& cj : dados_.linhagem.conjuges) v.push_back("c:" + cj.id());
     for (const Membro* f : w.linhagem.filhosDe(h.id))
         if (f->vivo) v.push_back(std::string(f->adulto ? "s:" : "t:") + std::to_string(f->id));
+    if (w.coroaEterna()) v.push_back("k:chamado");  // 1.36: sempre a última linha
     return v;
 }
 
@@ -2134,6 +2245,8 @@ void Hud::painelFamilia(ke::Renderer2D& r, const World& w, int sel, int confirma
             const std::string id = lista[sel].substr(2);
             if (lista[sel].starts_with("c:")) {
                 if (const ConjugeDef* cj = dl.conjuge(id)) rosto = cj->npc.empty() ? "conjuge_" + cj->faccao : cj->npc, nome = w.nomeConjuge(*cj);
+            } else if (lista[sel].starts_with("k:")) {
+                if (const Membro* cj = w.linhagem.membro(h.conjuge)) rosto = retratoDe(w, *cj), nome = cj->nome;
             } else if (const Membro* f = w.linhagem.membro(std::stoi(id))) rosto = retratoDe(w, *f), nome = f->nome;
         } else if (const Membro* cj = w.linhagem.membro(h.conjuge)) rosto = retratoDe(w, *cj), nome = cj->nome;
         const float xr = p.x + s.x - 164;
@@ -2175,6 +2288,17 @@ void Hud::painelFamilia(ke::Renderer2D& r, const World& w, int sel, int confirma
         r.retangulo({p.x + 30, topo}, {1, y - 7 - topo}, cor::borda);
         y += 2;
     }
+    // 1.36: o chamado do reinado, sempre a última opção da lista
+    if (w.coroaEterna()) {
+        const int k = static_cast<int>(acoesFamilia(w).size()) - 1;
+        const glm::vec2 b{p.x + s.x - 164, p.y + 134}, bt{148, 32};
+        const ChamadoDef* ch = dados_.chamados.chamado(w.chamado.id);
+        r.retangulo(b, bt, k == sel ? glm::vec4{0.45f, 0.36f, 0.22f, 0.45f} : glm::vec4{0.047f, 0.031f, 0.024f, 0.42f});
+        r.contorno(b, bt, k == sel ? cor::ouro : cor::borda);
+        cliques.area(b, bt, k);
+        f_.desenhar(r, w.chamado.cumprido ? "Chamado cumprido" : "Chamado do reinado", b + glm::vec2(7, 6), w.chamado.cumprido ? cor::bom : cor::apagado);
+        f_.desenhar(r, caber(f_, ch ? ch->nome : w.chamadosOferecidos().empty() ? "Todos já foram cumpridos" : "Escolher (E)", 136), b + glm::vec2(7, 18), k == sel ? cor::ouro : cor::texto);
+    }
     // O que os traços de quem reina fazem
     std::string efeitos;
     for (const auto& t : h.tracos)
@@ -2185,13 +2309,14 @@ void Hud::painelFamilia(ke::Renderer2D& r, const World& w, int sel, int confirma
     // As ações: casar, escolher tutor, passar a coroa
     const auto acoes = acoesFamilia(w);
     y = p.y + 190;
-    if (acoes.empty())
+    if (acoes.empty() || acoes.front().starts_with("k:"))
         f_.desenhar(r, h.conjuge ? std::format("{} com {}. O próximo filho nasce em {} dias.", w.mulher(h) ? "Casada" : "Casado", w.linhagem.membro(h.conjuge)->nome,
                                                std::max(0, w.linhagem.proximoNascimento - w.relogio.dia))
                                  : "Ninguém para casar.",
-                    {p.x + 18, y}, cor::apagado);
-    for (int k = 0; k < static_cast<int>(acoes.size()) && y < p.y + s.y - 26; ++k, y += 14) {
+                    {p.x + 18, y}, cor::apagado), y += 14;
+    for (int k = 0; k < static_cast<int>(acoes.size()) && y < p.y + s.y - 20; ++k, y += 14) {
         const std::string& a = acoes[k];
+        if (a.starts_with("k:")) continue;  // 1.36: o chamado fica embaixo dos retratos
         const std::string id = a.substr(2);
         std::string texto, estado;
         bool pode = false;

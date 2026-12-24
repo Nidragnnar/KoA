@@ -143,10 +143,12 @@ TEST(Animacao, CadaChefeTemOsQuadrosProprios) {
     for (const auto& [id, d] : dados().inimigos) {
         if (!d.chefe) continue;
         ++chefes;
-        for (const char* pose : {"arma", "golpe", "abalo", "joelhos", "caido"})
+        for (const char* pose : {"arma", "golpe", "abalo", "joelhos", "caido"}) {
+            if (std::string(pose) == "joelhos" && dados().chamados.brasaDoInimigo(id)) continue;  // 1.36: a brasa não se rende
             EXPECT_NE(atlas->find(std::format("\"inimigo_{}_{}\"", d.aparencia.empty() ? id : d.aparencia, pose)), std::string::npos) << id << " " << pose;
+        }
     }
-    EXPECT_EQ(chefes, 4);
+    EXPECT_EQ(chefes, 8);  // 4 da história + 4 brasas
 }
 
 TEST(Animacao, OQuadroDoChefeSegueALuta) {

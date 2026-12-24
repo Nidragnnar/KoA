@@ -1,0 +1,389 @@
+{
+  "cronicas": [
+    {
+      "dia": 1,
+      "era": 0,
+      "marco": "chegada",
+      "reinado": 1,
+      "texto": "O último herdeiro voltou a Valdren depois de anos de exílio. Encontrou cinzas, ruínas e oito sobreviventes."
+    },
+    {
+      "dia": 1,
+      "era": 0,
+      "marco": "casa_reconstruida",
+      "reinado": 1,
+      "texto": "O herdeiro reergueu a casa dos antepassados. Pela primeira vez em anos, saiu fumaça de uma chaminé em Valdren."
+    },
+    {
+      "dia": 1,
+      "era": 0,
+      "marco": "titulo:senhor_cinzas",
+      "reinado": 1,
+      "texto": "O povo passou a chamar o herdeiro de Senhor das Cinzas."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "conselho_formado",
+      "reinado": 1,
+      "texto": "Pela primeira vez desde a Queda, Valdren teve um Conselho Real. O povo pediu, e o herdeiro aceitou ouvir."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "titulo:restaurador",
+      "reinado": 1,
+      "texto": "O povo passou a chamar o herdeiro de O Restaurador."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "construiu:campo",
+      "reinado": 1,
+      "texto": "A primeira horta foi arada em terra que não via semente desde a Queda."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "construiu:taverna",
+      "reinado": 1,
+      "texto": "A taverna reabriu as portas. Naquela noite, alguém cantou na praça."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "construiu:moradia",
+      "reinado": 1,
+      "texto": "Uma família voltou a ter teto: a primeira moradia nova de Valdren."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "construiu:mercado",
+      "reinado": 1,
+      "texto": "Um mercado abriu na praça. O ouro voltou a trocar de mãos."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "construiu:forja",
+      "reinado": 1,
+      "texto": "A forja voltou a arder. O som do martelo de Bram ecoou pelo vilarejo."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "construiu:capela",
+      "reinado": 1,
+      "texto": "Uma capela foi erguida para os nomes que ninguém mais lembrava."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "visitou:floresta",
+      "reinado": 1,
+      "texto": "O herdeiro seguiu a estrada leste e entrou na Floresta Amaldiçoada, onde as árvores sussurram."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "visitou:cripta",
+      "reinado": 1,
+      "texto": "Sob a floresta, o herdeiro desceu à Cripta do Cavaleiro."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "missao:limpar_estrada",
+      "reinado": 1,
+      "texto": "A estrada leste foi limpa das sombras. Logo os viajantes voltariam a usá-la."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "titulo:protetor",
+      "reinado": 1,
+      "texto": "O povo passou a chamar o herdeiro de Protetor dos Povos."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "chefe_cavaleiro_caido",
+      "reinado": 1,
+      "texto": "O Cavaleiro Caído tombou na cripta. Com ele, algo antigo e preso se libertou."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "titulo:libertador",
+      "reinado": 1,
+      "texto": "O povo passou a chamar o herdeiro de Libertador da Magia."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "era:1",
+      "reinado": 1,
+      "texto": "O reino entrou em uma nova era: O Despertar da Coroa. As cinzas pararam de cair."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "era:2",
+      "reinado": 1,
+      "texto": "O reino entrou em uma nova era: Reino Renascido. Pedra branca, estandartes e uma fonte na praça."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "primeiro_cristal",
+      "reinado": 1,
+      "texto": "O herdeiro arrancou o primeiro cristal das minas. Brilhava como se lembrasse do sol."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "castelo_n2",
+      "reinado": 1,
+      "texto": "A Torre de Menagem voltou a ficar de pé. Pela primeira vez desde a Queda, um estandarte da linhagem tremulou no alto do castelo."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "castelo_n3",
+      "reinado": 1,
+      "texto": "O Salão Real abriu as portas. O herdeiro recebeu o povo sob um teto que os reis antigos tinham deixado ruir."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "ala:quartel",
+      "reinado": 1,
+      "texto": "Uma nova ala subiu no castelo: Quartel Real."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "ala:biblioteca",
+      "reinado": 1,
+      "texto": "Uma nova ala subiu no castelo: Biblioteca Real."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "cargo:marechal:oswin",
+      "reinado": 1,
+      "texto": "Oswin, Marechal jurou servir no Conselho Real."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "pista:ordem_chamuscada",
+      "reinado": 1,
+      "texto": "Fragmento da Queda encontrado: Ordem real, chamuscada."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "pista:lapide_rainha",
+      "reinado": 1,
+      "texto": "Fragmento da Queda encontrado: A lápide sem corpo."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "pista:inscricao_poco",
+      "reinado": 1,
+      "texto": "Fragmento da Queda encontrado: Inscrição no fundo do poço."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "pista:diario_soldado",
+      "reinado": 1,
+      "texto": "Fragmento da Queda encontrado: Diário de um soldado."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "pista:juramento_hadrian",
+      "reinado": 1,
+      "texto": "Fragmento da Queda encontrado: Juramento gravado na pedra."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "pista:carta_selada",
+      "reinado": 1,
+      "texto": "Fragmento da Queda encontrado: Carta selada com o brasão real."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "misterio:primeiro_ato",
+      "reinado": 1,
+      "texto": "As peças se juntaram: a Queda das Cinzas começou dentro do castelo, pelas mãos do próprio rei. Resta saber para onde foi a Chama."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "titulo:guardiao_memoria",
+      "reinado": 1,
+      "texto": "O povo passou a chamar o herdeiro de Guardião da Memória."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "pista:carta_pregador",
+      "reinado": 1,
+      "texto": "Fragmento da Queda encontrado: Carta do Pregador Cinzento."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "pista:diario_iniciado",
+      "reinado": 1,
+      "texto": "Fragmento da Queda encontrado: Diário de um iniciado."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "pista:memoria_biblioteca",
+      "reinado": 1,
+      "texto": "Fragmento da Queda encontrado: Memória da Biblioteca."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "pista:genealogia_queimada",
+      "reinado": 1,
+      "texto": "Fragmento da Queda encontrado: Genealogia queimada."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "escolha:sacerdotisa:entregar",
+      "reinado": 1,
+      "texto": "A Sacerdotisa das Cinzas foi levada pela Ordem Arcana. Os magos agradeceram com cristal."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "misterio:segundo_ato",
+      "reinado": 1,
+      "texto": "O segundo ato da Queda se fechou: quem levou a Chama foi Varek, o irmão que a linhagem apagou dos registros. Ele espera na Torre do Selo."
+    },
+    {
+      "dia": 2,
+      "era": 1,
+      "marco": "era:3",
+      "reinado": 1,
+      "texto": "O reino entrou em uma nova era: Reino da Alta Fantasia. A magia voltou, e um dragão cruzou o céu."
+    },
+    {
+      "dia": 2,
+      "era": 3,
+      "marco": "titulo:rei_estandartes",
+      "reinado": 1,
+      "texto": "O povo passou a chamar o herdeiro de Rei dos Sete Estandartes."
+    },
+    {
+      "dia": 2,
+      "era": 3,
+      "marco": "faccao_hostil:culto",
+      "reinado": 1,
+      "texto": "Culto das Cinzas declarou Valdren inimiga."
+    },
+    {
+      "dia": 2,
+      "era": 3,
+      "marco": "faccao_aliada:ordem",
+      "reinado": 1,
+      "texto": "Ordem Arcana passou a chamar Valdren de aliada."
+    },
+    {
+      "dia": 2,
+      "era": 3,
+      "marco": "escolha:chama_final:aprisionar",
+      "reinado": 1,
+      "texto": "Na Torre do Selo, a Chama voltou a ser guardada, como devia ter sido desde o início. Varek viveu o resto dos dias como guardião do selo que um dia quebrou."
+    },
+    {
+      "dia": 2,
+      "era": 3,
+      "marco": "misterio:terceiro_ato",
+      "reinado": 1,
+      "texto": "A história da Queda das Cinzas chegou ao fim. O que vem agora já não é ruína: é reino."
+    },
+    {
+      "dia": 2,
+      "era": 3,
+      "marco": "titulo:fim_da_queda",
+      "reinado": 1,
+      "texto": "O povo passou a chamar o herdeiro de Aquele que Encerrou a Queda."
+    },
+    {
+      "dia": 3,
+      "era": 3,
+      "marco": "desejo_seguranca:3",
+      "reinado": 1,
+      "texto": "Joana Serrano dormiu a noite inteira pela primeira vez desde a Queda."
+    },
+    {
+      "dia": 3,
+      "era": 3,
+      "marco": "desejo_castelo:4",
+      "reinado": 1,
+      "texto": "Fausto Corvo-Branco subiu a colina para ver a Torre de Menagem de perto."
+    },
+    {
+      "dia": 3,
+      "era": 3,
+      "marco": "desejo_fartura:9",
+      "reinado": 1,
+      "texto": "Selma Orvalho contou os sacos do celeiro duas vezes, só para ter certeza."
+    },
+    {
+      "dia": 3,
+      "era": 3,
+      "marco": "desejo_seguranca:10",
+      "reinado": 1,
+      "texto": "Vera Orvalho dormiu a noite inteira pela primeira vez desde a Queda."
+    },
+    {
+      "dia": 3,
+      "era": 3,
+      "marco": "desejo_seguranca:13",
+      "reinado": 1,
+      "texto": "Brida Ferro-Velho dormiu a noite inteira pela primeira vez desde a Queda."
+    },
+    {
+      "dia": 3,
+      "era": 3,
+      "marco": "povo:15",
+      "reinado": 1,
+      "texto": "Valdren chegou a 15 moradores."
+    },
+    {
+      "dia": 3,
+      "era": 3,
+      "marco": "visita:corvin",
+      "reinado": 1,
+      "texto": "Corvin, um mercador viajante, chegou pela estrada leste. Valdren voltou ao mapa dos comerciantes."
+    },
+    {
+      "dia": 3,
+      "era": 3,
+      "marco": "era:coroa_eterna",
+      "reinado": 1,
+      "texto": "Começou a Quinta Era: Coroa Eterna: a Chama Guardada. O reino que era cinza tornou-se uma coroa que não se apaga."
+    },
+    {
+      "dia": 3,
+      "era": 3,
+      "marco": "titulo:coroa_eterna",
+      "reinado": 1,
+      "texto": "O povo passou a chamar o herdeiro de Soberano da Coroa Eterna."
+    }
+  ]
+}

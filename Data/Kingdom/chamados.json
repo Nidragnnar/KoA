@@ -1,0 +1,29 @@
+{
+  "_como_funciona": "O chamado do reinado (versão 1.36): depois da Coroa Eterna, quem reina escolhe um objetivo para o seu reinado. O jogo oferece dois: contam os traços de quem reina (vocacao: +2 pontos e o chamado sai mais fácil), o final escolhido na Torre (finais: +1), a grande obra que um reinado anterior deixou pela metade (+3) e o que acabou de ser cumprido (-2). Se a coroa passar antes do fim, o chamado se perde e o novo reinado escolhe outro. cacar: uma criatura marcada pela brasa acorda numa região; cada uma vencida tira um terço da força que o eco dá às hordas (três calam o eco) e limpa a terra; enquanto ela vive, as criaturas de lá têm mais vida (forca). obra: um monumento em etapas (os níveis da construção), com 'espera' dias entre elas ('espera_vocacao' com vocação). unir: emissários (um a cada 'intervalo' dias, pagando 'custo') até todos os vizinhos terem relação 'relacao' e um tratado assinado; enquanto isso a relação não esfria sozinha, e assinar com um povo irrita o rival só 'rivalidade' do normal; a paz rende 'efeitos' para sempre. Os textos aceitam '{o herdeiro|a herdeira}'.",
+  "chamados": [
+    { "id": "cacar", "nome": "Caçar o eco", "vocacao": ["valente", "forte", "impetuoso"], "finais": ["unir"],
+      "descricao": "Uma brasa da Chama acordou longe daqui e tomou o corpo de uma criatura. Enquanto ela arder, o eco chama as hordas.",
+      "premio": "O eco perde um terço da força, a terra fica limpa e o cofre ganha 200 de ouro.",
+      "facilita": "a criatura tem 20% menos vida" },
+    { "id": "obra", "nome": "Erguer uma grande obra", "vocacao": ["sabio", "frugal"], "finais": ["aprisionar"],
+      "descricao": "Um monumento que nenhum rei antigo terminou, erguido em três etapas e lembrado para sempre.",
+      "premio": "O monumento fica no vilarejo e rende para todos os reinados que vierem.",
+      "facilita": "as etapas esperam 3 dias, em vez de 5" },
+    { "id": "unir", "nome": "Unir os povos", "vocacao": ["carismatico", "astuto", "devoto"], "finais": ["destruir"],
+      "descricao": "Os três vizinhos nunca se sentaram à mesma mesa. Emissários, paciência e tratados podem mudar isso.",
+      "premio": "A Paz dos Três Povos: +8 de felicidade, +8 de segurança e 6 de ouro por dia, para sempre.",
+      "facilita": "cada emissário rende 15 de relação, em vez de 10" }
+  ],
+  "cacar": {
+    "eco_fim": 3, "ouro": 200, "corrupcao": 5, "forca": 1.3, "vida_por_caca": 0.2, "vida_vocacao": 0.8,
+    "alvos": [
+      { "regiao": "floresta", "inimigo": "brasa_floresta", "tile": [27, 14] },
+      { "regiao": "cripta", "inimigo": "brasa_cripta", "tile": [13, 4] },
+      { "regiao": "minas", "inimigo": "brasa_minas", "tile": [39, 9] },
+      { "regiao": "pantano", "inimigo": "brasa_pantano", "tile": [36, 5] }
+    ]
+  },
+  "obra": { "obras": ["farol", "biblioteca", "jardim_reis"], "espera": 5, "espera_vocacao": 3 },
+  "unir": { "relacao": 30, "custo": { "ouro": 60, "comida": 20 }, "ganho": 10, "ganho_vocacao": 15, "intervalo": 2, "rivalidade": 0.5,
+            "efeitos": { "felicidade": 8, "seguranca": 8, "ouro_dia": 6 } }
+}

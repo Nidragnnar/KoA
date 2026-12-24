@@ -484,6 +484,7 @@ std::string World::construir(const std::string& defId, glm::ivec2 tile) {
     criarEntidadeConstrucao(b);
     bloqueio_.clear();
     eventos_.push_back({EventoJogo::Tipo::ObraIniciada, pontoPorta(b), id, "", 1, n1->nome});
+    andouAObra(b);  // 1.36: a primeira etapa da grande obra
     return id;
 }
 
@@ -1215,6 +1216,7 @@ void World::dormir(bool desmaio) {
     noiteDaLinhagem(ultimoRelatorio.notas); // fase 21: nascimentos, maioridade, velhice e sucessão
     noiteDoMundo(ultimoRelatorio.notas);    // 1.14: aldeias, caravanas, viajantes e a terra tomada (até 2 notícias)
     noiteDaCoroa(ultimoRelatorio.notas);    // 1.18: a Quinta Era
+    noiteDoChamado(ultimoRelatorio.notas);  // 1.36: o objetivo do reinado
     if (perda > 0) ultimoRelatorio.variacoes.push_back({"ouro (desmaio)", -perda});
     if (desmaio) ultimoRelatorio.cena = "desmaio";
     for (auto it = prontas.rbegin(); it != prontas.rend(); ++it) ultimoRelatorio.notas.insert(ultimoRelatorio.notas.begin(), "Obra concluída: " + *it + "!");
@@ -1255,6 +1257,7 @@ bool World::melhorarConstrucao(const std::string& id) {
         marcar(std::format("muralha_n{}", b->level), b->name);
     }
     if (funcaoDe(*b) == "castelo") marcar(std::format("castelo_n{}", b->level), b->name);
+    andouAObra(*b);  // 1.36
     return true;
 }
 

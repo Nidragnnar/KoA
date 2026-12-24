@@ -66,7 +66,7 @@ bool evolui(const std::string& n) {
                                      "torre_n", "campo_n", "memorial_n", "jardim_n", "estatua_n", "muralha_", "portao_", "guilda_n",
                                      "galinheiro_n", "curral_n", "castelo_n", "banca", "banco", "carroca", "mural", "braseiro_",  // 1.22
                                      "pier", "barril", "caixote", "lenha", "pinheiro_", "outono_", "tronco_caido", "capim_", "flores_",  // 1.23
-                                     "cogumelos", "ferramentas", "horta_velha", "espantalho"};
+                                     "cogumelos", "ferramentas", "horta_velha", "espantalho"};  // as grandes obras (1.36) só existem na última era: ficam com a cor da arte
     for (const char* p : prefixos)
         if (n.starts_with(p)) return true;
     return false;

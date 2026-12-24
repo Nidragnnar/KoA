@@ -18,6 +18,7 @@ class World;
 // tira capturas em cada etapa e confere o resultado. Sai com código 0 se tudo passou.
 class Roteiro {
 public:
+    bool noChamado() const { return etapa_ == 64; }  // só nela a escolha do chamado se abre sozinha
     Roteiro(Contexto& ctx, std::filesystem::path pastaCapturas) : ctx_(ctx), pasta_(std::move(pastaCapturas)) {}
 
     void naTitulo(TitleScene& t);
@@ -36,6 +37,7 @@ private:
     std::filesystem::path pasta_;
     int fase_ = 0;       // 0: primeira partida; 1: depois de voltar ao título e continuar
     int etapa_ = 0;
+    int espera_ = 0;  // 1.36: quadros esperando a escolha do chamado se abrir
     int so_ = -1;
     int quadro_ = 0;     // passos de lógica dentro da etapa
     int quadrosTotais_ = 0;

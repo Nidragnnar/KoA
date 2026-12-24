@@ -128,6 +128,9 @@ Cada obra tem um desenho por nível (`_n1` é o primeiro). A base da casa ocupa 
 | `memorial_n1` | 32×56 | Memorial |
 | `jardim_n1` | 48×40 | Jardim |
 | `estatua_n1` | 32×72 | Estátua |
+| `farol_n1` a `_n3` | 48×28, 48×60, 48×122 | Farol da Linhagem, em etapas |
+| `biblioteca_n1` a `_n3` | 80×46, 80×60, 80×76 | Grande Biblioteca, em etapas |
+| `jardim_reis_n1` a `_n3` | 80×38, 80×46, 80×60 | Jardim dos Reis, em etapas |
 | `obra_2x2`, `obra_3x2`, `obra_3x3`, `obra_4x3`, `obra_5x3` | 32×56, 48×56, 48×72, 64×72, 80×72 | Canteiro de obras (andaimes), pelo tamanho da obra |
 
 ### Gente e bichos (16×24)

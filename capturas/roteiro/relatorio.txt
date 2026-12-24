@@ -437,7 +437,7 @@ captura: 88_mensagens
 [OK] 41 pessoas com nome; 16 andando pela vila, cada uma com a sua ficha
 [OK] hoje chove (a horta foi regada pela chuva)
 captura: 89_chuva
-[OK] 117 quadros por segundo com 46 pessoas e chuva
+[OK] 120 quadros por segundo com 46 pessoas e chuva
 [OK] a figura segue o nome: 11 mulheres entre 16 na rua
 [OK] E perto de uma aldeã abre a ficha dela
 captura: 90_ficha
@@ -552,4 +552,29 @@ captura: 111_coroa_epilogo
 [OK] o vilarejo da Coroa Eterna usa a arte própria (1.20)
 captura: 112_coroa_vilarejo
 captura: 114_coroa_dia
+[OK] o chamado do reinado oferece dois caminhos (1.36)
+captura: 115_chamado_escolha
+[OK] E aceita o chamado
+captura: 116_chamado_brasa
+[OK] vencer a brasa cumpre o chamado e enfraquece o eco
+[OK] as três grandes obras acham lugar no vilarejo
+[OK] farol: sobe para a etapa 2
+captura: 117_obra_farol_etapa2
+[OK] farol: sobe para a etapa 3
+[OK] farol: a última etapa cumpre o chamado
+captura: 118_obra_farol
+[OK] biblioteca: sobe para a etapa 2
+[OK] biblioteca: sobe para a etapa 3
+[OK] biblioteca: a última etapa cumpre o chamado
+captura: 119_obra_biblioteca
+[OK] jardim_reis: sobe para a etapa 2
+[OK] jardim_reis: sobe para a etapa 3
+[OK] jardim_reis: a última etapa cumpre o chamado
+captura: 120_obra_jardim_reis
+captura: 121_obra_farol_noite
+[OK] o chamado para unir os povos
+[OK] E manda o emissário
+captura: 122_chamado_unir
+captura: 123_chamado_fita
+captura: 124_familia_chamado
 RESULTADO: 0 falha(s)

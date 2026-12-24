@@ -91,6 +91,9 @@ public:
     static constexpr int COLUNAS_OBRAS = 5;  // 1.30: a grade das obras (a cena anda por ela com WASD)
     // Fase 21: a família. Linhas: "c:<cônjuge>" (casar), "t:<filho>" (tutor), "s:<filho>" (sucessão); ids de clique = índice.
     // confirmar: o filho cuja sucessão espera o segundo E
+    // 1.36: o chamado do reinado. Ações: "o:<chamado>" (escolher) ou "e:<facção>" (mandar emissário)
+    std::vector<std::string> acoesChamado(const World& w) const;
+    void painelChamado(ke::Renderer2D& r, const World& w, int sel, float tempo);
     std::vector<std::string> acoesFamilia(const World& w) const;
     void painelFamilia(ke::Renderer2D& r, const World& w, int sel, int confirmar, float tempo);
     // 1.15: a Guarda Real. Linhas: "p:<esq>" posto, "t:" treinar, "r:" reforçar, "d:" dispensar, "f:<tipo>" formar (ids = índice)

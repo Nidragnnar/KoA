@@ -334,7 +334,7 @@ void World::noiteDaCoroa(std::vector<std::string>& notas) {
         eventos_.push_back({EventoJogo::Tipo::EraMudou, jogador.pos, "", "", 4, it->second.nome});
         return;
     }
-    if (relogio.dia % d.ecoACada == 0)
+    if (relogio.dia % d.ecoACada == 0 && forcaDoEco() > 0.0f)
         notas.push_back("Mercadores contam de brasas acesas em terras distantes: o eco da Chama atiça as criaturas. As hordas vêm mais fortes.");
 }
 }

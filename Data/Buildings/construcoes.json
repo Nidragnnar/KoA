@@ -200,6 +200,43 @@
         { "nivel": 1, "nome": "Estátua Real", "descricao": "Quem reina, em pedra, olhando para a estrada leste.",
           "custo": { "pedra": 45, "ouro": 40 }, "efeitos": { "felicidade": 6, "seguranca": 2 } }
       ]
+    },
+    {
+      "id": "farol", "aparencia": "farol", "tamanho": [3, 2], "construivel": true, "limite": 1,
+      "requer": "grande_obra:farol", "requer_texto": "Só com o chamado de um reinado (Coroa Eterna).",
+      "niveis": [
+        { "nivel": 1, "nome": "Alicerce do Farol", "descricao": "Um anel de pedra que aguenta uma torre inteira.",
+          "custo": { "madeira": 80, "pedra": 120, "ouro": 150 }, "efeitos": { "seguranca": 2 } },
+        { "nivel": 2, "nome": "Farol pela Metade", "descricao": "Os andaimes já passam dos telhados da vila.",
+          "custo": { "madeira": 120, "pedra": 200, "ouro": 300 }, "efeitos": { "seguranca": 5 } },
+        { "nivel": 3, "nome": "Farol da Linhagem", "descricao": "A chama azul no alto mostra o caminho a quem vem e avisa quem ataca.",
+          "custo": { "madeira": 120, "pedra": 280, "ouro": 500 }, "efeitos": { "seguranca": 14, "felicidade": 4 } }
+      ]
+    },
+    {
+      "id": "biblioteca", "aparencia": "biblioteca", "tamanho": [5, 3], "construivel": true, "limite": 1,
+      "requer": "grande_obra:biblioteca", "requer_texto": "Só com o chamado de um reinado (Coroa Eterna).",
+      "luzes": { "3": [[20, 45], [40, 37], [60, 45]] },
+      "niveis": [
+        { "nivel": 1, "nome": "Alicerce da Biblioteca", "descricao": "Paredes baixas e uma porta que ainda não leva a lugar nenhum.",
+          "custo": { "madeira": 80, "pedra": 120, "ouro": 150 }, "efeitos": { "felicidade": 2 } },
+        { "nivel": 2, "nome": "Biblioteca pela Metade", "descricao": "Colunas de pé e estantes esperando o telhado.",
+          "custo": { "madeira": 120, "pedra": 200, "ouro": 300 }, "efeitos": { "felicidade": 4, "ouro_dia": 2 } },
+        { "nivel": 3, "nome": "Grande Biblioteca", "descricao": "A história de cada reinado, guardada para quem ainda não nasceu.",
+          "custo": { "madeira": 120, "pedra": 280, "ouro": 500 }, "efeitos": { "felicidade": 8, "ouro_dia": 8 } }
+      ]
+    },
+    {
+      "id": "jardim_reis", "aparencia": "jardim_reis", "tamanho": [5, 3], "construivel": true, "limite": 1,
+      "requer": "grande_obra:jardim_reis", "requer_texto": "Só com o chamado de um reinado (Coroa Eterna).",
+      "niveis": [
+        { "nivel": 1, "nome": "Canteiros do Jardim", "descricao": "Terra preta, mudas e um carrinho de mão.",
+          "custo": { "madeira": 80, "pedra": 120, "ouro": 150 }, "efeitos": { "felicidade": 3 } },
+        { "nivel": 2, "nome": "Jardim pela Metade", "descricao": "As cercas vivas cresceram, e o arco espera as rosas.",
+          "custo": { "madeira": 120, "pedra": 200, "ouro": 300 }, "efeitos": { "felicidade": 6, "comida_dia": 4 } },
+        { "nivel": 3, "nome": "Jardim dos Reis", "descricao": "Rosas, mármore e o nome de quem reinou antes.",
+          "custo": { "madeira": 120, "pedra": 280, "ouro": 500 }, "efeitos": { "felicidade": 14, "comida_dia": 8 } }
+      ]
     }
   ]
 }

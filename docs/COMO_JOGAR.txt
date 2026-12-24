@@ -53,7 +53,9 @@ CONTROLES
   U .................. a Guarda Real (precisa do Quartel Real no castelo):
                        formar esquadras e escolher onde cada uma fica
   Y .................. a família: casar, escolher o tutor dos filhos e passar a
-                       coroa (passar a coroa pede E duas vezes: não tem volta)
+                       coroa (passar a coroa pede E duas vezes: não tem volta);
+                        depois do final, também o chamado do reinado: um objetivo
+                        para cada rei ou rainha (caçar, construir, unir os povos)
   Mouse parado em cima dos números mostra uma dica.
   Esc ................ menu (continuar, salvar, opções, controles, título, sair)
   F5 ................. salvar

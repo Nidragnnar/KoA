@@ -176,6 +176,7 @@ bool World::passarCoroa(int filho, bool natural) {
     novo.reinou = linhagem.reinado;
     linhagem.inicioReinado = relogio.dia;
     linhagem.proximoNascimento = 0;
+    novoReinadoSemChamado();  // 1.36: cada reinado tem o seu chamado
     aplicarTracos();
     jogador.vida = jogador.vidaMax;
     const std::string texto = std::format("{} {} depois de {} ano{} de reinado. {} anos se passaram: {} é {} de Valdren ({}).", antigo.nome,

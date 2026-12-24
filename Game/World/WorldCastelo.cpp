@@ -51,6 +51,8 @@ void World::definirBrasao(const Brasao& b) {
 std::string World::requisitoProximoNivel(const BuildingData& b) const {
     const BuildingDef* d = def(b);
     const NivelConstrucao* prox = d ? d->nivel(b.level + 1) : nullptr;
+    if (prox)
+        if (const std::string espera = esperaDaObra(b); !espera.empty()) return espera;  // 1.36: as etapas da grande obra
     if (!prox || prox->requer.empty() || marcos.contains(prox->requer)) return "";
     return prox->requerTexto.empty() ? "Ainda não é hora de reconstruir." : prox->requerTexto;
 }

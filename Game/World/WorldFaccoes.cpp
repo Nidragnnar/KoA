@@ -77,13 +77,15 @@ bool World::assinarTratado(const std::string& id) {
     inventario.pagar(t->custo);
     tratados.insert(id);
     // Quem é rival de quem assinou não gosta nada disso
+    const float peso = unindoPovos() ? dados().chamados.rivalidade : 1.0f;  // 1.36: os emissários acalmam os rivais
     for (const auto& [a, b, perda] : dados().faccoes.rivais) {
-        if (t->faccao == a) mudarRelacao(b, -perda);
-        if (t->faccao == b) mudarRelacao(a, -perda);
+        if (t->faccao == a) mudarRelacao(b, -perda * peso);
+        if (t->faccao == b) mudarRelacao(a, -perda * peso);
     }
     mudarRelacao(t->faccao, 5.0f);
     eventos_.push_back({EventoJogo::Tipo::Aviso, jogador.pos, "bom", "", 0, "Tratado assinado: " + t->nome + "."});
     marcar("tratado:" + id, t->nome);
+    verificarUniao();  // 1.36
     return true;
 }
 
@@ -124,7 +126,7 @@ void World::noiteDasFaccoes(std::vector<std::string>& notas) {
         const float alvo = std::clamp(f.gosta.justica * reputacao.justica + f.gosta.generosidade * reputacao.generosidade +
                                           f.gosta.devocao * reputacao.devocao,
                                       -100.0f, 100.0f);
-        relacoes[f.id] += (alvo - relacoes[f.id]) * 0.02f;
+        if (const float anda = (alvo - relacoes[f.id]) * 0.02f; anda > 0.0f || !unindoPovos()) relacoes[f.id] += anda;  // 1.36: com emissários na estrada, ninguém esfria
         // Emissários: de vez em quando, uma proposta que já dá para aceitar
         if ((relogio.dia + static_cast<int>(k) * 2) % 6 == 0)
             for (const TratadoDef& t : df.tratados)

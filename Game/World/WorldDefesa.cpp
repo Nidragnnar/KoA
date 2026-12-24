@@ -58,7 +58,7 @@ int World::forcaProximaHorda() const {
     // Fase 18: na neblina a horda chega escondida (e maior)
     f = static_cast<int>(std::round(f * tempoDoDia(hordaDia > 0 ? hordaDia : relogio.dia).forcaHorda));
     f = static_cast<int>(std::round(f * std::max(0.2f, 1.0f + efeitosTratados().forcaHorda)));  // fase 19: a Guarda Arcana
-    if (coroaEterna()) f = static_cast<int>(std::round(f * (1.0f + dados().coroa.ecoForca)));  // 1.18: o eco da Chama
+    if (coroaEterna()) f = static_cast<int>(std::round(f * (1.0f + forcaDoEco())));  // 1.18: o eco da Chama
     return f;
 }
 

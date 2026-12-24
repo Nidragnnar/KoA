@@ -114,6 +114,8 @@ A 1.33 deu aos quatro chefes quadros desenhados de ataque: arma erguida, golpe, 
 A 1.34 transformou as Terras (R) num mapa: dá para ver as aldeias, as caravanas na estrada e as esquadras, e mandar a
 Guarda Real guardar uma terra, socorrer uma aldeia ou escoltar a caravana dela.
 A 1.35 deu às dez criaturas comuns quadros desenhados de passo, bote, golpe, tranco e queda. A 1.35.1 clareou o Lobo Corrompido, que sumia no chão escuro.
+A 1.36 deu um objetivo a cada reinado depois do final: na Coroa Eterna, quem reina escolhe um chamado (caçar a brasa do eco,
+erguer uma grande obra em três etapas ou unir os três povos vizinhos), e cada novo herdeiro escolhe o seu.
 
 As 8 fases do plano de arquitetura da 1.0 estão feitas:
 

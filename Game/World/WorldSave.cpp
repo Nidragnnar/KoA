@@ -99,6 +99,7 @@ DadosSave World::capturar() const {
     d.mundo = mundoVivo;
     d.esquadras = esquadras;
     d.proximaEsquadra = proximaEsquadra;
+    d.chamado = chamado;
     return d;
 }
 
@@ -354,6 +355,15 @@ void World::aplicar(const DadosSave& d) {
         const auto postos = postosPossiveis();
         for (Esquadra& e : esquadras)
             if (std::ranges::find(postos, e.posto) == postos.end()) e.posto = "reserva";
+    }
+    // 1.36: o chamado do reinado (um que não existe mais nos dados é esquecido) e a brasa que ele deixou acesa
+    chamado = d.chamado;
+    {
+        const DadosChamados& dcham = dados().chamados;
+        const bool vale = dcham.chamado(chamado.id) && (chamado.id != "cacar" || dcham.brasa(chamado.alvo)) &&
+                          (chamado.id != "obra" || std::ranges::find(dcham.obras, chamado.alvo) != dcham.obras.end());
+        if (!vale) chamado.id.clear(), chamado.alvo.clear(), chamado.cumprido = false;
+        renascerInimigos();
     }
     atualizarPistas();
     atualizarEspeciais();

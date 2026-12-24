@@ -45,8 +45,8 @@ TEST(Obras, DadosDas8Construcoes) {
     int construiveis = 0, monumentos = 0;
     for (const auto& id : dados().ordemConstrucoes) {
         const BuildingDef& d = dados().construcoes.at(id);
-        construiveis += d.construivel && !d.monumento;
-        monumentos += d.monumento;
+        construiveis += d.construivel && !d.monumento && !d.requer.starts_with("grande_obra:");
+        monumentos += d.monumento && !d.requer.starts_with("grande_obra:");
     }
     EXPECT_EQ(construiveis, 11);  // as 8 da fase 5, a guilda (fase 14), o galinheiro e o curral (fase 15)
     EXPECT_EQ(monumentos, 3);  // memorial, jardim e estátua (fase 9)

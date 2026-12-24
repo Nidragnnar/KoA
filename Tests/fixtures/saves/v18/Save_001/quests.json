@@ -1,0 +1,128 @@
+{
+  "abates": {
+    "cavaleiro_caido": 1,
+    "esqueleto": 6,
+    "lobo": 6,
+    "sombra": 12
+  },
+  "marcos": [
+    "ala:biblioteca",
+    "ala:quartel",
+    "cargo:marechal:oswin",
+    "casa_reconstruida",
+    "castelo_n2",
+    "castelo_n3",
+    "chefe_cavaleiro_caido",
+    "chefe_sacerdotisa_cinzas",
+    "chefe_varek",
+    "chegada",
+    "conselho_formado",
+    "construiu:campo",
+    "construiu:capela",
+    "construiu:forja",
+    "construiu:mercado",
+    "construiu:moradia",
+    "construiu:taverna",
+    "coroa:cristal",
+    "desejo_castelo:4",
+    "desejo_fartura:9",
+    "desejo_seguranca:10",
+    "desejo_seguranca:13",
+    "desejo_seguranca:3",
+    "era:1",
+    "era:2",
+    "era:3",
+    "era:coroa_eterna",
+    "escolha:chama_final:aprisionar",
+    "escolha:sacerdotisa:entregar",
+    "faccao_aliada:ordem",
+    "faccao_hostil:culto",
+    "final:aprisionar",
+    "missao:limpar_estrada",
+    "misterio:primeiro_ato",
+    "misterio:segundo_ato",
+    "misterio:terceiro_ato",
+    "pista:carta_pregador",
+    "pista:carta_selada",
+    "pista:diario_iniciado",
+    "pista:diario_soldado",
+    "pista:genealogia_queimada",
+    "pista:inscricao_poco",
+    "pista:juramento_hadrian",
+    "pista:lapide_rainha",
+    "pista:memoria_biblioteca",
+    "pista:ordem_chamuscada",
+    "povo:15",
+    "primeiro_cristal",
+    "titulo:coroa_eterna",
+    "titulo:fim_da_queda",
+    "titulo:guardiao_memoria",
+    "titulo:libertador",
+    "titulo:protetor",
+    "titulo:rei_estandartes",
+    "titulo:restaurador",
+    "titulo:senhor_cinzas",
+    "visita:corvin",
+    "visitou:cripta",
+    "visitou:floresta"
+  ],
+  "missoes": {
+    "cavaleiro_caido": {
+      "base": 0,
+      "concluida": true
+    },
+    "ecos_da_queda": {
+      "base": 0,
+      "concluida": true
+    },
+    "floresta_doente": {
+      "base": 0,
+      "concluida": true
+    },
+    "floresta_sussurra": {
+      "base": 0,
+      "concluida": true
+    },
+    "limpar_estrada": {
+      "base": 0,
+      "concluida": true
+    },
+    "maos_na_terra": {
+      "base": 0,
+      "concluida": true
+    },
+    "martelo_bram": {
+      "base": 0,
+      "concluida": true
+    },
+    "montanha_respira": {
+      "base": 0,
+      "concluida": true
+    },
+    "ossos_cinzas": {
+      "base": 0,
+      "concluida": true
+    },
+    "pacto_lembrado": {
+      "base": 0,
+      "concluida": true
+    },
+    "pao_para_todos": {
+      "base": 0,
+      "concluida": true
+    },
+    "taverna_viva": {
+      "base": 0,
+      "concluida": true
+    },
+    "veios_pedra_funda": {
+      "base": 0,
+      "concluida": true
+    }
+  },
+  "visitadas": [
+    "cripta",
+    "floresta",
+    "vilarejo"
+  ]
+}

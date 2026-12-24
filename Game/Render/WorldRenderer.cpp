@@ -401,7 +401,7 @@ void WorldRenderer::desenhar(ke::Renderer2D& r, const World& w, const ke::Camera
         const float k = c.tempo / c.duracao;
         const std::string nome = def ? std::format("inimigo_{}_", def->aparencia.empty() ? c.tipo : def->aparencia) : "soldado_";
         const bool proprio = def && rec_.temRegiao(nome + "caido"), chefe = def && def->chefe;  // 1.33: o chefe cai de joelhos e depois no chão; 1.35: os outros cambaleiam e caem
-        const ke::SpriteRegion& s = rec_.regiao(nome + (!proprio ? "0" : k >= (chefe ? 0.35f : 0.2f) ? "caido" : chefe ? "joelhos" : "abalo"));
+        const ke::SpriteRegion& s = rec_.regiao(nome + (!proprio ? "0" : k >= (chefe ? 0.35f : 0.2f) ? "caido" : chefe && rec_.temRegiao(nome + "joelhos") ? "joelhos" : "abalo"));
         const float esc = def ? def->escala : 1.0f, cai = c.vel.x < -1.0f || (std::abs(c.vel.x) <= 1.0f && c.dir == Direcao::Direita) ? -1.0f : 1.0f;
         const glm::vec2 tam = glm::vec2(s.tamanho) * esc;
         lista.push_back({p.v.y, &s, glm::floor(p.v - glm::vec2(tam.x / 2, tam.y - 2.0f)), c.dir == Direcao::Esquerda, 0.0f, {}, def ? glm::vec4(def->tinta, 1.0f) : glm::vec4(1.0f), esc});
@@ -633,6 +633,13 @@ void WorldRenderer::desenharLuzes(ke::Renderer2D& r, const World& w, const ke::C
         const float raio = jans.size() > 3 ? 18.0f : 26.0f;  // muitas janelas juntas: cada uma ilumina menos
         for (const glm::vec2 j : jans) r.sprite(luz, j - raio, {1.0f, 0.75f, 0.4f, 0.9f}, false, raio * 2.0f / 64.0f);
     }
+    // 1.36: a chama azul do Farol da Linhagem, de qualquer lugar da vila
+    if (w.noVilarejo())
+        if (const BuildingData* fa = w.obraDoTipo("farol"); fa && fa->constructed && fa->level >= 3) {
+            const float pulso = 0.94f + 0.06f * std::sin(tempo * 2.2f);
+            const glm::vec2 c = w.pontoPorta(*fa) - glm::vec2(0, 108);
+            r.sprite(luz, c - 110.0f * pulso, {0.5f, 0.78f, 1.2f, 0.95f}, false, 220.0f * pulso / 64.0f);
+        }
     // 1.24: a luz das casas dos moradores que estão em casa acordados
     if (w.noVilarejo())
         for (auto [e, p, v, jc] : w.reg.view<const Posicao, const Visual, const JanelasDeCasa>().each()) {

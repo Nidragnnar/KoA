@@ -258,6 +258,14 @@ O plano da 2.0 está em `docs/VISAO_2.0.md`.
 - **Save**: não muda (tudo vem dos marcos).
 - **Testes**: 259 (3 novos: a virada pelo final e pela era, cada final com a sua Coroa, o eco nas hordas) e o roteiro com a etapa 63.
 
+### O chamado do reinado (versão 1.36)
+
+- **Dados**: `Game/Kingdom/Chamados.h` (regras puras: `DadosChamados`, `EstadoChamado`, `melhoresChamados`), lidos de `Data/Kingdom/chamados.json`. As quatro criaturas da brasa estão em `inimigos.json` (chefes com desenho emprestado e tingido) e as três grandes obras em `construcoes.json` (`requer: grande_obra:<id>`, marco dado ao aceitar o chamado).
+- **No mundo** (`WorldChamado.cpp`): `chamadosOferecidos` (até dois), `aceitarChamado`, `objetivoDoChamado` (a linha do HUD), `cumprirChamado`. A brasa nasce em `renascerInimigos` enquanto `brasaAcesa(região)`; `forcaDoEco` substitui o valor fixo em `forcaProximaHorda`; `esperaDaObra` entra em `requisitoProximoNivel`; `unindoPovos` segura a relação e corta a rivalidade pela metade. `passarCoroa` chama `novoReinadoSemChamado`.
+- **Tela**: `Painel::Chamado` abre sozinho uma vez por reinado (`EstadoChamado::oferecido`), quando nada mais está na tela, e pela caixa embaixo dos retratos da Família (`k:chamado`, sempre a última ação). As grandes obras só aparecem no menu depois do chamado e não ganham versão por era.
+- **Save v19**: arquivo novo `calling.json`. Quem já estava na Coroa Eterna escolhe o primeiro chamado ao carregar.
+- **Testes**: 308 (9 novos: a oferta, o lugar de cada brasa, o eco que se cala, as etapas, a obra herdada, a união, a paz, a sucessão, save v19), um save real v18 nas amostras e o roteiro com a etapa 64.
+
 ## Desvios (e por quê)
 
 | Documento | Feito | Motivo |

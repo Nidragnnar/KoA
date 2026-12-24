@@ -20,6 +20,7 @@
 #include "Game/Kingdom/MundoVivo.h"
 #include "Game/Kingdom/Guarda.h"
 #include "Game/Kingdom/CoroaEterna.h"
+#include "Game/Kingdom/Chamados.h"
 #include "Game/Kingdom/Defesa.h"
 #include "Game/Kingdom/Guilda.h"
 #include "Game/Kingdom/Estacoes.h"
@@ -94,6 +95,7 @@ struct GameData {
     DadosMundo mundo;                            // mundo vivo: aldeias, caravanas, viajantes
     DadosGuarda guarda;                          // 1.15: a Guarda Real
     DadosCoroa coroa;                            // 1.18: a Quinta Era, Coroa Eterna
+    DadosChamados chamados;                      // 1.36: o chamado de cada reinado
     DadosCotidiano cotidiano;                    // fase 15: horta, pesca, animais, cozinha e presentes
 
     const InimigoDef* inimigoPorLetra(char c) const {

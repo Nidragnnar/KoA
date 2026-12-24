@@ -2191,7 +2191,111 @@ void Roteiro::noMundo(WorldScene& cena) {
             if (quadro_ == 112) proxima();
             return;
         }
-        case 64:
+        case 64: {  // 1.36: o chamado do reinado: a escolha, a brasa, as grandes obras e os emissários
+            auto quem = [&](const char* traco) {
+                for (Membro& m : w.linhagem.membros)
+                    if (m.id == w.linhagem.atual) m.tracos = {traco};
+                w.chamado.id.clear(), w.chamado.alvo.clear(), w.chamado.cumprido = false;
+            };
+            if (cena.decisaoAberta() && quadro_ % 5 == 0) in.simularToque(SDL_SCANCODE_ESCAPE);
+            if (quadro_ == 1) {
+                if (!w.coroaEterna()) {  // a etapa sozinha (-Etapa 64): espera o anúncio da era passar
+                    w.marcar("final:aprisionar", "", true), w.marcar("era:coroa_eterna", "", true);
+                    w.reino.eraForcada = 3;
+                    quadro_ = -500;
+                    return;
+                }
+                for (const char* r : {"ouro", "madeira", "pedra", "comida", "cristal"}) w.inventario.definir(r, 6000);
+                w.relogio.minutos = 12 * 60;
+                quem("valente");
+                w.estadoRegioes["floresta"].corrupcao = 99.0f;
+                w.chamado.oferecido = 0;
+            }
+            if (quadro_ == 5 && !cena.aberto(Painel::Chamado)) {  // sem abrir à força: espera os anúncios passarem
+                if (++espera_ < 1500) quadro_ = 4;
+                else verificar(false, "a escolha do chamado se abre sozinha");
+            }
+            if (quadro_ == 16) {
+                verificar(cena.aberto(Painel::Chamado) && w.chamadosOferecidos().size() == 2, "o chamado do reinado oferece dois caminhos (1.36)");
+                capturar("115_chamado_escolha");
+            }
+            if (quadro_ == 18) in.simularToque(SDL_SCANCODE_E);
+            if (quadro_ == 24) {
+                verificar(w.chamado.id == "cacar" && !cena.aberto(Painel::Chamado), "E aceita o chamado");
+                const BrasaDef& b = *ctx_.dados.chamados.brasa(w.chamado.alvo);
+                w.entrarRegiao(b.regiao, b.tile + glm::ivec2(-3, 0), Direcao::Direita);
+            }
+            if (quadro_ > 24 && quadro_ < 100) w.jogador.vida = w.jogador.vidaMax;
+            if (quadro_ == 60) capturar("116_chamado_brasa");
+            if (quadro_ == 62) {
+                for (auto [e, p, i] : w.reg.view<const Posicao, Inimigo>().each())
+                    if (i.tipo == ctx_.dados.chamados.brasa(w.chamado.alvo)->inimigo) {
+                        i.vida = 1;
+                        w.jogador.pos = p.v + glm::vec2(0, 14);
+                        w.jogador.dir = Direcao::Cima;
+                    }
+                w.golpearComEspada();
+                verificar(w.chamado.cumprido && w.forcaDoEco() < ctx_.dados.coroa.ecoForca, "vencer a brasa cumpre o chamado e enfraquece o eco");
+            }
+            if (quadro_ == 100) {
+                w.entrarRegiao("vilarejo", {30, 26}, Direcao::Baixo);
+                quem("sabio");
+                w.aceitarChamado("obra");
+                int prontas = 0;
+                for (const std::string& o : ctx_.dados.chamados.obras) {
+                    w.marcar("grande_obra:" + o, "", true);
+                    bool feita = w.obraDoTipo(o) != nullptr;
+                    for (int raio = 0; raio < 34 && !feita; ++raio)
+                        for (int dy = -raio; dy <= raio && !feita; ++dy)
+                            for (int dx = -raio; dx <= raio && !feita; ++dx)
+                                if (std::max(std::abs(dx), std::abs(dy)) == raio && w.podeConstruir(o, glm::ivec2(30 + dx, 26 + dy))) feita = !w.construir(o, glm::ivec2(30 + dx, 26 + dy)).empty();
+                    for (auto& b : w.reino.construcoes)
+                        if (b.defId == o) b.constructed = true, prontas += feita;
+                }
+                verificar(prontas == 3, "as três grandes obras acham lugar no vilarejo");
+            }
+            if (quadro_ >= 102 && quadro_ < 222) {  // farol, biblioteca, jardim: etapa 2 e etapa 3
+                const int k = (quadro_ - 102) / 40, q = (quadro_ - 102) % 40;
+                const std::string o = ctx_.dados.chamados.obras[k];
+                if (q == 0 || q == 18) {
+                    if (q == 0) w.chamado.id = "obra", w.chamado.alvo = o, w.chamado.cumprido = false;
+                    w.chamado.proximo = 0;
+                    const BuildingData* b = w.obraDoTipo(o);
+                    verificar(b && w.melhorarConstrucao(b->id), o + ": sobe para a etapa " + std::to_string(q ? 3 : 2));
+                    if (b) w.jogador.pos = w.pontoPorta(*b) + glm::vec2(0, 14);
+                }
+                if (q == 16 && k == 0) capturar("117_obra_farol_etapa2");
+                if (q == 38) {
+                    verificar(w.chamado.cumprido, o + ": a última etapa cumpre o chamado");
+                    capturar(std::format("{}_obra_{}", 118 + k, o));
+                }
+            }
+            if (quadro_ == 224) w.relogio.minutos = 21 * 60 + 30;  // de noite
+            if (quadro_ == 225) w.jogador.pos = w.pontoPorta(*w.obraDoTipo("farol")) + glm::vec2(0, 14);
+            if (quadro_ == 250) {
+                capturar("121_obra_farol_noite");
+            }
+            if (quadro_ == 254) {
+                w.relogio.minutos = 12 * 60;
+                quem("carismatico");
+                verificar(w.aceitarChamado("unir"), "o chamado para unir os povos");
+                cena.abrirChamado();
+            }
+            if (quadro_ == 262) in.simularToque(SDL_SCANCODE_E);
+            if (quadro_ == 268) {
+                verificar(w.chamado.proximo > w.relogio.dia, "E manda o emissário");
+                capturar("122_chamado_unir");
+            }
+            if (quadro_ == 270) in.simularToque(SDL_SCANCODE_ESCAPE);
+            if (quadro_ == 290) capturar("123_chamado_fita");
+            if (quadro_ == 292) in.simularToque(SDL_SCANCODE_Y);
+            if (quadro_ == 298) in.simularToque(SDL_SCANCODE_W);  // a família, com a linha do chamado
+            if (quadro_ == 304) capturar("124_familia_chamado");
+            if (quadro_ == 306) in.simularToque(SDL_SCANCODE_ESCAPE);
+            if (quadro_ == 312) proxima();
+            return;
+        }
+        case 65:
             w.reino.eraForcada = 0;
             w.reino.eraVisual = 0.0f;
             terminar();

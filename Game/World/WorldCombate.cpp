@@ -77,6 +77,11 @@ void World::renascerInimigos() {
             if (!d.chefe && static_cast<int>(hashTile(tile.x, tile.y) % 100) >= fracao) continue;
             criarInimigo(tipo, tile);
         }
+        if (brasaAcesa(info.id)) {  // 1.36: a brasa do eco e as criaturas que ela atiça
+            for (auto [e, i] : reg.view<Inimigo>().each())
+                if (!dados().inimigos.at(i.tipo).chefe) i.vida = i.vidaMax = static_cast<int>(std::round(i.vidaMax * dados().chamados.forca));
+            criarBrasa();
+        }
         // Região tomada: chegam mais criaturas pelas bordas
         if (viva && corrupcao >= regra::INVASAO)
             for (const auto& [tipo, tile] : info.vida.invasao) criarInimigo(tipo, tile);
@@ -163,6 +168,8 @@ void World::derrotarInimigo(entt::entity e) {
     eventos_.push_back({EventoJogo::Tipo::InimigoDerrotado, p, i.tipo, "ouro", o, d.nome});
     // 1.32: fica o corpo caindo, no lugar de sumir de repente
     Caindo q{i.tipo, i.dir, i.empurrao, 0.0f, d.chefe ? 2.4f : 1.0f};
+    const BrasaDef* brasa = dados().chamados.brasaDoInimigo(i.tipo);  // 1.36
+    const std::string nome = d.nome;
     if (d.chefe) {
         reino.magiaLiberta = true;  // com o Cavaleiro Caído derrotado, a magia pode voltar ao reino
         marcar("chefe_" + i.tipo, d.nome);
@@ -171,6 +178,7 @@ void World::derrotarInimigo(entt::entity e) {
     const auto c = reg.create();
     reg.emplace<Posicao>(c, p);
     reg.emplace<Caindo>(c, std::move(q));
+    if (brasa && brasaAcesa(brasa->regiao)) cumprirChamado(nome + " caiu, e a brasa do eco se apagou");
 }
 
 void World::atualizarQuedas(float dt) {

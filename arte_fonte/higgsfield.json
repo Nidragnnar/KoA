@@ -2,6 +2,16 @@
     "nota":  "Pranchas do Higgsfield (Seedream 5.5, fundo transparente), importadas por ferramentas/importar_pranchas.ps1. Cada texto de linhas = os sprites de uma fileira da prancha, da esquerda para a direita; \"-\" = nao usa; \"a+b\" = o mesmo desenho nos dois; \"a~b\" = b e o mesmo desenho 2 px mais baixo.",
     "pranchas":  [
                      {
+                         "arquivo":  "grandes_obras",
+                         "modo":  "cabe",
+                         "contorno":  false,
+                         "linhas":  [
+                                        "farol_n1 farol_n2 farol_n3",
+                                        "biblioteca_n1 biblioteca_n2 biblioteca_n3",
+                                        "jardim_reis_n1 jardim_reis_n2 jardim_reis_n3"
+                                    ]
+                     },
+                     {
                          "arquivo":  "casa",
                          "modo":  "cabe",
                          "contorno":  false,

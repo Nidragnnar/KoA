@@ -80,6 +80,12 @@ ModificadorDia World::modificadorReino(Estacao e, int dia) const {
         m.ouroDia += c->ouroDia;
         m.comida *= 1.0f + c->comida;
     }
+    if (chamado.contar("unir") > 0) {  // 1.36: a Paz dos Três Povos
+        const DadosChamados& ch = dados().chamados;
+        m.felicidade += ch.felicidade;
+        m.seguranca += ch.seguranca;
+        m.ouroDia += ch.ouroDia;
+    }
     // Fase 21: os traços de quem reina
     const EfeitosTracos tr = efeitosHerdeiro();
     m.felicidade += tr.felicidade;

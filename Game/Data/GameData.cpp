@@ -190,7 +190,8 @@ bool GameData::carregar(const std::filesystem::path& pasta, std::string* erro) {
              {"Kingdom/linhagem.json", [&](const nlohmann::json& jj) { return lerLinhagem(jj, linhagem, erro); }},
              {"World/mundo.json", [&](const nlohmann::json& jj) { return lerMundo(jj, mundo, erro); }},
              {"Kingdom/guarda.json", [&](const nlohmann::json& jj) { return lerGuarda(jj, guarda, erro); }},
-             {"Kingdom/coroa_eterna.json", [&](const nlohmann::json& jj) { return lerCoroa(jj, coroa, erro); }}}) {
+             {"Kingdom/coroa_eterna.json", [&](const nlohmann::json& jj) { return lerCoroa(jj, coroa, erro); }},
+             {"Kingdom/chamados.json", [&](const nlohmann::json& jj) { return lerChamados(jj, chamados, erro); }}}) {
         const auto texto = ke::fs::lerTexto(pasta / arq);
         const auto jj = texto ? nlohmann::json::parse(*texto, nullptr, false) : nlohmann::json();
         if (!texto || jj.is_discarded()) {
@@ -208,6 +209,17 @@ bool GameData::carregar(const std::filesystem::path& pasta, std::string* erro) {
     for (const ConjugeDef& cj : linhagem.conjuges)
         if ((!cj.npc.empty() && !npcs.contains(cj.npc)) || (!cj.faccao.empty() && !faccoes.faccao(cj.faccao))) {
             if (erro) *erro = "linhagem: cônjuge desconhecido: " + cj.id();
+            return false;
+        }
+    // 1.36: a brasa é uma criatura que existe, e a grande obra, uma construção que existe
+    for (const BrasaDef& b : chamados.brasas)
+        if (!inimigos.contains(b.inimigo)) {
+            if (erro) *erro = "chamados: criatura desconhecida: " + b.inimigo;
+            return false;
+        }
+    for (const std::string& o : chamados.obras)
+        if (!construcoes.contains(o)) {
+            if (erro) *erro = "chamados: construção desconhecida: " + o;
             return false;
         }
     // Mundo vivo: aldeias de facções que existem

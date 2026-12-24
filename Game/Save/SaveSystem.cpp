@@ -25,7 +25,7 @@ struct ModuloSave {
 };
 constexpr ModuloSave MODULOS[] = {{"npcs", 2},     {"relationships", 2}, {"quests", 4},  {"chronicles", 5}, {"regions", 6},
                                   {"council", 7},  {"defense", 8},       {"guild", 9},   {"life", 10},      {"castle", 11},
-                                  {"people", 13}, {"factions", 14}, {"market", 15}, {"family", 16}, {"villages", 17}, {"guard", 18}};
+                                  {"people", 13}, {"factions", 14}, {"market", 15}, {"family", 16}, {"villages", 17}, {"guard", 18}, {"calling", 19}};
 
 std::filesystem::path comSufixo(std::filesystem::path p, const char* sufixo) {
     p += sufixo;
@@ -158,11 +158,17 @@ bool SaveSystem::salvar(const DadosSave& d, const std::string& slot, std::string
         esqs.push_back({{"id", e.id}, {"tipo", e.tipo}, {"nome", e.nome}, {"posto", e.posto}, {"soldados", e.soldados}, {"nivel", e.nivel}});
     json guarda = {{"esquadras", esqs}, {"proxima", d.proximaEsquadra}};
 
+    const EstadoChamado& ch = d.chamado;
+    json feitos = json::array();
+    for (const ChamadoFeito& f : ch.feitos) feitos.push_back({{"id", f.id}, {"alvo", f.alvo}, {"reinado", f.reinado}});
+    json chamado = {{"id", ch.id}, {"alvo", ch.alvo}, {"inicio", ch.inicio}, {"proximo", ch.proximo}, {"cumprido", ch.cumprido},
+                    {"oferecido", ch.oferecido}, {"feitos", feitos}};
+
     const std::pair<const char*, const json*> arquivos[] = {
         {"player.json", &player}, {"inventory.json", &inv}, {"kingdom.json", &reino}, {"world.json", &mundo},
         {"npcs.json", &jNpcs}, {"relationships.json", &jRel}, {"quests.json", &quests}, {"chronicles.json", &cronicas},
         {"regions.json", &regioes}, {"council.json", &conselho}, {"defense.json", &defesa}, {"guild.json", &guilda}, {"life.json", &vida},
-        {"castle.json", &castelo}, {"people.json", &pessoas}, {"factions.json", &vizinhos}, {"market.json", &mercado}, {"family.json", &familia}, {"villages.json", &vivo}, {"guard.json", &guarda},
+        {"castle.json", &castelo}, {"people.json", &pessoas}, {"factions.json", &vizinhos}, {"market.json", &mercado}, {"family.json", &familia}, {"villages.json", &vivo}, {"guard.json", &guarda}, {"calling.json", &chamado},
         {"metadata.json", &meta}};  // metadata por último: só existe save "válido" quando tudo foi gravado
     // Fase 17: o save inteiro vai para uma pasta nova e só então troca de lugar com o antigo (que vira o backup).
     // Uma queda no meio nunca mistura arquivos de dois momentos diferentes
@@ -278,6 +284,11 @@ json SaveSystem::migrar(json tudo, int deVersao) {
         // v17 não tinha a Guarda Real: começa sem esquadras
         tudo["guard"] = json::object();
         deVersao = 18;
+    }
+    if (deVersao < 19) {
+        // v18 não tinha o chamado do reinado: quem já está na Coroa Eterna escolhe o primeiro ao carregar
+        tudo["calling"] = json::object();
+        deVersao = 19;
     }
     tudo["metadata"]["versao_formato"] = deVersao;
     return tudo;
@@ -418,6 +429,15 @@ std::optional<DadosSave> SaveSystem::lerPasta(const std::filesystem::path& dir, 
             d.esquadras.push_back({je.value("id", 0), je.value("tipo", ""), je.value("nome", ""), je.value("posto", "reserva"), std::max(0, je.value("soldados", 0)),
                                    std::max(0, je.value("nivel", 0))});
         d.proximaEsquadra = std::max(1, jgua.value("proxima", 1));
+        const json& jcha = tudo["calling"];
+        d.chamado.id = jcha.value("id", "");
+        d.chamado.alvo = jcha.value("alvo", "");
+        d.chamado.inicio = jcha.value("inicio", 0);
+        d.chamado.proximo = jcha.value("proximo", 0);
+        d.chamado.cumprido = jcha.value("cumprido", false);
+        d.chamado.oferecido = jcha.value("oferecido", 0);
+        for (const auto& jf : jcha.value("feitos", json::array()))
+            d.chamado.feitos.push_back({jf.value("id", ""), jf.value("alvo", ""), std::max(1, jf.value("reinado", 1))});
         const json& jviv = tudo["villages"];
         d.temMundo = !jviv.value("padrao", false);
         const json jald = jviv.value("aldeias", json::object());  // guardado: items() não pode olhar um temporário

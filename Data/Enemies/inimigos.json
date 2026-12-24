@@ -35,6 +35,18 @@
       "ouro": [4, 8], "tamanho": [18, 14], "comportamento": "distancia",
       "tiro": { "dano": 11, "velocidade": 120, "recarga": 2.2, "alcance": 165 } },
     { "id": "enxame", "anima": "quatro", "nome": "Aranha do Enxame", "letra": "H", "vida": 6, "dano": 7, "defesa": 0, "velocidade": 62, "visao": 105,
-      "ouro": [1, 3], "tamanho": [18, 14], "comportamento": "bando" }
+      "ouro": [1, 3], "tamanho": [18, 14], "comportamento": "bando" },
+    { "id": "brasa_floresta", "anima": "quatro", "nome": "O Alfa da Brasa", "aparencia": "lobo", "tinta": [2.5, 1.25, 0.8], "escala": 1.8, "vida": 340, "dano": 26, "defesa": 5, "velocidade": 44,
+      "visao": 170, "ouro": [60, 60], "tamanho": [34, 28], "chefe": true, "fase2": 0.5, "efeito_fase2": "investida",
+      "postura": 4, "golpe": { "dano": 30, "raio": 36, "preparo": 0.5, "recarga": 2.2 } },
+    { "id": "brasa_cripta", "anima": "pesado", "nome": "O Cavaleiro da Brasa", "aparencia": "cavaleiro_caido", "tinta": [1.6, 0.95, 0.7], "vida": 400, "dano": 28, "defesa": 6, "velocidade": 32,
+      "visao": 160, "ouro": [60, 60], "tamanho": [32, 40], "chefe": true, "fase2": 0.5, "efeito_fase2": "brasa",
+      "postura": 6, "golpe": { "dano": 32, "raio": 40, "preparo": 0.55, "recarga": 2.2 } },
+    { "id": "brasa_minas", "anima": "quatro", "nome": "A Rainha da Brasa", "aparencia": "aranha", "tinta": [2.4, 1.2, 0.8], "escala": 2.0, "vida": 360, "dano": 26, "defesa": 5, "velocidade": 48,
+      "visao": 160, "ouro": [60, 60], "tamanho": [36, 26], "chefe": true, "fase2": 0.5, "efeito_fase2": "brasa",
+      "postura": 4, "golpe": { "dano": 28, "raio": 40, "preparo": 0.55, "recarga": 2.2 } },
+    { "id": "brasa_pantano", "nome": "A Profetisa da Brasa", "aparencia": "sacerdotisa_cinzas", "tinta": [1.45, 0.95, 0.75], "vida": 380, "dano": 22, "defesa": 5, "velocidade": 34,
+      "visao": 160, "ouro": [60, 60], "tamanho": [32, 36], "chefe": true, "comportamento": "distancia", "tiro": { "dano": 18, "velocidade": 120, "recarga": 1.5, "alcance": 190 },
+      "fase2": 0.5, "efeito_fase2": "brasa", "postura": 5, "golpe": { "dano": 22, "raio": 46, "preparo": 0.55, "recarga": 2.8 } }
   ]
 }

@@ -24,7 +24,8 @@ enum class Painel {
     Regioes, Construcao, Forja, Loja, Cronicas, Diario, MenuObras, Reino, Mensagens, Ficha, Povo, Vizinhos,
     Mercado,  // fase 20
     Familia,  // fase 21
-    Guarda    // 1.15
+    Guarda,   // 1.15
+    Chamado   // 1.36
 };
 
 // O vilarejo jogável
@@ -58,6 +59,7 @@ public:
     // Fase 6
     bool diarioAberto() const { return aberto(Painel::Diario); }
     bool forjaAberta() const { return aberto(Painel::Forja); }
+    void abrirChamado() { abrir(Painel::Chamado), selChamado_ = 0; }  // 1.36
     void abrirForja() { abrir(Painel::Forja), selForja_ = 0; }  // para o roteiro
     std::string cartao() const { return cartao_.tempo > 0.0f ? cartao_.cena : ""; }
     std::vector<std::string> opcoesForja() const;
@@ -87,6 +89,7 @@ public:
 
 private:
     void entradaEscolha();
+    void entradaChamado();  // 1.36
     void entradaConselho();
     void entradaDecisao();
     void entradaGuilda();
@@ -201,6 +204,7 @@ private:
     // Fase 11
     std::string escolha_;  // chefe rendido esperando a decisão ("" = nenhuma)
     int selEscolha_ = 0;
+    int selChamado_ = 0;
     float tempoEncanto_ = 0.0f;  // vagalumes e brilhos da terra purificada
     // Fase 12
     int selConselho_ = 0, selDecisao_ = 0;

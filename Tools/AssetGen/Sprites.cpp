@@ -1463,7 +1463,25 @@ Img estatua() {
     return t;
 }
 
+// 1.36: as grandes obras (a arte está em Assets/Arte; aqui, só a forma de reserva)
+Img grandeObra(int l, int a, bool verde) {
+    Img t(l, a);
+    t.rect(1, a - a / 3, l - 2, a / 3 - 1, hex(verde ? "#4a6a34" : "#6e6a62"));
+    t.rect(l / 4, 1, l / 2, a - 2, hex(verde ? "#7a5a3a" : "#9a958c"));
+    t.contornar(CONTORNO);
+    return t;
+}
+
 void fase9(Lista& l) {
+    l.emplace_back("farol_n1", grandeObra(48, 28, false));
+    l.emplace_back("farol_n2", grandeObra(48, 60, false));
+    l.emplace_back("farol_n3", grandeObra(48, 122, false));
+    l.emplace_back("biblioteca_n1", grandeObra(80, 46, false));
+    l.emplace_back("biblioteca_n2", grandeObra(80, 60, false));
+    l.emplace_back("biblioteca_n3", grandeObra(80, 76, false));
+    l.emplace_back("jardim_reis_n1", grandeObra(80, 38, true));
+    l.emplace_back("jardim_reis_n2", grandeObra(80, 46, true));
+    l.emplace_back("jardim_reis_n3", grandeObra(80, 60, true));
     l.emplace_back("pista_0", pista(0));
     l.emplace_back("pista_1", pista(1));
     l.emplace_back("memorial_n1", memorial());

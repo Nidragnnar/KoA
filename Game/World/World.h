@@ -473,6 +473,21 @@ public:
     bool coroaEterna() const { return marcos.contains("era:coroa_eterna"); }
     const FinalCoroa* coroaAtual() const;  // nullptr antes da Coroa
     void noiteDaCoroa(std::vector<std::string>& notas);
+    float forcaDoEco() const;  // 1.36: o que o eco ainda soma às hordas (some com três brasas vencidas)
+    // 1.36: o chamado do reinado: um objetivo por reinado, depois da Coroa Eterna
+    EstadoChamado chamado;
+    std::vector<OpcaoChamado> chamadosOferecidos() const;  // até dois; vazio = já escolheu, ou não há mais nenhum
+    bool aceitarChamado(const std::string& id);
+    std::string objetivoDoChamado() const;  // o que falta fazer agora ("" = sem chamado)
+    bool vocacaoPara(const std::string& id) const;  // um traço de quem reina combina com ele
+    const BuildingData* obraDoTipo(const std::string& defId) const;
+    bool brasaAcesa(const std::string& regiao) const;
+    bool unindoPovos() const { return chamado.id == "unir" && !chamado.cumprido; }
+    bool povoUnido(const std::string& faccao) const;
+    int povosUnidos() const;
+    const Custo& custoEmissario() const;
+    std::string podeMandarEmissario(const std::string& faccao) const;  // "" = pode
+    bool mandarEmissario(const std::string& faccao);
 
     const std::vector<ke::AABB>& obstaculos() const;  // fase 17: em cache (refeito só quando algo muda)
     std::vector<ke::AABB> calcularObstaculos() const;  // o cálculo completo, sem cache (os testes comparam os dois)
@@ -513,6 +528,17 @@ private:
     bool adicionarRegiao(const std::string& id, const std::string& texto, const nlohmann::json& j, std::string* erro);
     static InfoRegiao lerInfoRegiao(const std::string& id, const nlohmann::json& j);
     void criarInimigo(const std::string& tipo, glm::ivec2 tile);
+    // 1.36: o chamado do reinado
+    std::string esperaDaObra(const BuildingData& b) const;  // por que a grande obra não anda hoje ("" = pode, ou não é uma)
+    void andouAObra(const BuildingData& b);
+    float vidaDaBrasa() const;
+    void despertarBrasa();
+    void criarBrasa();  // no registro ativo
+    void apagarBrasa(const std::string& regiao);
+    void verificarUniao();
+    void cumprirChamado(const std::string& como);
+    void noiteDoChamado(std::vector<std::string>& notas);
+    void novoReinadoSemChamado();
     void atualizarInimigos(float dt, const std::vector<ke::AABB>& obst);
     void atualizarProjeteis(float dt);  // 1.16
     void atualizarBrasas(float dt);     // 1.16

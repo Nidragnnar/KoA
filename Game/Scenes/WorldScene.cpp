@@ -421,10 +421,41 @@ void WorldScene::entradaEscolha() {
     mundo_.passo(static_cast<float>(1.0 / 60.0), {});
 }
 
+// 1.36: o chamado do reinado: escolher um dos dois, ou acompanhar o que foi aceito (e mandar emissários)
+void WorldScene::entradaChamado() {
+    ke::Input& in = ctx_.app.input();
+    if (in.pressionou(SDL_SCANCODE_ESCAPE) || cliqueFecha(in, hud_.cliques)) {
+        fechar(Painel::Chamado);
+        return;
+    }
+    const auto acoes = hud_.acoesChamado(mundo_);
+    const int n = static_cast<int>(acoes.size());
+    if (n > 0) {
+        selChamado_ = std::clamp(selChamado_, 0, n - 1);
+        if (in.pressionou(SDL_SCANCODE_W) || in.pressionou(SDL_SCANCODE_UP) || in.pressionou(SDL_SCANCODE_A) || in.pressionou(SDL_SCANCODE_LEFT)) selChamado_ = (selChamado_ + n - 1) % n;
+        if (in.pressionou(SDL_SCANCODE_S) || in.pressionou(SDL_SCANCODE_DOWN) || in.pressionou(SDL_SCANCODE_D) || in.pressionou(SDL_SCANCODE_RIGHT)) selChamado_ = (selChamado_ + 1) % n;
+        const bool clique = listaComMouse(in, hud_.cliques, selChamado_, n);
+        if (in.pressionou(SDL_SCANCODE_E) || in.pressionou(SDL_SCANCODE_RETURN) || in.pressionou(SDL_SCANCODE_SPACE) || clique) {
+            const std::string a = acoes[selChamado_], id = a.substr(2);
+            if (a.starts_with("e:")) {
+                mundo_.mandarEmissario(id);
+            } else if (mundo_.aceitarChamado(id)) {
+                ke::log::info("chamado aceito: {} ({})", id, mundo_.chamado.alvo);
+                ctx_.app.audio().tocar(ke::Som::Construir);
+                selChamado_ = 0;
+                if (id != "unir") fechar(Painel::Chamado);  // a união já começa com um emissário
+                salvar();
+            }
+        }
+    }
+    mundo_.passo(static_cast<float>(1.0 / 60.0), {});
+}
+
 std::vector<std::string> WorldScene::opcoesObras() const {
     std::vector<std::string> v;
+    const auto& grandes = ctx_.dados.chamados.obras;  // 1.36: as grandes obras só aparecem quando um reinado é chamado para elas
     for (const auto& id : ctx_.dados.ordemConstrucoes)
-        if (ctx_.dados.construcoes.at(id).construivel) v.push_back(id);
+        if (const BuildingDef& d = ctx_.dados.construcoes.at(id); d.construivel && (mundo_.monumentoLiberado(d) || std::ranges::find(grandes, id) == grandes.end())) v.push_back(id);
     return v;
 }
 
@@ -1425,6 +1456,12 @@ void WorldScene::atualizar(double dtD) {
         hud_.definirTeclas(nomeTecla(in, "livro"), nomeTecla(in, "obras"), nomeTecla(in, "mensagens"), nomeTecla(in, "conselho"));
     }
 
+    // 1.36: um reinado sem chamado: a escolha se abre uma vez, quando nada mais está na tela
+    if (mundo_.coroaEterna() && mundo_.chamado.oferecido < mundo_.linhagem.reinado && pilha_.empty() && transicao_ < 0.0f && tituloEra_ <= 0.0f &&
+        tituloNovo_ <= 0.0f && cartao_.tempo <= 0.0f && colocando_.empty() && !mundo_.emBatalha() && mundo_.noVilarejo() && (!ctx_.roteiro || ctx_.roteiro->noChamado())) {
+        mundo_.chamado.oferecido = mundo_.linhagem.reinado;
+        if (!mundo_.chamadosOferecidos().empty()) abrirChamado();
+    }
     mundo_.relogio.parado = !pilha_.empty() || transicao_ >= 0.0f;  // fase 17: qualquer painel aberto (a pilha diz tudo)
 
 
@@ -1487,6 +1524,7 @@ void WorldScene::atualizar(double dtD) {
         mundo_.passo(dt, {});
     } else if (aberto(Painel::Conversa)) entradaDialogo(dt);
     else if (aberto(Painel::Escolha)) entradaEscolha();
+    else if (aberto(Painel::Chamado)) entradaChamado();
     else if (aberto(Painel::Decisao)) entradaDecisao();
     else if (aberto(Painel::Conselho)) entradaConselho();
     else if (aberto(Painel::Guilda)) entradaGuilda();
@@ -1689,6 +1727,7 @@ void WorldScene::renderizar(float) {
         hud_.painelDecisao(r, mundo_, *mundo_.decisaoAtual(), selDecisao_, tempo_);
     }
     if (aberto(Painel::Escolha)) hud_.painelEscolha(r, mundo_, ctx_.dados.escolhas.at(escolha_), selEscolha_, tempo_);
+    if (aberto(Painel::Chamado)) hud_.painelChamado(r, mundo_, selChamado_, tempo_);
     if (aberto(Painel::Relatorio) && transicao_ < 0.0f && !aberto(Painel::Leitura)) hud_.relatorioManha(r, mundo_);
     if (const int aba = abaAberta(); aba >= 0) {
         std::vector<std::string> nomes, teclas;
@@ -1858,6 +1897,9 @@ void WorldScene::entradaFamilia() {
         const size_t k = it == opcoes.end() ? 0 : (static_cast<size_t>(it - opcoes.begin()) + 1) % opcoes.size();
         if (opcoes.size() == 1) hud_.aviso("Nomeie alguém para o Conselho Real (G) para ter um tutor.", cor::ruim);
         mundo_.definirTutor(std::stoi(id), opcoes[k]);
+    } else if (a.starts_with("k:")) {  // 1.36
+        fechar(Painel::Familia);
+        abrirChamado();
     } else {
         const int filho = std::stoi(id);
         if (!mundo_.podeSuceder(filho).empty()) {
