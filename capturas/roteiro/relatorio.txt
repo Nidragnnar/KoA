@@ -4,7 +4,7 @@ captura: 01b_novo_jogo_espacos
 [OK] mapa e dados carregados
 captura: 02_vilarejo_inicio
 captura: 03_andando
-[OK] herói andou 68 px para a direita
+[OK] herói andou 67 px para a direita
 [OK] achou uma árvore acessível
 captura: 04_cortando
 [OK] árvore virou toco após 3 golpes
@@ -203,7 +203,7 @@ captura: 10_carregado
 [OK] casa continua no nível 2 após carregar
 [OK] 9 árvores/rochas esgotadas restauradas
 [OK] dia restaurado do save (dia 2)
-[OK] andou pelo píer até a água (y = 37)
+[OK] andou pelo píer até a água (y = 36)
 captura: 10b_pier
 captura: 11_morador_andando
 [OK] Bram anda sozinho na troca de rotina (49 px)
@@ -437,7 +437,7 @@ captura: 88_mensagens
 [OK] 41 pessoas com nome; 16 andando pela vila, cada uma com a sua ficha
 [OK] hoje chove (a horta foi regada pela chuva)
 captura: 89_chuva
-[FALHOU] 33 quadros por segundo com 46 pessoas e chuva
+[OK] 120 quadros por segundo com 46 pessoas e chuva
 [OK] a figura segue o nome: 11 mulheres entre 16 na rua
 [OK] E perto de uma aldeã abre a ficha dela
 captura: 90_ficha
@@ -611,4 +611,4 @@ captura: 138_heranca_espaco
 captura: 139_nova_dinastia
 captura: 140_nova_dinastia_vilarejo
 captura: 141_nova_dinastia_familia
-RESULTADO: 1 falha(s)
+RESULTADO: 0 falha(s)

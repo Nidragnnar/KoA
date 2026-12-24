@@ -283,7 +283,7 @@ O plano da 2.0 está em `docs/VISAO_2.0.md`.
 - **A herança** é uma relíquia exposta que não conta em `reliquiasExpostas`. As relíquias da história (`nao_levar`) ficam.
 - **Tela** (`Game/UI/HudDinastia.cpp`): `Painel::Dinastia` abre sozinho uma vez (marco `livro_da_familia`) e depois pela Família (`h:historia`); `Painel::Heranca` tem três passos. O resumo de um espaço (`Game/Save/ResumoSave.h`) é o mesmo do título.
 - **Save v21**: `dinastia` no `family.json`; sem ela, é a primeira, sem herança.
-- **Testes**: 328 (10 novos), um save v20 nas amostras e o roteiro com a etapa 66. `roteiro.ps1 -Fora` roda com a janela fora da tela, sem tirar o foco de quem usa o computador.
+- **Testes**: 328 (10 novos), um save v20 nas amostras e o roteiro com a etapa 66. `roteiro.ps1 -Fora` roda com a janela fora da tela, sem tirar o foco de quem usa o computador; ali o desempenho só fica anotado, porque os quadros vêm limitados a uns 33 por segundo.
 
 ## Desvios (e por quê)
 

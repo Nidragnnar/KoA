@@ -5,6 +5,7 @@
 #include <tuple>
 #include <fstream>
 
+#include <SDL3/SDL_stdinc.h>
 #include <glm/geometric.hpp>
 
 #include "Engine/Core/Logger.h"
@@ -1563,8 +1564,10 @@ void Roteiro::noMundo(WorldScene& cena) {
             if (quadro_ == 640) {  // 600 quadros de chuva com o vilarejo cheio
                 // 1.29.1: a meta de 100 vale para o jogo otimizado (o que vai no pacote); em Debug o número só fica anotado
                 const std::string medida = std::format("{:.0f} quadros por segundo com {} pessoas e chuva", ctx_.app.fps(), w.estado.populacao);
+                // 1.38: fora da tela (roteiro.ps1 -Fora) os quadros vêm limitados a uns 33 por segundo, e a meta também não vale
 #ifdef NDEBUG
-                verificar(ctx_.app.fps() >= 100.0, medida);
+                if (SDL_getenv("KOA_JANELA_FORA")) relatorio_.push_back("medida (janela fora da tela, sem meta): " + medida);
+                else verificar(ctx_.app.fps() >= 100.0, medida);
 #else
                 relatorio_.push_back("medida (Debug, sem meta): " + medida);
 #endif                // Uma aldeã num lugar livre, parada para conversar
