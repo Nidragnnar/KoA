@@ -1,6 +1,7 @@
 #include "Game/Save/SaveSystem.h"
 
 #include <chrono>
+#include <format>
 #include <thread>
 
 #include <nlohmann/json.hpp>
@@ -145,6 +146,10 @@ bool SaveSystem::salvar(const DadosSave& d, const std::string& slot, std::string
     const Linhagem& lg = d.linhagem;
     json familia = {{"membros", membros}, {"atual", lg.atual}, {"reinado", lg.reinado}, {"inicio_reinado", lg.inicioReinado},
                     {"anos_saltados", lg.anosSaltados}, {"proximo_id", lg.proximoId}, {"proximo_nascimento", lg.proximoNascimento}, {"disputa", lg.disputa}};
+    json antes = json::array();
+    for (const DinastiaAntiga& a : d.dinastia.antes)
+        antes.push_back({{"fundador", a.fundador}, {"ultimo", a.ultimo}, {"final", a.final}, {"reinados", a.reinados}, {"dias", a.dias}, {"anos", a.anos}});
+    familia["dinastia"] = {{"numero", d.dinastia.numero}, {"reliquia", d.dinastia.reliquia}, {"antes", antes}};  // v21
 
     json aldeias = json::object();
     for (const auto& [id, e] : d.mundo.aldeias)
@@ -193,6 +198,21 @@ bool SaveSystem::salvar(const DadosSave& d, const std::string& slot, std::string
         return false;
     }
     return true;
+}
+
+std::string SaveSystem::arquivar(const std::string& slot) const {
+    std::error_code ec;
+    const auto origem = pasta_ / slot;
+    if (!std::filesystem::exists(origem, ec)) return "";
+    std::string nome;
+    for (int n = 1; n < 1000; ++n) {  // o primeiro número livre: nunca por cima de uma cópia que já existe
+        nome = std::format("{}_{:03}", slot, n);
+        if (!std::filesystem::exists(pasta_ / "Arquivo" / nome, ec)) break;
+        nome.clear();
+    }
+    if (nome.empty()) return "";
+    std::filesystem::create_directories(pasta_ / "Arquivo", ec);
+    return ke::fs::copiarPasta(origem, pasta_ / "Arquivo" / nome) ? nome : "";
 }
 
 json SaveSystem::migrar(json tudo, int deVersao) {
@@ -292,6 +312,7 @@ json SaveSystem::migrar(json tudo, int deVersao) {
         deVersao = 19;
     }
     if (deVersao < 20) deVersao = 20;  // v19 não tinha o destino dos irmãos: sem os campos, todos esperam um, sem mágoa
+    if (deVersao < 21) deVersao = 21;  // v20 não sabia de dinastias: sem os campos, é a primeira, sem herança
     tudo["metadata"]["versao_formato"] = deVersao;
     return tudo;
 }
@@ -480,6 +501,12 @@ std::optional<DadosSave> SaveSystem::lerPasta(const std::filesystem::path& dir, 
         d.linhagem.proximoId = std::max(1, jfam.value("proximo_id", 1));
         d.linhagem.proximoNascimento = std::max(0, jfam.value("proximo_nascimento", 0));
         d.linhagem.disputa = std::max(0, jfam.value("disputa", 0));
+        const json jdin = jfam.value("dinastia", json::object());
+        d.dinastia.numero = std::max(1, jdin.value("numero", 1));
+        d.dinastia.reliquia = jdin.value("reliquia", "");
+        for (const auto& ja : jdin.value("antes", json::array()))
+            d.dinastia.antes.push_back({ja.value("fundador", ""), ja.value("ultimo", ""), ja.value("final", ""), std::max(1, ja.value("reinados", 1)),
+                                        std::max(1, ja.value("dias", 1)), std::max(1, ja.value("anos", 1))});
         const json& jmer = tudo["market"];
         d.temMercado = !jmer.value("padrao", false);
         d.mercado.pressao = jmer.value("pressao", std::map<std::string, float>{});

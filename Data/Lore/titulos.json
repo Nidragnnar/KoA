@@ -28,6 +28,8 @@
     { "id": "coroa_eterna", "nome": "Soberano da Coroa Eterna", "nome_f": "Soberana da Coroa Eterna", "descricao": "Levou Valdren das cinzas à Quinta Era.",
       "requer": { "marcos": ["era:coroa_eterna"] } },
     { "id": "chamado", "nome": "Aquele que Ouviu o Chamado", "nome_f": "Aquela que Ouviu o Chamado", "descricao": "Depois da Coroa Eterna, ainda encontrou o que fazer por Valdren.",
-      "requer": { "marcos": ["chamado_cumprido"] } }
+      "requer": { "marcos": ["chamado_cumprido"] } },
+    { "id": "lenda", "nome": "Guardião do Silêncio", "nome_f": "Guardiã do Silêncio", "descricao": "Da casa que cumpriu três chamados e calou o eco da Chama.",
+      "requer": { "marcos": ["dinastia:completa"] } }
   ]
 }

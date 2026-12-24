@@ -119,6 +119,8 @@ erguer uma grande obra em três etapas ou unir os três povos vizinhos), e cada 
 
 A 1.37 deu um destino aos irmãos de quem reina: governar uma aldeia, comandar uma esquadra, casar com um povo vizinho ou
 entrar na guilda. Quem fica esquecido guarda mágoa e pode contestar a próxima coroação.
+A 1.38 deu um fim à dinastia: com três chamados cumpridos, o eco da Chama se cala e o livro conta a história da família, reinado por
+reinado. Dali se segue reinando ou se funda uma nova dinastia, com o nome de um antepassado, uma relíquia e o brasão.
 
 As 8 fases do plano de arquitetura da 1.0 estão feitas:
 

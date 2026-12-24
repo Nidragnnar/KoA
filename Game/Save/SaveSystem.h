@@ -11,6 +11,7 @@
 
 #include "Game/Kingdom/Chamados.h"
 #include "Game/Kingdom/Castelo.h"
+#include "Game/Kingdom/Dinastia.h"
 #include "Game/Kingdom/Cotidiano.h"
 #include "Game/Kingdom/Faccoes.h"
 #include "Game/Kingdom/Mercado.h"
@@ -30,7 +31,8 @@ namespace koa {
 // v11: o castelo (alas) e o brasão da linhagem; v12: a semente do sorteio (cada save segue a própria sorte);
 // v13: o povo com nome (people.json); v14: vizinhos, tratados, reputação e desvios (factions.json)
 // v19: o chamado do reinado (calling.json); v20: o destino dos irmãos e a disputa pela coroa (family.json)
-constexpr int VERSAO_SAVE = 20;
+// v21: o número da dinastia, a herança e as casas anteriores (family.json)
+constexpr int VERSAO_SAVE = 21;
 
 struct EstadoConstrucao {
     std::string id, def;
@@ -149,6 +151,8 @@ struct DadosSave {
     int proximaEsquadra = 1;
     // calling.json (v19). Saves antigos: nenhum chamado ainda
     EstadoChamado chamado;
+    // family.json (v21). Saves antigos: a primeira dinastia
+    EstadoDinastia dinastia;
 };
 
 // Saves em pastas (Saves/Save_001/*.json) com backup antes de sobrescrever
@@ -162,6 +166,8 @@ public:
     // Se o save estiver corrompido, tenta o backup (e avisa em `aviso`)
     std::optional<DadosSave> carregar(const std::string& slot = "Save_001", std::string* erro = nullptr, std::string* aviso = nullptr);
     const std::filesystem::path& pasta() const { return pasta_; }
+    // 1.38: guarda uma cópia do espaço em Saves/Arquivo antes de outra partida ficar com ele ("" = não conseguiu)
+    std::string arquivar(const std::string& slot) const;
 
     // Converte saves antigos para o formato atual (v1 é o primeiro; fica pronto para os próximos)
     static nlohmann::json migrar(nlohmann::json tudo, int deVersao);

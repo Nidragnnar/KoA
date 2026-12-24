@@ -188,6 +188,11 @@ TEST(SaveV3, MigraCopiaDeSaveReal) {
     EXPECT_TRUE(d2->temCronicas);
     EXPECT_TRUE(d2->temRegioes);  // fase 11: regiões vivas gravadas
     EXPECT_TRUE(d2->temCotidiano);  // fase 15: a horta vai para o life.json
+    if (w.dinastiaCompleta())  // 1.38: o livro da família, para conferir os textos
+        for (const PaginaHistoria& p : w.historiaDaDinastia()) {
+            std::printf("[livro] %s (%s)\n", p.titulo.c_str(), p.periodo.c_str());
+            for (const std::string& l : p.linhas) std::printf("[livro]   %s\n", l.c_str());
+        }
     std::printf("[save real] horta: %zu canteiros, %d sementes de nabo\n", w.canteiros.size(), w.inventario.quantidade("semente_nabo"));
     for (const auto& [id, e] : d2->regioes) std::printf("[save real] região %s: corrupção %.0f, última visita dia %d\n", id.c_str(), e.corrupcao, e.ultimaVisita);
     std::printf("[save real] dia %d, casa nível %d, %zu objetos alterados, %zu moradores, %zu páginas nas Crônicas, título %s\n", d2->dia,

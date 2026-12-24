@@ -25,7 +25,7 @@ uint32_t sorteio(const std::string& texto, int dia) {
 int World::vagasReliquias() const { return static_cast<int>(efeitoGuilda(*this, "reliquias")); }
 
 int World::reliquiasExpostas() const {
-    return static_cast<int>(std::ranges::count_if(reliquias, [](const EstadoReliquia& r) { return r.exposta; }));
+    return static_cast<int>(std::ranges::count_if(reliquias, [&](const EstadoReliquia& r) { return r.exposta && r.id != dinastia.reliquia; }));
 }
 
 const EstadoReliquia* World::estadoReliquia(const std::string& id) const {
@@ -128,7 +128,7 @@ bool World::exporReliquia(const std::string& id, bool expor) {
     auto it = std::ranges::find(reliquias, id, &EstadoReliquia::id);
     const ReliquiaDef* d = dados().guilda.reliquia(id);
     if (it == reliquias.end() || !d || it->exposta == expor) return false;
-    if (expor && reliquiasExpostas() >= vagasReliquias()) {
+    if (expor && id != dinastia.reliquia && reliquiasExpostas() >= vagasReliquias()) {  // 1.38: a herança da família não ocupa lugar
         eventos_.push_back({EventoJogo::Tipo::Aviso, jogador.pos, "", "", 0, "Não há mais lugar para expor relíquias. Melhore a guilda."});
         return false;
     }

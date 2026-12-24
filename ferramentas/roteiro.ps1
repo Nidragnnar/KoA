@@ -1,9 +1,10 @@
 ﻿# Roda o teste ponta a ponta do jogo (joga sozinho, tira capturas e confere tudo)
-# Uso: .\ferramentas\roteiro.ps1 [-Release] [-Etapa n]   → capturas\roteiro\*.png + relatorio.txt
-param([switch]$Release, [int]$Etapa = -1)  # -Etapa: só uma, em build\etapa (segundos; as capturas oficiais ficam como estão)
+# Uso: .\ferramentas\roteiro.ps1 [-Release] [-Etapa n] [-Fora]   → capturas\roteiro\*.png + relatorio.txt
+param([switch]$Release, [int]$Etapa = -1, [switch]$Fora)  # -Fora: janela fora da tela, sem tirar o foco. -Etapa: só uma, em build\etapa (segundos; as capturas oficiais ficam como estão)
 Set-Location (Split-Path $PSScriptRoot)
 # Áudio de mentira nos testes: todo o caminho do som roda, mas nada sai nos alto-falantes
 $env:SDL_AUDIODRIVER = "dummy"
+if ($Fora) { $env:KOA_JANELA_FORA = "1"; $env:SDL_WINDOW_ACTIVATE_WHEN_SHOWN = "0" } else { $env:KOA_JANELA_FORA = $null }
 $config = if ($Release) { "Release" } else { "Debug" }
 $pasta = if ($Etapa -ge 0) { "$PWD\build\etapa" } else { "$PWD\capturas\roteiro" }
 if (Test-Path $pasta) { Remove-Item $pasta -Recurse -Force }

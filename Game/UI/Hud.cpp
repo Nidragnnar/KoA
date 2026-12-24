@@ -32,7 +32,8 @@ std::string minusculo(std::string t) {
     return t;
 }
 
-// Quebra o texto em linhas que caibam em `largura` pixels
+}
+
 std::vector<std::string> quebrarLinhas(const ke::BitmapFont& f, const std::string& texto, int largura) {
     std::vector<std::string> linhas;
     std::string atual, palavra;
@@ -54,8 +55,6 @@ std::vector<std::string> quebrarLinhas(const ke::BitmapFont& f, const std::strin
     fechar();
     if (!atual.empty()) linhas.push_back(atual);
     return linhas;
-}
-
 }
 
 void Hud::atualizar(float dt) {
@@ -768,7 +767,7 @@ void Hud::cronicas(ke::Renderer2D& r, const World& w, int aba, int rolagem, int 
 }
 
 void Hud::leitura(ke::Renderer2D& r, const PistaDef& pd) {
-    if (const ke::Texture* t = pd.id.starts_with("coroa_") ? rec_.textura("Assets/UI/telas/" + pd.id + ".png") : nullptr) {
+    if (const ke::Texture* t = pd.id.starts_with("coroa_") || pd.id.starts_with("era_") ? rec_.textura("Assets/UI/telas/" + pd.id + ".png") : nullptr) {
         // 1.31: o epílogo por cima da ilustração do final, em tela cheia
         std::vector<std::string> ls;
         for (const auto& paragrafo : pd.texto) {
@@ -1263,7 +1262,7 @@ void Hud::painelGuilda(ke::Renderer2D& r, const World& w, int aba, int sel, int 
             const ReliquiaDef& d = *dg.reliquia(e.id);
             linhaSel(static_cast<int>(i), 13);
             f_.desenhar(r, d.nome, {xR, y}, static_cast<int>(i) == sel ? cor::ouro : cor::texto);
-            const std::string marca = e.exposta ? "exposta" : "guardada";
+            const std::string marca = std::string(e.id == w.dinastia.reliquia ? "herança, " : "") + (e.exposta ? "exposta" : "guardada");
             f_.desenhar(r, marca, {p.x + s.x - 18 - f_.largura(marca), y}, e.exposta ? cor::bom : cor::apagado);
             y += 14;
         }
@@ -2112,22 +2111,25 @@ std::vector<std::string> Hud::acoesChamado(const World& w) const {
     return v;
 }
 
+// A cena de cada chamado: a região da brasa, a obra pronta ou a mesa do conselho
+void Hud::cenaDoChamado(ke::Renderer2D& r, const std::string& id, const std::string& alvo, glm::vec2 p) {
+    if (id == "cacar") cena(r, "regiao_" + alvo, p, {240, 116});
+    else if (id == "unir") cena(r, "conselho", p, {240, 116});
+    else {
+        cena(r, "era_3", p, {240, 116}, 0.55f);
+        const auto obra = dados_.construcoes.find(alvo);
+        if (obra == dados_.construcoes.end()) return;
+        const ke::SpriteRegion& sp = rec_.regiao(std::format("{}_n{}", alvo, obra->second.nivelMax()));
+        const glm::vec2 t(sp.tamanho);
+        const glm::vec2 tam = glm::floor(t * std::min(1.5f, 110.0f / t.y));
+        r.quad(*sp.textura, {std::floor(p.x + 120 - tam.x / 2), p.y + 114 - tam.y}, tam, sp.uv);
+    }
+}
+
 // 1.36: com a escolha aberta, dois cartões lado a lado; depois dela, o chamado e o que falta
 void Hud::painelChamado(ke::Renderer2D& r, const World& w, int sel, float tempo) {
     r.retangulo({0, 0}, {640, 360}, {0.02f, 0.03f, 0.06f, 0.55f});
     const DadosChamados& d = dados_.chamados;
-    // A cena de cada chamado: a região da brasa, a obra pronta ou a mesa do conselho
-    auto imagem = [&](const std::string& id, const std::string& alvo, glm::vec2 p) {
-        if (id == "cacar") cena(r, "regiao_" + alvo, p, {240, 116});
-        else if (id == "unir") cena(r, "conselho", p, {240, 116});
-        else {
-            cena(r, "era_3", p, {240, 116}, 0.55f);
-            const ke::SpriteRegion& sp = rec_.regiao(std::format("{}_n{}", alvo, dados_.construcoes.at(alvo).nivelMax()));
-            const glm::vec2 t(sp.tamanho);
-            const glm::vec2 tam = glm::floor(t * std::min(1.5f, 110.0f / t.y));
-            r.quad(*sp.textura, {std::floor(p.x + 120 - tam.x / 2), p.y + 114 - tam.y}, tam, sp.uv);
-        }
-    };
     const Membro& h = w.herdeiro();
     if (const auto opcoes = w.chamadosOferecidos(); !opcoes.empty()) {
         const glm::vec2 p{40, 24}, s{560, 304};
@@ -2144,7 +2146,7 @@ void Hud::painelChamado(ke::Renderer2D& r, const World& w, int sel, float tempo)
             const float pulso = 0.8f + 0.2f * std::sin(tempo * 4.0f);
             r.contorno(q, t, s1 ? cor::ouro * glm::vec4(pulso, pulso, pulso, 1) : cor::borda);
             cliques.area(q, t, static_cast<int>(i));
-            imagem(opcoes[i].id, opcoes[i].alvo, q + glm::vec2(12, 11));
+            cenaDoChamado(r, opcoes[i].id, opcoes[i].alvo, q + glm::vec2(12, 11));
             float y = q.y + 134;
             f_.desenhar(r, c.nome, {q.x + 12, y}, s1 ? cor::ouro : cor::texto, true, 2);
             y += 17;
@@ -2179,7 +2181,7 @@ void Hud::painelChamado(ke::Renderer2D& r, const World& w, int sel, float tempo)
         rodapeTeclas(r, "Esc fechar", p.y + s.y - 12);
         return;
     }
-    imagem(c->id, w.chamado.alvo, {p.x + 16, p.y + 34});
+    cenaDoChamado(r, c->id, w.chamado.alvo, {p.x + 16, p.y + 34});
     float y = p.y + 160;
     for (const auto& l : quebrarLinhas(f_, c->descricao, 240)) f_.desenhar(r, l, {p.x + 16, y}, cor::apagado), y += 11;
     const float xd = p.x + 274;
@@ -2222,6 +2224,7 @@ std::vector<std::string> Hud::acoesFamilia(const World& w) const {
         for (const ConjugeDef& cj : dados_.linhagem.conjuges) v.push_back("c:" + cj.id());
     for (const Membro* f : w.linhagem.filhosDe(h.id))
         if (f->vivo) v.push_back(std::string(f->adulto ? "s:" : "t:") + std::to_string(f->id));
+    if (w.dinastiaCompleta()) v.push_back("h:historia");  // 1.38: o livro da família, no canto
     for (const Membro* m : w.irmaosDoReinado()) v.push_back("i:" + std::to_string(m->id));  // 1.37: na árvore, não na lista
     if (w.coroaEterna()) v.push_back("k:chamado");  // 1.36: sempre a última linha
     return v;
@@ -2234,7 +2237,20 @@ void Hud::painelFamilia(ke::Renderer2D& r, const World& w, int sel, int confirma
     painelClicavel(p, s);
     const DadosLinhagem& dl = dados_.linhagem;
     const Membro& h = w.herdeiro();
-    f_.desenharCentralizado(r, "A Linhagem de Valdren", {320, p.y + 11}, cor::ouro, true, 2);
+    f_.desenharCentralizado(r, w.dinastia.numero > 1 ? std::format("A {}ª dinastia de Valdren", w.dinastia.numero) : "A Linhagem de Valdren", {320, p.y + 11}, cor::ouro, true, 2);
+    // 1.38: quantos chamados faltam para o eco se calar; depois, o livro da família
+    if (w.dinastiaCompleta()) {
+        const auto ac = acoesFamilia(w);
+        const int k = static_cast<int>(std::ranges::find(ac, "h:historia") - ac.begin());
+        const glm::vec2 b{p.x + 12, p.y + 7}, bt{f_.largura("O livro da família") + 14.0f, 15};
+        r.retangulo(b, bt, k == sel ? glm::vec4{0.45f, 0.36f, 0.22f, 0.45f} : glm::vec4{0.047f, 0.031f, 0.024f, 0.42f});
+        r.contorno(b, bt, k == sel ? cor::ouro : cor::borda);
+        cliques.area(b, bt, k);
+        f_.desenhar(r, "O livro da família", b + glm::vec2(7, 4), k == sel ? cor::ouro : cor::bom);
+    } else if (w.coroaEterna()) {
+        f_.desenhar(r, std::format("Chamados: {} de {}", w.chamado.feitos.size(), dados_.dinastia.chamados), {p.x + 16, p.y + 11}, cor::apagado);
+        areaDica({p.x + 12, p.y + 7}, {110, 15}, std::format("Com {} chamados cumpridos, o eco da Chama se cala e o livro da família se abre.", dados_.dinastia.chamados));
+    }
     const int dias = w.diasDeReinado();
     f_.desenharCentralizado(r,
                             std::format("Ano {} do reino   {}º reinado: {} reina há {} dia{}{}", w.anoDoReino(), w.linhagem.reinado, h.nome, dias,
@@ -2251,7 +2267,7 @@ void Hud::painelFamilia(ke::Renderer2D& r, const World& w, int sel, int confirma
             const std::string id = lista[sel].substr(2);
             if (lista[sel].starts_with("c:")) {
                 if (const ConjugeDef* cj = dl.conjuge(id)) rosto = cj->npc.empty() ? "conjuge_" + cj->faccao : cj->npc, nome = w.nomeConjuge(*cj);
-            } else if (lista[sel].starts_with("k:")) {
+            } else if (lista[sel].starts_with("k:") || lista[sel].starts_with("h:")) {
                 if (const Membro* cj = w.linhagem.membro(h.conjuge)) rosto = retratoDe(w, *cj), nome = cj->nome;
             } else if (const Membro* f = w.linhagem.membro(std::stoi(id))) rosto = retratoDe(w, *f), nome = f->nome;
         } else if (const Membro* cj = w.linhagem.membro(h.conjuge)) rosto = retratoDe(w, *cj), nome = cj->nome;
@@ -2289,8 +2305,8 @@ void Hud::painelFamilia(ke::Renderer2D& r, const World& w, int sel, int confirma
             if (y > p.y + 160) break;
             r.retangulo({p.x + 30, y + 3}, {8, 1}, cor::borda);
             // 1.37: irmão de quem reina: a linha se escolhe e mostra o destino dele
-            if (const auto it = std::ranges::find(todas, "i:" + std::to_string(f->id)); it != todas.end()) {
-                const int k = static_cast<int>(it - todas.begin());
+            if (const auto linhaDele = std::ranges::find(todas, "i:" + std::to_string(f->id)); linhaDele != todas.end()) {
+                const int k = static_cast<int>(linhaDele - todas.begin());
                 const glm::vec2 b{p.x + 40, y - 2}, bt{s.x - 216, 11};
                 if (k == sel) r.retangulo(b, bt, {0.45f, 0.36f, 0.22f, 0.4f + 0.05f * std::sin(tempo * 4.0f)});
                 cliques.area(b, bt, k);
@@ -2324,13 +2340,14 @@ void Hud::painelFamilia(ke::Renderer2D& r, const World& w, int sel, int confirma
     std::string efeitos;
     for (const auto& t : h.tracos)
         if (const TracoLinhagem* x = dl.traco(t)) efeitos += (efeitos.empty() ? "" : "  ") + x->descricao;
+    if (const ReliquiaDef* rq = dados_.guilda.reliquia(w.dinastia.reliquia)) efeitos += (efeitos.empty() ? "" : "  ") + std::format("Herança: {} ({}).", rq->nome, textoEfeitos(rq->efeitos));  // 1.38
     f_.desenhar(r, caber(f_, "Quem reina: " + (efeitos.empty() ? std::string("sem traços.") : efeitos), static_cast<int>(s.x) - 36), {p.x + 18, p.y + 172},
                 cor::bom);
     r.retangulo({p.x + 12, p.y + 184}, {s.x - 24, 1}, cor::borda);
     // As ações: casar, escolher tutor, passar a coroa
     const auto acoes = acoesFamilia(w);
     y = p.y + 190;
-    const auto naLista = std::ranges::count_if(acoes, [](const std::string& a) { return !a.starts_with("k:") && !a.starts_with("i:"); });
+    const auto naLista = std::ranges::count_if(acoes, [](const std::string& a) { return !a.starts_with("k:") && !a.starts_with("i:") && !a.starts_with("h:"); });
     const float passo = naLista > 8 ? 12.5f : 14.0f;  // 1.37: com a coroa contestada são até 9 linhas
     if (naLista == 0)
         f_.desenhar(r, h.conjuge ? std::format("{} com {}. O próximo filho nasce em {} dias.", w.mulher(h) ? "Casada" : "Casado", w.linhagem.membro(h.conjuge)->nome,
@@ -2339,7 +2356,7 @@ void Hud::painelFamilia(ke::Renderer2D& r, const World& w, int sel, int confirma
                     {p.x + 18, y}, cor::apagado), y += 14;
     for (int k = 0; k < static_cast<int>(acoes.size()) && y < p.y + s.y - 20; ++k, y += passo) {
         const std::string& a = acoes[k];
-        if (a.starts_with("k:") || a.starts_with("i:")) continue;  // o chamado fica embaixo dos retratos; os irmãos, na árvore
+        if (a.starts_with("k:") || a.starts_with("i:") || a.starts_with("h:")) continue;  // o chamado fica embaixo dos retratos; os irmãos, na árvore
         const std::string id = a.substr(2);
         std::string texto, estado;
         bool pode = false;

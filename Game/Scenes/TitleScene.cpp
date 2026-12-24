@@ -29,23 +29,13 @@ void TitleScene::lerResumos() {
     double maisNovo = -1.0;
     for (int i = 0; i < 3; ++i) {
         resumos_[i] = {};
-        if (!ctx_.saves->existe(SLOTS[i])) continue;
-        std::string erro;
-        const auto d = ctx_.saves->carregar(SLOTS[i], &erro);
-        if (!d) {
-            resumos_[i] = {true, "Save ilegível", ""};
-            continue;
-        }
-        const int minutos = static_cast<int>(d->tempoJogado / 60.0);
-        const char* eras[] = {"Reino das Cinzas", "O Despertar da Coroa", "Reino Renascido", "Reino da Alta Fantasia"};
-        resumos_[i] = {true, std::format("Dia {}  {}  {}h{:02}", d->dia, eras[std::clamp(static_cast<int>(d->eraVisual + 0.5f), 0, 3)],
-                                         minutos / 60, minutos % 60),
-                       d->dataHora};
+        resumos_[i] = resumirSlot(*ctx_.saves, SLOTS[i]);
+        if (resumos_[i].era < 0) continue;  // vazio ou ilegível
         // O mais recente pelo arquivo (data_hora é texto para gente ler)
         std::error_code ec;
         const auto quando = std::filesystem::last_write_time(ctx_.saves->pasta() / SLOTS[i] / "metadata.json", ec);
         const double t = ec ? 0.0 : static_cast<double>(quando.time_since_epoch().count());
-        if (t > maisNovo) maisNovo = t, maisRecente_ = SLOTS[i], eraTitulo_ = std::clamp(static_cast<int>(d->eraVisual + 0.5f), 0, 3);
+        if (t > maisNovo) maisNovo = t, maisRecente_ = SLOTS[i], eraTitulo_ = resumos_[i].era;
     }
 }
 

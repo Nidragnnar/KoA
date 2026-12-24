@@ -514,6 +514,17 @@ public:
     const Custo& custoEmissario() const;
     std::string podeMandarEmissario(const std::string& faccao) const;  // "" = pode
     bool mandarEmissario(const std::string& faccao);
+    // 1.38: o fim da dinastia (WorldDinastia.cpp): com três chamados cumpridos o eco se cala e o livro da família se abre
+    EstadoDinastia dinastia;
+    bool dinastiaCompleta() const;
+    std::vector<const Membro*> reis() const;  // quem reinou, na ordem
+    int inicioDoReinado(int n) const;         // o dia (0 = não se sabe)
+    DinastiaAntiga estaDinastia() const;
+    std::vector<PaginaHistoria> historiaDaDinastia() const;  // capa, um reinado por página e o fecho
+    std::vector<std::string> reliquiasParaLevar() const;
+    Heranca prepararHeranca(int antepassado, const std::string& reliquia) const;
+    void fundarDinastia(const Heranca& h);  // só num reino recém-carregado
+    std::vector<std::string> textoDaVolta() const;  // a abertura da nova dinastia
 
     const std::vector<ke::AABB>& obstaculos() const;  // fase 17: em cache (refeito só quando algo muda)
     std::vector<ke::AABB> calcularObstaculos() const;  // o cálculo completo, sem cache (os testes comparam os dois)
@@ -565,6 +576,7 @@ private:
     void cumprirChamado(const std::string& como);
     void noiteDoChamado(std::vector<std::string>& notas);
     void novoReinadoSemChamado();
+    void verificarDinastia();  // 1.38
     void atualizarInimigos(float dt, const std::vector<ke::AABB>& obst);
     void atualizarProjeteis(float dt);  // 1.16
     void atualizarBrasas(float dt);     // 1.16

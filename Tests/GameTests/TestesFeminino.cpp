@@ -106,7 +106,7 @@ TEST(Feminino, CronicasFalasEEscolhasConcordam) {
 
 // A marca só pode estar onde o jogo a resolve; em outro arquivo ela apareceria crua na tela
 TEST(Feminino, AMarcaSoExisteOndeOJogoResolve) {
-    const std::set<std::string> resolvidos{"cronicas.json", "titulos.json", "dialogos.json", "escolhas.json"};
+    const std::set<std::string> resolvidos{"cronicas.json", "titulos.json", "dialogos.json", "escolhas.json", "dinastia.json"};
     for (const auto& a : std::filesystem::recursive_directory_iterator(PASTA_DATA)) {
         if (a.path().extension() != ".json") continue;
         const auto texto = ke::fs::lerTexto(a.path());
@@ -118,7 +118,7 @@ TEST(Feminino, AMarcaSoExisteOndeOJogoResolve) {
                 const auto s = j.get<std::string>();
                 const bool marca = concordar(s, false) != s;
                 // nos títulos e nas escolhas, só a descrição e o texto passam pela forma
-                const bool pode = resolvidos.contains(nome) && (nome != "titulos.json" || chave == "descricao") && (nome != "escolhas.json" || chave == "texto");
+                const bool pode = resolvidos.contains(nome) && (nome != "titulos.json" || chave == "descricao") && (nome != "escolhas.json" || chave == "texto") && (nome != "dinastia.json" || chave == "volta");
                 EXPECT_TRUE(!marca || pode) << nome << " [" << chave << "]: " << s;
             } else if (j.is_object()) {
                 for (const auto& [k, v] : j.items()) ver(v, k);

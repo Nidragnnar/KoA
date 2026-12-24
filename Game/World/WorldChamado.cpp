@@ -24,7 +24,7 @@ std::vector<OpcaoChamado> World::chamadosOferecidos() const {
     if (!coroaEterna() || !chamado.id.empty()) return {};
     std::vector<OpcaoChamado> v;
     bool metade = false;
-    if (chamado.contar("cacar") < d.ecoFim) {  // a brasa acorda onde a terra está mais escura
+    if (chamado.contar("cacar") < d.ecoFim && !dinastiaCompleta()) {  // a brasa acorda onde a terra está mais escura
         const BrasaDef* melhor = nullptr;
         float pior = -1.0f;
         for (const BrasaDef& b : d.brasas) {
@@ -137,6 +137,7 @@ void World::criarBrasa() {
 
 float World::forcaDoEco() const {
     const DadosChamados& d = dados().chamados;
+    if (dinastiaCompleta()) return 0.0f;  // 1.38: o eco se calou
     return coroaEterna() ? dados().coroa.ecoForca * std::max(0.0f, 1.0f - static_cast<float>(chamado.contar("cacar")) / d.ecoFim) : 0.0f;
 }
 
@@ -198,11 +199,13 @@ void World::cumprirChamado(const std::string& como) {
     eventos_.push_back({EventoJogo::Tipo::Cartao, jogador.pos, cena, dados().chamados.chamado(chamado.id)->nome, 0, "Chamado cumprido"});
     marcar(std::format("chamado:{}", linhagem.reinado), como);
     marcar("chamado_cumprido", "", true);
+    verificarDinastia();  // 1.38: o terceiro fecha o livro
 }
 
 // De manhã: a paz pode ter chegado sozinha (um tratado, a fama); e a brasa lembra que está acesa
 void World::noiteDoChamado(std::vector<std::string>& notas) {
     verificarUniao();
+    verificarDinastia();
     if (chamado.id == "cacar" && !chamado.cumprido && (relogio.dia - chamado.inicio) % 7 == 0)
         notas.push_back(std::format("{}: a brasa do eco continua acesa.", nomeRegiao(chamado.alvo)));
 }

@@ -275,6 +275,16 @@ O plano da 2.0 está em `docs/VISAO_2.0.md`.
 - **Save v20**: só campos novos no `family.json`; sem eles, os irmãos esperam um destino, sem mágoa.
 - **Testes**: 318 (10 novos), um save real v19 nas amostras e o roteiro com a etapa 65.
 
+### O fim da dinastia (versão 1.38)
+
+- **Dados**: `Game/Kingdom/Dinastia.h` (`DadosDinastia`, `EstadoDinastia`, `Heranca`, `PaginaHistoria`), lidos de `Data/Kingdom/dinastia.json`.
+- **No mundo** (`WorldDinastia.cpp`): `verificarDinastia` roda em `cumprirChamado`, em `noiteDoChamado` e ao carregar (um save que já tinha três chamados também fecha o livro) e dá o marco `dinastia:completa`, que zera `forcaDoEco` e tira a caçada dos chamados oferecidos. `historiaDaDinastia` monta as páginas na hora, a partir da linhagem, dos chamados e das Crônicas; nada dela vai para o save. O começo de cada reinado vem do dia da página `sucessao:<n>`.
+- **A troca de partida**: `prepararHeranca` tira do mundo o que passa adiante; `WorldScene` recebe a `Heranca`, chama `fundarDinastia` num mundo recém-carregado e salva na hora. Antes disso a partida atual é salva, e o espaço escolhido, se ocupado, ganha uma cópia em `Saves/Arquivo/<espaço>_<nnn>` (`SaveSystem::arquivar`). Se salvar ou copiar falhar, nada é substituído.
+- **A herança** é uma relíquia exposta que não conta em `reliquiasExpostas`. As relíquias da história (`nao_levar`) ficam.
+- **Tela** (`Game/UI/HudDinastia.cpp`): `Painel::Dinastia` abre sozinho uma vez (marco `livro_da_familia`) e depois pela Família (`h:historia`); `Painel::Heranca` tem três passos. O resumo de um espaço (`Game/Save/ResumoSave.h`) é o mesmo do título.
+- **Save v21**: `dinastia` no `family.json`; sem ela, é a primeira, sem herança.
+- **Testes**: 328 (10 novos), um save v20 nas amostras e o roteiro com a etapa 66. `roteiro.ps1 -Fora` roda com a janela fora da tela, sem tirar o foco de quem usa o computador.
+
 ## Desvios (e por quê)
 
 | Documento | Feito | Motivo |

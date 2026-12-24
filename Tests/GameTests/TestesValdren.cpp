@@ -109,7 +109,7 @@ TEST(Valdren, SavesAntigosNoMapaNovo) {
         fs::remove_all(pasta);
         ++abertos;
     }
-    EXPECT_EQ(abertos, 18);
+    EXPECT_EQ(abertos, 19);
 }
 // Save de quem construiu num lugar onde o mapa novo pôs uma árvore (ou um enfeite): ao carregar, a obra fica e o objeto sai
 TEST(Valdren, ObraAntigaTiraOQueOMapaNovoPosEmbaixo) {

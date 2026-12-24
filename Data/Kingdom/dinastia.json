@@ -1,0 +1,15 @@
+{
+  "_como_funciona": "O fim da dinastia (versão 1.38). Com 'chamados' cumpridos (somando todos os reinados), o eco da Chama se cala e o livro da família se abre: uma página por reinado e, no fim, a escolha entre seguir reinando e fundar uma nova dinastia. 'fechos' é a última página, pelo final escolhido na Torre. 'volta' é a abertura da nova dinastia ({nome} é quem volta, {casa} é o fundador da anterior) e 'volta_reliquia' só entra se uma relíquia veio junto. 'nao_levar': relíquias que a história precisa achar de novo.",
+  "chamados": 3,
+  "fechos": {
+    "aprisionar": "A Chama segue guardada na Torre, e agora nem o eco dela se ouve. Os cronistas dizem que nenhuma casa vigiou por tanto tempo sem querer o fogo para si.",
+    "unir": "A Chama que mora na coroa parou de chamar por outras. Os cronistas dizem que o fogo, enfim, aprendeu o nome de quem o carrega.",
+    "destruir": "A Chama se foi há gerações, e a última brasa dela se foi também. Os cronistas dizem que o reino ficou mais quieto, e que o silêncio é bom."
+  },
+  "volta": [
+    "As eras viraram. Um dia a cinza cobriu Valdren outra vez, e ninguém que viu a Queda antiga estava lá para avisar.",
+    "{nome} cresceu longe, com um brasão bordado na capa e um livro de família que começa na casa de {casa}. {O nome é de um antepassado. O caminho de volta é seu.|O nome é de uma antepassada. O caminho de volta é seu.}"
+  ],
+  "volta_reliquia": "Na bagagem veio a herança da família: {reliquia}.",
+  "nao_levar": ["mapa_torre", "fragmento_selo"]
+}

@@ -135,6 +135,8 @@
     "chamado:*": "O chamado deste reinado foi cumprido: {nome}.",
     "destino:*": "{nome}. Nem todo sangue da linhagem precisa de uma coroa para servir a Valdren.",
     "disputa:*": "A coroa foi contestada por quem ficou esquecido. {nome}.",
+    "dinastia:completa": "Chamado após chamado, reinado após reinado, até o eco da Chama se calar de vez. Os cronistas fecharam o livro da família e deixaram páginas em branco para quem vier.",
+    "dinastia:*": "As eras viraram, e a cinza cobriu Valdren outra vez. {Ele|Ela} voltou com o brasão de quem já tinha reinado aqui: a casa de {nome}.",
     "sucessao:*": "Anos se passaram. {nome} subiu ao trono de Valdren, levando o brasão da família.",
     "castelo_n2": "A Torre de Menagem voltou a ficar de pé. Pela primeira vez desde a Queda, um estandarte da linhagem tremulou no alto do castelo.",
     "castelo_n3": "O Salão Real abriu as portas. {O herdeiro|A herdeira} recebeu o povo sob um teto que os reis antigos tinham deixado ruir.",

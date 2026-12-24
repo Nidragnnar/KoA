@@ -11,6 +11,7 @@
 #include "Engine/Core/Logger.h"
 #include "Game/Demo/Roteiro.h"
 #include "Game/Exploration/Components.h"
+#include "Game/Save/ResumoSave.h"
 #include "Game/Scenes/TitleScene.h"
 
 namespace koa {
@@ -38,7 +39,7 @@ std::string nomeTecla(const ke::Input& in, const char* acao) {
 }
 }
 
-WorldScene::WorldScene(Contexto& ctx, std::optional<DadosSave> save)
+WorldScene::WorldScene(Contexto& ctx, std::optional<DadosSave> save, std::optional<Heranca> heranca)
     : ctx_(ctx), rend_(ctx.app.recursos()), hud_(ctx.app.recursos(), ctx.app.fonte(), ctx.dados) {
     std::string erro;
     carregou_ = mundo_.carregar(ctx_.dados, ctx_.pastaData, &erro);
@@ -47,8 +48,14 @@ WorldScene::WorldScene(Contexto& ctx, std::optional<DadosSave> save)
         mundo_.aplicar(*save);
         hud_.aviso(mundo_.concorda("{Bem-vindo de volta, herdeiro|Bem-vinda de volta, herdeira}."), cor::texto);
     } else {
-        hud_.aviso("As terras de Valdren aguardam seu herdeiro.", cor::texto);
+        hud_.aviso(heranca ? heranca->numero > 2 ? "Valdren já conhece este brasão." : "Alguém em Valdren reconhece o brasão." : "As terras de Valdren aguardam seu herdeiro.", cor::texto);
         if (!ctx_.roteiro) mundo_.semear(std::random_device{}());  // fase 17: cada jogo novo com a própria sorte (o roteiro repete igual)
+        if (carregou_ && heranca) {  // 1.38: a nova dinastia já nasce salva, para a herança não se perder
+            mundo_.fundarDinastia(*heranca);
+            salvar();
+            leitura_ = "dinastia";
+            abrir(Painel::Leitura);
+        }
     }
     luz_.criar(640, 360);
     cam_.vista = {640, 360};
@@ -90,6 +97,7 @@ void WorldScene::verificarGravacao(bool esperar) {
     if (!gravando_.valid()) return;
     if (!esperar && gravando_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return;
     const Gravacao g = gravando_.get();
+    gravouBem_ = g.erro.empty();
     if (!g.erro.empty()) {
         hud_.aviso("Não consegui salvar: " + g.erro, cor::ruim);
         ke::log::erro("salvar: {}", g.erro);
@@ -489,6 +497,103 @@ void WorldScene::entradaDisputa() {
     if (!mundo_.resolverDisputa(opcoes[selDisputa_].id)) return;
     fechar(Painel::Disputa);
     salvar();
+}
+
+// 1.38: o livro da família. A/D viram a página; na última, W/S escolhem entre seguir reinando e fundar outra dinastia
+void WorldScene::entradaDinastia() {
+    ke::Input& in = ctx_.app.input();
+    if (livro_.empty() || in.pressionou(SDL_SCANCODE_ESCAPE) || cliqueFecha(in, hud_.cliques)) {
+        fechar(Painel::Dinastia);
+        return;
+    }
+    const int n = static_cast<int>(livro_.size());
+    const bool ultima = paginaLivro_ == n - 1;
+    const int id = in.clicou(ke::BotaoMouse::Esquerdo) ? hud_.cliques.em(in.mouse()) : -1;
+    const bool confirma = in.pressionou(SDL_SCANCODE_E) || in.pressionou(SDL_SCANCODE_RETURN) || in.pressionou(SDL_SCANCODE_SPACE);
+    int passo = 0;
+    if (in.pressionou(SDL_SCANCODE_A) || in.pressionou(SDL_SCANCODE_LEFT) || id == Hud::ID_PAGINA_ANTES) passo = -1;
+    if (in.pressionou(SDL_SCANCODE_D) || in.pressionou(SDL_SCANCODE_RIGHT) || id == Hud::ID_PAGINA_DEPOIS || (!ultima && confirma)) passo = 1;
+    if (const int nova = std::clamp(paginaLivro_ + passo, 0, n - 1); nova != paginaLivro_) {
+        paginaLivro_ = nova;
+        selLivro_ = 0;
+        ctx_.app.audio().tocar(ke::Som::Menu);
+        return;  // as áreas de clique ainda são da página anterior
+    }
+    if (!ultima) return;
+    if (in.pressionou(SDL_SCANCODE_W) || in.pressionou(SDL_SCANCODE_UP) || in.pressionou(SDL_SCANCODE_S) || in.pressionou(SDL_SCANCODE_DOWN)) selLivro_ = 1 - selLivro_;
+    const bool clique = listaComMouse(in, hud_.cliques, selLivro_, 2);
+    if (!confirma && !clique) return;
+    if (selLivro_ == 0) {
+        fechar(Painel::Dinastia);
+        hud_.aviso("O reinado continua. O livro fica guardado na Família (Y).", cor::ouro);
+        return;
+    }
+    passoHeranca_ = selHeranca_ = selEspaco_ = 0;
+    selRei_ = 0;
+    confirmarEspaco_ = false;
+    abrir(Painel::Heranca);
+}
+
+// O nome, a relíquia e o espaço. Esc volta um passo; um espaço ocupado pede o segundo E
+void WorldScene::entradaHeranca() {
+    ke::Input& in = ctx_.app.input();
+    if (in.pressionou(SDL_SCANCODE_ESCAPE) || cliqueFecha(in, hud_.cliques)) {
+        confirmarEspaco_ = false;
+        if (--passoHeranca_ < 0) passoHeranca_ = 0, fechar(Painel::Heranca);
+        return;
+    }
+    const auto levar = mundo_.reliquiasParaLevar();
+    int& sel = passoHeranca_ == 0 ? selRei_ : passoHeranca_ == 1 ? selHeranca_ : selEspaco_;
+    const int n = passoHeranca_ == 0 ? static_cast<int>(mundo_.reis().size()) : passoHeranca_ == 1 ? static_cast<int>(levar.size()) : static_cast<int>(espacos_.size());
+    const int antes = sel;
+    bool clique = false;
+    if (n > 0) {
+        sel = std::clamp(sel, 0, n - 1);
+        if (in.pressionou(SDL_SCANCODE_W) || in.pressionou(SDL_SCANCODE_UP)) sel = (sel + n - 1) % n;
+        if (in.pressionou(SDL_SCANCODE_S) || in.pressionou(SDL_SCANCODE_DOWN)) sel = (sel + 1) % n;
+        clique = listaComMouse(in, hud_.cliques, sel, n);
+    }
+    if (sel != antes) confirmarEspaco_ = false;  // a confirmação era do outro espaço
+    if (!(in.pressionou(SDL_SCANCODE_E) || in.pressionou(SDL_SCANCODE_RETURN) || in.pressionou(SDL_SCANCODE_SPACE) || clique)) return;
+    ctx_.app.audio().tocar(ke::Som::Menu);
+    if (passoHeranca_ < 2) {
+        if (++passoHeranca_ < 2) return;
+        // Os três espaços como estão agora; o cursor começa num vazio, se houver
+        esperarGravacao();
+        espacos_.clear();
+        for (const char* s : SLOTS) espacos_.push_back({resumirSlot(*ctx_.saves, s).texto, s == ctx_.slot});
+        const auto vazio = std::ranges::find_if(espacos_, [](const Hud::Espaco& e) { return e.texto.empty() && !e.atual; });
+        selEspaco_ = vazio == espacos_.end() ? 0 : static_cast<int>(vazio - espacos_.begin());
+        return;
+    }
+    const Hud::Espaco& e = espacos_[selEspaco_];
+    if ((!e.texto.empty() || e.atual) && !confirmarEspaco_) {
+        confirmarEspaco_ = true;
+        return;
+    }
+    fundarDinastia(SLOTS[selEspaco_]);
+}
+
+// Esta partida fica salva; um espaço ocupado ganha uma cópia em Saves/Arquivo. Se algo falhar, nada muda
+void WorldScene::fundarDinastia(const std::string& slot) {
+    confirmarEspaco_ = false;
+    const auto levar = mundo_.reliquiasParaLevar();
+    const auto reis = mundo_.reis();
+    const Heranca h = mundo_.prepararHeranca(selRei_ < static_cast<int>(reis.size()) ? reis[selRei_]->id : 0, selHeranca_ < static_cast<int>(levar.size()) ? levar[selHeranca_] : "");
+    salvar();
+    esperarGravacao();
+    if (!gravouBem_) return;  // o aviso do erro já apareceu
+    if (ctx_.saves->existe(slot)) {
+        const std::string copia = ctx_.saves->arquivar(slot);
+        if (copia.empty()) {
+            hud_.aviso("Não consegui guardar uma cópia desse espaço. Nada foi substituído.", cor::ruim);
+            return;
+        }
+        ke::log::info("{} guardado em Arquivo/{}", slot, copia);
+    }
+    ke::log::info("nova dinastia no espaço {}: {} ({})", slot, h.nome, h.reliquia.empty() ? "sem relíquia" : h.reliquia);
+    ctx_.slot = slot;
+    ctx_.app.cenas().trocar(std::make_unique<WorldScene>(ctx_, std::nullopt, h));
 }
 
 std::vector<std::string> WorldScene::opcoesObras() const {
@@ -1503,6 +1608,12 @@ void WorldScene::atualizar(double dtD) {
         selDisputa_ = 0;
         abrir(Painel::Disputa);
     }
+    // 1.38: o terceiro chamado: o livro da família se abre sozinho, uma vez
+    if (mundo_.dinastiaCompleta() && !mundo_.marcos.contains("livro_da_familia") && pilha_.empty() && transicao_ < 0.0f && tituloEra_ <= 0.0f && tituloNovo_ <= 0.0f &&
+        cartao_.tempo <= 0.0f && colocando_.empty() && !mundo_.emBatalha() && mundo_.noVilarejo() && (!ctx_.roteiro || ctx_.roteiro->noLivro())) {
+        mundo_.marcar("livro_da_familia", "", true);
+        abrirDinastia();
+    }
     // 1.36: um reinado sem chamado: a escolha se abre uma vez, quando nada mais está na tela
     if (mundo_.coroaEterna() && mundo_.chamado.oferecido < mundo_.linhagem.reinado && pilha_.empty() && transicao_ < 0.0f && tituloEra_ <= 0.0f &&
         tituloNovo_ <= 0.0f && cartao_.tempo <= 0.0f && colocando_.empty() && !mundo_.emBatalha() && mundo_.noVilarejo() && (!ctx_.roteiro || ctx_.roteiro->noChamado())) {
@@ -1574,6 +1685,8 @@ void WorldScene::atualizar(double dtD) {
     else if (aberto(Painel::Chamado)) entradaChamado();
     else if (aberto(Painel::Irmao)) entradaIrmao();
     else if (aberto(Painel::Disputa)) entradaDisputa();
+    else if (aberto(Painel::Heranca)) entradaHeranca();
+    else if (aberto(Painel::Dinastia)) entradaDinastia();
     else if (aberto(Painel::Decisao)) entradaDecisao();
     else if (aberto(Painel::Conselho)) entradaConselho();
     else if (aberto(Painel::Guilda)) entradaGuilda();
@@ -1755,6 +1868,12 @@ void WorldScene::renderizar(float) {
             ep.titulo = c->nome;
             ep.texto = c->epilogo;
             hud_.leitura(r, ep);
+        } else if (leitura_ == "dinastia") {  // 1.38: a abertura da nova dinastia
+            PistaDef ab;
+            ab.id = "era_0";
+            ab.titulo = std::format("A {}ª dinastia", mundo_.dinastia.numero);
+            ab.texto = mundo_.textoDaVolta();
+            hud_.leitura(r, ab);
         }
     if (aberto(Painel::Construcao)) hud_.painelConstrucao(r, mundo_, painel_, opcoesPainel(), selPainel_, tempo_);
     if (conversa_) hud_.caixaDialogo(r, *conversa_, linhaFala_, static_cast<int>(letras_), tempo_);
@@ -1779,6 +1898,8 @@ void WorldScene::renderizar(float) {
     if (aberto(Painel::Chamado)) hud_.painelChamado(r, mundo_, selChamado_, tempo_);
     if (aberto(Painel::Irmao)) hud_.painelIrmao(r, mundo_, irmao_, selIrmao_, tempo_);
     if (aberto(Painel::Disputa)) hud_.painelDisputa(r, mundo_, selDisputa_, tempo_);
+    if (aberto(Painel::Heranca)) hud_.painelHeranca(r, mundo_, passoHeranca_, selRei_, selHeranca_, selEspaco_, espacos_, confirmarEspaco_, tempo_);
+    else if (aberto(Painel::Dinastia)) hud_.painelDinastia(r, mundo_, livro_, paginaLivro_, selLivro_, tempo_);
     if (aberto(Painel::Relatorio) && transicao_ < 0.0f && !aberto(Painel::Leitura)) hud_.relatorioManha(r, mundo_);
     if (const int aba = abaAberta(); aba >= 0) {
         std::vector<std::string> nomes, teclas;
@@ -1951,6 +2072,9 @@ void WorldScene::entradaFamilia() {
     } else if (a.starts_with("k:")) {  // 1.36
         fechar(Painel::Familia);
         abrirChamado();
+    } else if (a.starts_with("h:")) {  // 1.38
+        fechar(Painel::Familia);
+        abrirDinastia();
     } else if (a.starts_with("i:")) {  // 1.37
         fechar(Painel::Familia);
         irmao_ = std::stoi(id);

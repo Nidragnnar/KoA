@@ -80,7 +80,7 @@ TEST(SavesModelo, TodasAsVersoesAbremEGravamNaAtual) {
         fs::remove_all(pasta);
         ++abertos;
     }
-    EXPECT_EQ(abertos, 18) << "v1, v2, v3, v5 a v19";
+    EXPECT_EQ(abertos, 19) << "v1, v2, v3, v5 a v20";
 }
 
 TEST(SaveAtomico, OSaveAnteriorViraBackupInteiro) {

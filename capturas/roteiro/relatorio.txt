@@ -4,7 +4,7 @@ captura: 01b_novo_jogo_espacos
 [OK] mapa e dados carregados
 captura: 02_vilarejo_inicio
 captura: 03_andando
-[OK] herói andou 67 px para a direita
+[OK] herói andou 68 px para a direita
 [OK] achou uma árvore acessível
 captura: 04_cortando
 [OK] árvore virou toco após 3 golpes
@@ -203,10 +203,10 @@ captura: 10_carregado
 [OK] casa continua no nível 2 após carregar
 [OK] 9 árvores/rochas esgotadas restauradas
 [OK] dia restaurado do save (dia 2)
-[OK] andou pelo píer até a água (y = 36)
+[OK] andou pelo píer até a água (y = 37)
 captura: 10b_pier
 captura: 11_morador_andando
-[OK] Bram anda sozinho na troca de rotina (50 px)
+[OK] Bram anda sozinho na troca de rotina (49 px)
 [OK] Bram segue um caminho (A*)
 [OK] às 15:30 o Oswin pesca no píer
 captura: 11b_oswin_pier
@@ -437,7 +437,7 @@ captura: 88_mensagens
 [OK] 41 pessoas com nome; 16 andando pela vila, cada uma com a sua ficha
 [OK] hoje chove (a horta foi regada pela chuva)
 captura: 89_chuva
-[FALHOU] 32 quadros por segundo com 46 pessoas e chuva
+[FALHOU] 33 quadros por segundo com 46 pessoas e chuva
 [OK] a figura segue o nome: 11 mulheres entre 16 na rua
 [OK] E perto de uma aldeã abre a ficha dela
 captura: 90_ficha
@@ -592,4 +592,23 @@ captura: 129_disputa
 [OK] Esc deixa para depois, e a família lembra
 captura: 130_familia_disputa
 [OK] dar terras encerra a disputa
+[OK] com três chamados o eco se cala e o livro da família se abre (1.38)
+captura: 131_livro_capa
+captura: 132_livro_fundador
+captura: 133_livro_segundo_reinado
+captura: 134_livro_terceiro_reinado
+[OK] A/D viram as páginas até o fecho
+captura: 135_livro_fecho
+[OK] a escolha do nome se abre
+captura: 136_heranca_nome
+captura: 137_heranca_reliquia
+[OK] o último passo é o espaço do save
+[OK] um espaço ocupado pede confirmação
+captura: 138_heranca_espaco
+[OK] a segunda dinastia começa no espaço vazio, com o nome e a herança
+[OK] a primeira dinastia continua salva no espaço dela
+[OK] a nova já nasce salva
+captura: 139_nova_dinastia
+captura: 140_nova_dinastia_vilarejo
+captura: 141_nova_dinastia_familia
 RESULTADO: 1 falha(s)

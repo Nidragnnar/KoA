@@ -9,6 +9,7 @@
 #include "Engine/Renderer/ParticleSystem.h"
 #include "Game/App/Contexto.h"
 #include "Game/Render/WorldRenderer.h"
+#include "Game/Save/ResumoSave.h"
 #include "Game/UI/Menus.h"
 #include "Game/World/World.h"
 
@@ -32,11 +33,6 @@ public:
     void mostrarEra(int era) { eraTitulo_ = era; }
 
 private:
-    struct ResumoSlot {
-        bool existe = false;
-        std::string texto;  // "Dia 12 · Reino Renascido · 02:14 jogadas"
-        std::string data;
-    };
     std::vector<std::string> opcoes() const;
     void escolherMenu(const std::string& opcao);
     void carregarSlot(const std::string& slot);

@@ -58,6 +58,8 @@ CONTROLES
                         para cada rei ou rainha (caçar, construir, unir os povos)
                         do segundo reinado em diante, dê um destino aos irmãos de
                         quem reina (na árvore, W/S e E): esquecidos, contestam a coroa
+                        com três chamados cumpridos, o livro da família se abre: siga
+                        reinando ou funde uma nova dinastia (este reino fica salvo)
   Mouse parado em cima dos números mostra uma dica.
   Esc ................ menu (continuar, salvar, opções, controles, título, sair)
   F5 ................. salvar

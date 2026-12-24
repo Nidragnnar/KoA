@@ -26,13 +26,14 @@ enum class Painel {
     Familia,  // fase 21
     Guarda,   // 1.15
     Chamado,  // 1.36
-    Irmao, Disputa  // 1.37
+    Irmao, Disputa,  // 1.37
+    Dinastia, Heranca  // 1.38
 };
 
 // O vilarejo jogável
 class WorldScene : public ke::Scene {
 public:
-    WorldScene(Contexto& ctx, std::optional<DadosSave> save);
+    WorldScene(Contexto& ctx, std::optional<DadosSave> save, std::optional<Heranca> heranca = std::nullopt);
     ~WorldScene() override;  // espera a gravação em andamento
 
     void atualizar(double dt) override;
@@ -61,6 +62,11 @@ public:
     bool diarioAberto() const { return aberto(Painel::Diario); }
     bool forjaAberta() const { return aberto(Painel::Forja); }
     void abrirChamado() { abrir(Painel::Chamado), selChamado_ = 0; }  // 1.36
+    // 1.38
+    void abrirDinastia(int pagina = 0) { livro_ = mundo_.historiaDaDinastia(), paginaLivro_ = pagina, selLivro_ = 0, abrir(Painel::Dinastia); }
+    int paginaDoLivro() const { return paginaLivro_; }
+    int paginasDoLivro() const { return static_cast<int>(livro_.size()); }
+    int passoDaHeranca() const { return passoHeranca_; }
     void abrirForja() { abrir(Painel::Forja), selForja_ = 0; }  // para o roteiro
     std::string cartao() const { return cartao_.tempo > 0.0f ? cartao_.cena : ""; }
     std::vector<std::string> opcoesForja() const;
@@ -93,6 +99,9 @@ private:
     void entradaChamado();  // 1.36
     void entradaIrmao();    // 1.37
     void entradaDisputa();
+    void entradaDinastia();  // 1.38: o livro da família
+    void entradaHeranca();   // o nome, a relíquia e o espaço da nova dinastia
+    void fundarDinastia(const std::string& slot);
     void entradaConselho();
     void entradaDecisao();
     void entradaGuilda();
@@ -209,6 +218,11 @@ private:
     int selEscolha_ = 0;
     int selChamado_ = 0;
     int irmao_ = 0, selIrmao_ = 0, selDisputa_ = 0, disputaVista_ = 0;  // 1.37: disputaVista_ = dia em que a disputa se abriu sozinha
+    std::vector<PaginaHistoria> livro_;  // 1.38: montado ao abrir
+    int paginaLivro_ = 0, selLivro_ = 0;
+    int passoHeranca_ = 0, selRei_ = 0, selHeranca_ = 0, selEspaco_ = 0;
+    bool confirmarEspaco_ = false, gravouBem_ = true;
+    std::vector<Hud::Espaco> espacos_;
     float tempoEncanto_ = 0.0f;  // vagalumes e brilhos da terra purificada
     // Fase 12
     int selConselho_ = 0, selDecisao_ = 0;

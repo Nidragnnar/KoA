@@ -191,7 +191,8 @@ bool GameData::carregar(const std::filesystem::path& pasta, std::string* erro) {
              {"World/mundo.json", [&](const nlohmann::json& jj) { return lerMundo(jj, mundo, erro); }},
              {"Kingdom/guarda.json", [&](const nlohmann::json& jj) { return lerGuarda(jj, guarda, erro); }},
              {"Kingdom/coroa_eterna.json", [&](const nlohmann::json& jj) { return lerCoroa(jj, coroa, erro); }},
-             {"Kingdom/chamados.json", [&](const nlohmann::json& jj) { return lerChamados(jj, chamados, erro); }}}) {
+             {"Kingdom/chamados.json", [&](const nlohmann::json& jj) { return lerChamados(jj, chamados, erro); }},
+             {"Kingdom/dinastia.json", [&](const nlohmann::json& jj) { return lerDinastia(jj, dinastia, erro); }}}) {
         const auto texto = ke::fs::lerTexto(pasta / arq);
         const auto jj = texto ? nlohmann::json::parse(*texto, nullptr, false) : nlohmann::json();
         if (!texto || jj.is_discarded()) {

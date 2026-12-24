@@ -13,6 +13,9 @@
 
 namespace koa {
 
+// Quebra o texto em linhas que caibam em `largura` pixels
+std::vector<std::string> quebrarLinhas(const ke::BitmapFont& f, const std::string& texto, int largura);
+
 // Interface na tela (coordenadas da tela interna 640×360)
 class Hud {
 public:
@@ -94,6 +97,15 @@ public:
     // 1.36: o chamado do reinado. Ações: "o:<chamado>" (escolher) ou "e:<facção>" (mandar emissário)
     std::vector<std::string> acoesChamado(const World& w) const;
     void painelChamado(ke::Renderer2D& r, const World& w, int sel, float tempo);
+    // 1.38: o livro da família (na última página, sel 0 = seguir reinando, 1 = fundar outra) e a herança.
+    // passo 0 = o nome (ids = World::reis), 1 = a relíquia (ids = World::reliquiasParaLevar), 2 = o espaço (ids 0..2)
+    static constexpr int ID_PAGINA_ANTES = 7200, ID_PAGINA_DEPOIS = 7201;
+    struct Espaco {
+        std::string texto;  // "" = vazio
+        bool atual = false;  // é o desta partida
+    };
+    void painelDinastia(ke::Renderer2D& r, const World& w, const std::vector<PaginaHistoria>& livro, int pagina, int sel, float tempo);
+    void painelHeranca(ke::Renderer2D& r, const World& w, int passo, int rei, int reliquia, int espaco, const std::vector<Espaco>& espacos, bool confirmar, float tempo);
     // 1.37: o destino de um irmão de quem reina e a coroa contestada
     void painelIrmao(ke::Renderer2D& r, const World& w, int irmao, int sel, float tempo);
     void painelDisputa(ke::Renderer2D& r, const World& w, int sel, float tempo);
@@ -133,6 +145,8 @@ private:
     void colunaCena(ke::Renderer2D& r, const std::string& nome, glm::vec2 pos, const std::string& texto);  // cena com um texto embaixo
     std::string retratoDe(const World& w, const Membro& m) const;  // o rosto de alguém da família
     void rodapeTeclas(ke::Renderer2D& r, const std::string& texto, float y);
+    void cenaDoChamado(ke::Renderer2D& r, const std::string& id, const std::string& alvo, glm::vec2 p);  // 240×116
+    bool telaDoFinal(ke::Renderer2D& r, const World& w, float sombra);  // 1.38: a ilustração do final, em tela cheia
     bool barraEmbaixo(const World& w) const;  // há barra de chefe ou de batalha no pé da tela
 
 public:

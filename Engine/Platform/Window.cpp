@@ -13,7 +13,11 @@ bool Window::criar(const std::string& titulo, int largura, int altura) {
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
 
-    janela_ = SDL_CreateWindow(titulo.c_str(), largura, altura, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    // KOA_JANELA_FORA (roteiro.ps1 -Fora): testa fora da tela, sem tirar o foco de quem está usando o computador
+    const bool fora = SDL_getenv("KOA_JANELA_FORA") != nullptr;
+    janela_ = SDL_CreateWindow(titulo.c_str(), largura, altura,
+                               SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | (fora ? SDL_WINDOW_HIDDEN | SDL_WINDOW_NOT_FOCUSABLE : 0));
+    if (janela_ && fora) SDL_SetWindowPosition(janela_, -6000, -6000), SDL_ShowWindow(janela_);
     if (!janela_) {
         log::erro("SDL_CreateWindow: {}", SDL_GetError());
         return false;

@@ -259,6 +259,7 @@ bool World::carregarDeTexto(const GameData& dados, const std::string& texto, con
     aventureiros.clear();
     expedicao = {};
     reliquias.clear();
+    dinastia = {};
     canteiros.clear();
     buffDano = buffDefesa = 0;
     presenteDia.clear();

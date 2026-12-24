@@ -100,6 +100,7 @@ DadosSave World::capturar() const {
     d.esquadras = esquadras;
     d.proximaEsquadra = proximaEsquadra;
     d.chamado = chamado;
+    d.dinastia = dinastia;
     return d;
 }
 
@@ -365,6 +366,9 @@ void World::aplicar(const DadosSave& d) {
         if (!vale) chamado.id.clear(), chamado.alvo.clear(), chamado.cumprido = false;
         renascerInimigos();
     }
+    dinastia = d.dinastia;  // 1.38
+    if (!estadoReliquia(dinastia.reliquia)) dinastia.reliquia.clear();
+    verificarDinastia();  // quem já tinha os três chamados não espera a noite
     atualizarPistas();
     atualizarEspeciais();
     atualizarMeteorito();

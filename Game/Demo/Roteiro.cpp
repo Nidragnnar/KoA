@@ -2385,7 +2385,98 @@ void Roteiro::noMundo(WorldScene& cena) {
             if (quadro_ == 130) proxima();
             return;
         }
-        case 66:
+        case 66: {  // 1.38: o livro da família e a nova dinastia (o último passo troca de cena e de partida)
+            if (cena.decisaoAberta() && quadro_ % 5 == 0) in.simularToque(SDL_SCANCODE_ESCAPE);
+            if (quadro_ == 1) {
+                if (!w.coroaEterna()) {  // a etapa sozinha (-Etapa 66)
+                    w.marcar("final:aprisionar", "", true), w.marcar("era:coroa_eterna", "Coroa da Chama", true);
+                    w.reino.eraForcada = 3;
+                    quadro_ = -500;
+                    return;
+                }
+                w.linhagem = {};
+                auto por = [&](const char* nome, int pai, std::vector<std::string> tracos, int reinou) {
+                    Membro m;
+                    m.id = w.linhagem.proximoId++, m.nome = nome, m.genitor = pai, m.tracos = std::move(tracos), m.nasceu = 1, m.reinou = reinou;
+                    w.linhagem.membros.push_back(m);
+                    return m.id;
+                };
+                const int avo = por("Aren", 0, {"valente"}, 1), rei = por("Joren", avo, {"sabio", "frugal"}, 2);
+                w.linhagem.membro(por("Davan", avo, {"carismatico"}, 0))->destino = "aldeia:pedra_alta";
+                const int neta = por("Petra", rei, {"valente", "sabio"}, 3);
+                w.linhagem.membro(avo)->vivo = false, w.linhagem.membro(rei)->vivo = false;
+                for (int k = 2; k <= 3; ++k) {
+                    std::erase_if(w.cronicas, [&](const EntradaCronica& c) { return c.marco == std::format("sucessao:{}", k); });
+                    w.marcos.erase(std::format("sucessao:{}", k));
+                    w.linhagem.reinado = k;
+                    w.marcar(std::format("sucessao:{}", k), k == 2 ? "Joren" : "Petra", true);
+                }
+                w.linhagem.atual = neta, w.linhagem.inicioReinado = w.relogio.dia;
+                w.linhagem.disputa = 0;
+                for (const char* q : {"lamina_hadrian", "calice_colheita", "coroa_ferro"}) w.ganharReliquia(q);
+                w.chamado = {};
+                w.chamado.oferecido = 3;
+                w.chamado.feitos = {{"cacar", "floresta", 1}, {"unir", "", 2}, {"obra", ctx_.dados.chamados.obras.front(), 3}};
+                w.relogio.minutos = 12 * 60;
+                w.marcar("dinastia:completa");
+                espera_ = 0;
+            }
+            if (quadro_ == 5 && !cena.aberto(Painel::Dinastia)) {  // sem abrir à força: espera os anúncios passarem
+                if (++espera_ < 3000) quadro_ = 4;
+                else verificar(false, "o livro da família se abre sozinho");
+            }
+            if (quadro_ == 14) {
+                verificar(cena.aberto(Painel::Dinastia) && cena.paginasDoLivro() == 5 && w.forcaDoEco() == 0.0f, "com três chamados o eco se cala e o livro da família se abre (1.38)");
+                capturar("131_livro_capa");
+            }
+            if (quadro_ == 16) in.simularToque(SDL_SCANCODE_E);
+            if (quadro_ == 22) capturar("132_livro_fundador");
+            if (quadro_ == 24 || quadro_ == 34) in.simularToque(SDL_SCANCODE_D);
+            if (quadro_ == 30) capturar("133_livro_segundo_reinado");
+            if (quadro_ == 40) capturar("134_livro_terceiro_reinado");
+            if (quadro_ == 42) in.simularToque(SDL_SCANCODE_D);
+            if (quadro_ == 48) {
+                verificar(cena.paginaDoLivro() == 4, "A/D viram as páginas até o fecho");
+                capturar("135_livro_fecho");
+            }
+            if (quadro_ == 50) in.simularToque(SDL_SCANCODE_S);  // fundar uma nova dinastia
+            if (quadro_ == 54) in.simularToque(SDL_SCANCODE_E);
+            if (quadro_ == 60) {
+                verificar(cena.aberto(Painel::Heranca) && cena.passoDaHeranca() == 0, "a escolha do nome se abre");
+                in.simularToque(SDL_SCANCODE_W);  // dá a volta: o último nome, Petra
+            }
+            if (quadro_ == 66) capturar("136_heranca_nome");
+            if (quadro_ == 68) in.simularToque(SDL_SCANCODE_E);
+            if (quadro_ == 76) capturar("137_heranca_reliquia");
+            if (quadro_ == 78) in.simularToque(SDL_SCANCODE_E);
+            if (quadro_ == 90) {
+                verificar(cena.passoDaHeranca() == 2, "o último passo é o espaço do save");
+                in.simularToque(SDL_SCANCODE_W);  // do primeiro vazio para o ocupado, o desta partida
+            }
+            if (quadro_ == 94) in.simularToque(SDL_SCANCODE_E);
+            if (quadro_ == 100) {
+                verificar(cena.aberto(Painel::Heranca) && w.linhagem.membros.size() == 4, "um espaço ocupado pede confirmação");
+                capturar("138_heranca_espaco");
+            }
+            if (quadro_ == 102) in.simularToque(SDL_SCANCODE_S);
+            if (quadro_ == 106) in.simularToque(SDL_SCANCODE_E);
+            if (quadro_ == 130) {  // já é outra partida, em outro espaço
+                verificar(w.dinastia.numero == 2 && w.herdeiro().nome == "Petra" && w.relogio.dia == 1 && !w.dinastia.reliquia.empty() && ctx_.slot == SLOTS[1],
+                          "a segunda dinastia começa no espaço vazio, com o nome e a herança");
+                const auto antiga = ctx_.saves->carregar(SLOTS[0]);
+                verificar(antiga && antiga->linhagem.reinado == 3, "a primeira dinastia continua salva no espaço dela");
+                verificar(ctx_.saves->existe(SLOTS[1]), "a nova já nasce salva");
+                capturar("139_nova_dinastia");
+            }
+            if (quadro_ == 132) in.simularToque(SDL_SCANCODE_E);
+            if (quadro_ == 190) capturar("140_nova_dinastia_vilarejo");
+            if (quadro_ == 192) in.simularToque(SDL_SCANCODE_Y);
+            if (quadro_ == 200) capturar("141_nova_dinastia_familia");
+            if (quadro_ == 202) in.simularToque(SDL_SCANCODE_ESCAPE);
+            if (quadro_ == 210) proxima();
+            return;
+        }
+        case 67:
             w.reino.eraForcada = 0;
             w.reino.eraVisual = 0.0f;
             terminar();
