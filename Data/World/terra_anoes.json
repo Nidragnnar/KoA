@@ -1,0 +1,68 @@
+{
+  "nome": "Pedra-Funda",
+  "mapa": "terra_anoes.txt",
+  "estilo": "serra",
+  "era": 1,
+  "arvores": ["pinheiro_0", "pinheiro_1"],
+  "luz_tochas": [1.0, 0.55, 0.25],
+  "saidas": [
+    {"tile": [20, 29], "tam": [4, 1], "destino": "vilarejo", "chegada": [60, 18], "dir": "esquerda", "minutos": 90}
+  ],
+  "decoracoes": [
+    {"sprite": "povo_anoes_portao", "tile": [19, 7], "base": [6, 2], "luz": [1.0, 0.55, 0.25, 70], "luz_em": [0, -24]},
+    {"sprite": "povo_anoes_casa", "tile": [8, 12], "base": [4, 2], "luz": [1.0, 0.72, 0.4, 34], "luz_em": [0, -12]},
+    {"sprite": "povo_anoes_casa", "tile": [32, 12], "base": [4, 2], "luz": [1.0, 0.72, 0.4, 34], "luz_em": [0, -12]},
+    {"sprite": "povo_anoes_casa", "tile": [7, 20], "base": [4, 2], "luz": [1.0, 0.72, 0.4, 34], "luz_em": [0, -12]},
+    {"sprite": "povo_anoes_casa", "tile": [33, 20], "base": [4, 2], "luz": [1.0, 0.72, 0.4, 34], "luz_em": [0, -12]},
+    {"sprite": "povo_anoes_runa", "tile": [15, 17], "base": [2, 1], "luz": [1.0, 0.5, 0.2, 54], "luz_em": [0, -22]},
+    {"sprite": "povo_anoes_vagoneta", "tile": [28, 10], "base": [2, 1], "luz": [0.45, 0.75, 1.0, 46], "luz_em": [4, -14]},
+    {"sprite": "povo_anoes_vagoneta", "tile": [13, 10], "base": [2, 1]},
+    {"sprite": "povo_anoes_vagoneta", "tile": [27, 18], "base": [2, 1]},
+    {"sprite": "povo_anoes_runa", "tile": [18, 25], "base": [2, 1], "luz": [1.0, 0.5, 0.2, 40], "luz_em": [0, -22]},
+    {"sprite": "povo_anoes_runa", "tile": [24, 25], "base": [2, 1], "luz": [1.0, 0.5, 0.2, 40], "luz_em": [0, -22]}
+  ],
+  "miudezas": [
+    {"sprite": "barril", "tile": [12, 15], "era": 0},
+    {"sprite": "barril", "tile": [31, 15], "era": 0},
+    {"sprite": "barril", "tile": [18, 10], "era": 0},
+    {"sprite": "caixote", "tile": [30, 18], "era": 0},
+    {"sprite": "caixote", "tile": [26, 10], "era": 0},
+    {"sprite": "caixote", "tile": [6, 23], "era": 0},
+    {"sprite": "ferramentas", "tile": [26, 17], "era": 0},
+    {"sprite": "ferramentas", "tile": [11, 17], "era": 0},
+    {"sprite": "lenha", "tile": [35, 15], "era": 0},
+    {"sprite": "lenha", "tile": [12, 22], "era": 0}
+  ],
+  "terra": {
+    "povo": "anoes",
+    "viagem": 90,
+    "chegada": [21, 27],
+    "lider": [21, 10],
+    "gente": 6,
+    "pontos": [[17, 12], [26, 12], [21, 16], [12, 14], [31, 14], [11, 23], [33, 23], [16, 19], [25, 22], [24, 14], [21, 20]],
+    "lideranca": {
+      "primeira": "Hm. Você subiu a serra a pé. Gente de Valdren costuma mandar carroça e reclamar do preço. Entre. Limpe os pés.",
+      "guerra": "Estou ocupado. {causa} Se trouxe conversa, que seja curta. Se trouxe ferro, melhor ainda.",
+      "frio": "As dívidas de Valdren estão escritas naquela pedra. A pedra é grande.",
+      "neutro": "Valdren. Olhei os seus muros da última vez. Estão tortos. Mas de pé. Hm.",
+      "amigo": "{O herdeiro|A herdeira} que sabe segurar um martelo! Sente. A cerveja é preta e a cadeira é dura, como devem ser.",
+      "volta": "Hm? Tem mais?",
+      "presente": "Pesei com os olhos. É justo. Mais do que justo. Não conte para os outros.",
+      "tratado": "Papel queima. Vou gravar na pedra também. Se quebrar o trato, quebra a pedra. Entendeu?",
+      "mediar": "Você cobra barato para um diplomata. Está bem. O machado volta para a parede.",
+      "adeus": "A porta é aquela. A grande."
+    },
+    "historias": [
+      "Meu avô abriu as minas de Valdren com o seu bisavô. Dividiam o cristal em três partes: uma para o anão, uma para o rei, uma para a montanha. A do rei foi a primeira que cresceu demais.",
+      "Quando o selo rachou, ouvimos daqui. Não foi um estrondo. Foi como uma viga que cede: um estalo pequeno, e depois o silêncio de quem já sabe.",
+      "Todo anão grava uma pedra antes de morrer. A minha está quase pronta. Falta só decidir se digo que Valdren pagou o que devia."
+    ],
+    "lugar": {"tile": [15, 17], "nome": "A Pedra dos Juramentos", "texto": "As runas esquentam sob a mão. A armadura assenta no corpo como se fosse feita hoje.", "defesa": 3, "felicidade": 1},
+    "falas": {
+      "guerra": ["As forjas não param. Durmo com os ouvidos zunindo.", "Elfo ou anão, sangue mancha pedra do mesmo jeito.", "Reforçamos o portão. De novo."],
+      "frio": ["Hm.", "Não encoste na vagoneta.", "Aqui se paga à vista."],
+      "neutro": ["Essa pedra aí? Três mil anos. Não sente nela.", "O portão pesa mais do que o seu castelo. Abre com um dedo.", "Se ouvir a montanha roncar, é só a montanha.", "Cristal bom canta quando se bate. O ruim também, mas desafina."],
+      "amigo": ["Valdren! Ponho uma caneca a mais na mesa.", "Dei o nome do seu reino a um martelo. É dos bons.", "Mestre Hagar sorriu ontem. Dizem que foi por sua causa.", "Precisando de uma parede reta, é só gritar."]
+    }
+  }
+}

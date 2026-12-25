@@ -118,7 +118,8 @@ TEST(Feminino, AMarcaSoExisteOndeOJogoResolve) {
                 const auto s = j.get<std::string>();
                 const bool marca = concordar(s, false) != s;
                 // nos títulos e nas escolhas, só a descrição e o texto passam pela forma
-                const bool pode = resolvidos.contains(nome) && (nome != "titulos.json" || chave == "descricao") && (nome != "escolhas.json" || chave == "texto") && (nome != "dinastia.json" || chave == "volta") &&
+                const bool terra = nome.starts_with("terra_") && chave != "nome";  // 1.40: falas, histórias e bênçãos (Visitas.TodaFalaConcorda)
+                const bool pode = terra || resolvidos.contains(nome) && (nome != "titulos.json" || chave == "descricao") && (nome != "escolhas.json" || chave == "texto") && (nome != "dinastia.json" || chave == "volta") &&
                                   (nome != "diplomacia.json" || chave == "resposta" || dados().faccoes.faccao(chave) || chave == "texto");
                 EXPECT_TRUE(!marca || pode) << nome << " [" << chave << "]: " << s;
             } else if (j.is_object()) {

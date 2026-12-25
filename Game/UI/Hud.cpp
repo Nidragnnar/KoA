@@ -1297,6 +1297,13 @@ void Hud::painelGuilda(ke::Renderer2D& r, const World& w, int aba, int sel, int 
 
 // ---------- Fase 11: terras do reino e chefes com escolha ----------
 
+namespace {
+
+// 90 → "1h30"
+std::string textoDuracao(int minutos) { return minutos % 60 ? std::format("{}h{:02}", minutos / 60, minutos % 60) : std::format("{}h", minutos / 60); }
+
+}
+
 // 1.34: o mapa das Terras: os lugares, as esquadras e as caravanas na estrada; à direita, o lugar escolhido e as ordens
 void Hud::painelRegioes(ke::Renderer2D& r, const World& w, const std::string& lugar, int sel, float tempo) {
     r.retangulo({0, 0}, {640, 360}, {0, 0, 0, 0.45f});
@@ -1532,14 +1539,18 @@ void Hud::painelRegioes(ke::Renderer2D& r, const World& w, const std::string& lu
         if (!o.acao.empty()) {  // 1.39: presente, suprimentos ou mediação
             const DadosDiplomacia& dd = dados_.diplomacia;
             const std::string falta = w.podeAgirNoPovo(o.acao, id);
-            const Custo& custo = o.acao == "presente" ? dd.presente : o.acao == "suprimentos" ? dd.suprimentos : dd.mediar;
+            const Custo custo = w.custoNoPovo(o.acao);
             const std::string rotulo = o.acao == "presente"      ? std::format("Mandar um presente (+{:.0f})", dd.ganhoPresente)
                                        : o.acao == "suprimentos" ? std::format("Mandar suprimentos (+{:.0f})", dd.relacaoSuprimentos)
+                                       : o.acao == "visitar"     ? std::string("Viajar até lá")
                                                                  : std::string("Mediar a paz entre os dois");
             if (s1) r.retangulo({x - 4, y - 3}, {larg + 8, 25}, fundo);
             cliques.area({x - 4, y - 3}, {larg + 8, 25}, k);
             f_.desenhar(r, caber(f_, rotulo, static_cast<int>(larg)), {x, y - 1}, s1 ? cor::ouro : cor::texto);
-            if (falta.empty() || falta.starts_with("Faltam")) {
+            if (o.acao == "visitar" && falta.empty()) {  // 1.40: a hora em que se chega
+                const int leva = w.regioes.at(w.regiaoDoPovo(id)).terra.viagem, chega = w.relogio.minutosExibidos() + leva;
+                f_.desenhar(r, caber(f_, std::format("{} de estrada: chega às {:02}:{:02}", textoDuracao(leva), chega / 60 % 24, chega % 60), static_cast<int>(larg) - 4), {x + 2, y + 10}, cor::bom);
+            } else if (falta.empty() || falta.starts_with("Faltam")) {
                 marcaSimNao(r, {x + 2, y + 10}, falta.empty());
                 custoEmLinha(r, custo, w.inventario, {x + 14, y + 10});
             } else {

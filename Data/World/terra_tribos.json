@@ -1,0 +1,67 @@
+{
+  "nome": "Vale do Lobo",
+  "mapa": "terra_tribos.txt",
+  "estilo": "norte",
+  "neve": true,
+  "arvores": ["pinheiro_0", "pinheiro_1"],
+  "saidas": [
+    {"tile": [20, 29], "tam": [4, 1], "destino": "vilarejo", "chegada": [60, 18], "dir": "esquerda", "minutos": 90}
+  ],
+  "decoracoes": [
+    {"sprite": "povo_tribos_salao", "tile": [19, 8], "base": [6, 2], "luz": [1.0, 0.65, 0.35, 48], "luz_em": [0, -20]},
+    {"sprite": "povo_tribos_tenda", "tile": [8, 11], "base": [3, 2]},
+    {"sprite": "povo_tribos_tenda", "tile": [33, 11], "base": [3, 2]},
+    {"sprite": "povo_tribos_tenda", "tile": [7, 19], "base": [3, 2]},
+    {"sprite": "povo_tribos_tenda", "tile": [13, 18], "base": [3, 2]},
+    {"sprite": "povo_tribos_tenda", "tile": [33, 18], "base": [3, 2]},
+    {"sprite": "povo_tribos_fogueira", "tile": [21, 16], "base": [2, 1], "luz": [1.0, 0.6, 0.28, 70], "luz_em": [0, -14]},
+    {"sprite": "povo_tribos_totem", "tile": [16, 12], "base": [1, 1]},
+    {"sprite": "povo_tribos_totem", "tile": [27, 12], "base": [1, 1]},
+    {"sprite": "povo_tribos_totem", "tile": [18, 26], "base": [1, 1]},
+    {"sprite": "povo_tribos_totem", "tile": [25, 26], "base": [1, 1]}
+  ],
+  "miudezas": [
+    {"sprite": "lenha", "tile": [26, 17], "era": 0},
+    {"sprite": "lenha", "tile": [12, 14], "era": 0},
+    {"sprite": "lenha", "tile": [31, 20], "era": 0},
+    {"sprite": "barril", "tile": [17, 10], "era": 0},
+    {"sprite": "barril", "tile": [26, 10], "era": 0},
+    {"sprite": "caixote", "tile": [36, 13], "era": 0},
+    {"sprite": "caixote", "tile": [11, 20], "era": 0},
+    {"sprite": "tronco_caido", "tile": [18, 18], "era": 0},
+    {"sprite": "tronco_caido", "tile": [25, 19], "era": 0},
+    {"sprite": "ferramentas", "tile": [30, 13], "era": 0}
+  ],
+  "terra": {
+    "povo": "tribos",
+    "viagem": 90,
+    "chegada": [21, 27],
+    "lider": [21, 12],
+    "gente": 6,
+    "pontos": [[17, 15], [26, 15], [21, 19], [11, 14], [32, 14], [10, 22], [33, 21], [16, 21], [28, 22], [23, 24], [24, 14]],
+    "lideranca": {
+      "primeira": "Ha! Valdren tem pernas! Achei que só mandasse carta. Entre, sacuda a neve e coma. Depois a gente vê se gosta de você.",
+      "guerra": "Pegou a gente afiando machado. {causa} Quem come da nossa panela não fica em cima do muro, {herdeiro|herdeira}.",
+      "frio": "Você tem coragem de aparecer. Coragem eu respeito. O resto, ainda não.",
+      "neutro": "Olha quem subiu o vale. A fogueira é de todos. A cerveja, só dos amigos.",
+      "amigo": "Abram espaço no banco! É gente da casa! Conte alguma coisa, que o inverno é comprido e eu já sei todas as minhas.",
+      "volta": "Fale, fale. A carne ainda vai demorar.",
+      "presente": "Subiu a montanha carregando isso? Agora não tem mais volta: você é da família.",
+      "tratado": "Aqui a gente cospe na mão e aperta. Mas assino também, se faz questão.",
+      "mediar": "Paz... Está bem. Mas eu escolho a comida da festa.",
+      "adeus": "Vá antes que a neve feche. E volte com mais fome!"
+    },
+    "historias": [
+      "Eram sete irmãos e um inverno só. Cada um seguiu um bicho diferente na neve e fundou um clã. O nosso seguiu o lobo. Ele ainda não disse para onde ia.",
+      "Na Queda, vimos o céu de Valdren ficar vermelho. Meu pai desceu com quarenta para ajudar. Voltaram onze, com trinta crianças nos ombros. Algumas são avós agora.",
+      "Uma vez eu lutei com um urso por causa de um salmão. Este manto? Não, este eu comprei. O urso ficou com o salmão."
+    ],
+    "lugar": {"tile": [21, 16], "nome": "A Fogueira dos Sete Clãs", "texto": "Alguém põe uma caneca na sua mão e todos cantam. O braço parece mais forte.", "dano": 4, "felicidade": 1},
+    "falas": {
+      "guerra": ["Os escudos saíram da parede. Isso não acontecia desde o meu avô.", "Se vir um capuz na neve, grite.", "Lutar eu sei. Esperar é que cansa."],
+      "frio": ["Aqui ninguém come escondido. Lembre disso.", "Torvald ainda está pensando se gosta de você.", "Hm."],
+      "neutro": ["Frio? Isto é a primavera!", "O totem do urso olha para o norte. O do lobo olha para você.", "Pise onde a neve está batida. Fora dela, reze.", "Minha tia jura que já viu um dragão. Ela jura muita coisa."],
+      "amigo": ["Valdren! Sente aqui, sobrou perna de alce!", "Ensinei meu filho a dizer o seu nome. Ele diz errado, mas diz alto.", "Na próxima caçada você vem com a gente.", "Quem trouxe {o herdeiro|a herdeira}? Dê mais sopa!"]
+    }
+  }
+}

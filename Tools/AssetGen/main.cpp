@@ -76,6 +76,7 @@ int main(int argc, char** argv) {
     auto eras = gen::gerarEras(sprites);
     const size_t qtdEras = eras.size();
     for (auto& e : eras) sprites.push_back(std::move(e));
+    for (auto& e : gen::gerarTerrasDosPovos(sprites)) sprites.push_back(std::move(e));  // 1.40: antes das bordas, que recortam a neve também
     // 1.21: recortes das bordas entre chãos, de cada era e estilo (depois das eras, para recortar a versão certa)
     auto bordas = gen::gerarBordas(sprites);
     const size_t qtdBordas = bordas.size();
@@ -103,8 +104,7 @@ int main(int argc, char** argv) {
         x += img.w + 1;
         alturaPrateleira = std::max(alturaPrateleira, img.h);
     }
-    int A = 64;
-    while (A < y + alturaPrateleira) A *= 2;
+    const int A = (y + alturaPrateleira + 63) / 64 * 64;  // 1.40: de 64 em 64 (dobrar a altura por poucas linhas gastaria memória de vídeo à toa)
 
     gen::Img atlas(L, A);
     for (const auto& [i, px, py] : posicoes) atlas.colar(sprites[i].second, px, py);

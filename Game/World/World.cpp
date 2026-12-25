@@ -88,9 +88,13 @@ InfoRegiao World::lerInfoRegiao(const std::string& id, const nlohmann::json& j) 
         const std::string d = s.value("dir", "baixo");
         x.dir = d == "cima" ? Direcao::Cima : d == "esquerda" ? Direcao::Esquerda : d == "direita" ? Direcao::Direita : Direcao::Baixo;
         x.requer = s.value("requer", "");
+        x.minutos = s.value("minutos", 0);
         info.saidas.push_back(x);
     }
     lerVidaRegiao(j, info.vida);
+    info.era = std::clamp(j.value("era", 0), 0, 3);
+    info.neve = j.value("neve", false);
+    lerTerra(j, info.terra);
     return info;
 }
 
@@ -141,8 +145,19 @@ bool World::adicionarRegiao(const std::string& id, const std::string& texto, con
     const glm::vec2 spawnVila = spawn;
     luzTochas_ = info.luzTochas;
     const auto arvoresVila = std::exchange(arvores_, j.value("arvores", std::vector<std::string>{}));
-    const bool ok = lerMapa(texto, info, erro);
+    semColeta_ = !info.terra.povo.empty();
+    bool ok = lerMapa(texto, info, erro);
     arvores_ = arvoresVila;
+    semColeta_ = false;
+    if (ok && !info.terra.povo.empty()) {  // 1.40: as casas, quem lidera e quem mora na terra de um povo
+        try {
+            montarObjetos(j);
+            povoarTerra(info.terra);
+        } catch (const std::exception& ex) {
+            if (erro) *erro = "região " + id + ": " + ex.what();
+            ok = false;
+        }
+    }
     spawn = spawnVila;
     prefixoIds_.clear();
     luzTochas_ = InfoRegiao{}.luzTochas;
@@ -302,15 +317,7 @@ bool World::carregarDeTexto(const GameData& dados, const std::string& texto, con
             estado.felicidade = r.value("felicidade", 40.0f);
             estado.imposto = static_cast<Imposto>(std::clamp(r.value("imposto", 1), 0, 2));
         }
-        // Limpa objetos (árvores, rochas...) que estejam em cima de uma área reservada
-        auto limpar = [&](glm::ivec2 t0, glm::ivec2 tam) {
-            std::vector<entt::entity> remover;
-            for (auto [e, p, id] : reg.view<const Posicao, const IdMundo>().each()) {
-                const glm::ivec2 t{static_cast<int>(p.v.x) / LADO, static_cast<int>(p.v.y) / LADO};
-                if (t.x >= t0.x && t.y >= t0.y && t.x < t0.x + tam.x && t.y < t0.y + tam.y) remover.push_back(e);
-            }
-            reg.destroy(remover.begin(), remover.end());
-        };
+        auto limpar = [&](glm::ivec2 t0, glm::ivec2 tam) { limparArea(t0, tam); };
         // Fase 17: o que começa em ruínas vem dos dados (o desenvolvimento do reino não conta o nível 1 delas)
         reino.defsEmRuinas.clear();
         for (const auto& [id, d] : dados.construcoes)
@@ -324,51 +331,7 @@ bool World::carregarDeTexto(const GameData& dados, const std::string& texto, con
             locais[nome] = {t[0].get<int>(), t[1].get<int>()};
             limpar(locais[nome], {1, 1});
         }
-        for (const auto& d : j.value("decoracoes", nlohmann::json::array())) {
-            const glm::ivec2 tile{d.at("tile")[0].get<int>(), d.at("tile")[1].get<int>()};
-            const glm::ivec2 base{d.at("base")[0].get<int>(), d.at("base")[1].get<int>()};
-            limpar(tile, base);
-            const auto e = reg.create();
-            reg.emplace<Posicao>(e, glm::vec2{(tile.x + base.x * 0.5f) * LADO, static_cast<float>((tile.y + base.y) * LADO)});
-            reg.emplace<Visual>(e, d.at("sprite").get<std::string>());
-            reg.emplace<Colisor>(e, glm::vec2{base.x * LADO * 0.5f, base.y * LADO * 0.5f}, glm::vec2{0.0f, -base.y * LADO * 0.5f});
-            reg.emplace<Decoracao>(e, base);
-            if (d.contains("dono")) {  // 1.24: a casa de um morador, com as janelas que acendem
-                JanelasDeCasa jc{d.at("dono").get<std::string>(), {}};
-                for (const auto& p : d.value("janelas", nlohmann::json::array())) jc.janelas.push_back({p[0].get<float>(), p[1].get<float>()});
-                reg.emplace<JanelasDeCasa>(e, std::move(jc));
-            }
-        }
-        // Enfeites das eras: aparecem quando a transformação chega até eles
-        // 1.23: "miudezas" são enfeites também (capim, flores, cogumelos, troncos...), numa lista à parte
-        for (const char* lista : {"enfeites", "miudezas"})
-        for (const auto& en : j.value(lista, nlohmann::json::array())) {
-            const glm::ivec2 t{en.at("tile")[0].get<int>(), en.at("tile")[1].get<int>()};
-            limpar(t, {1, 1});
-            const auto e = reg.create();
-            reg.emplace<Posicao>(e, baseTile(t.x, t.y));
-            reg.emplace<Visual>(e, en.at("sprite").get<std::string>());
-            reg.emplace<Enfeite>(e, en.value("era", 1), en.value("festival", false), en.value("marco", "")).eraMax = en.value("ate_era", 99);
-            if (en.contains("luz")) {
-                const auto& l = en["luz"];
-                reg.emplace<Luz>(e, glm::vec3{l[0].get<float>(), l[1].get<float>(), l[2].get<float>()}, l[3].get<float>(),
-                                 glm::vec2{0.0f, -12.0f});
-            }
-            // 1.22: quadros de animação ("animado": [base, quadros, fps]), como as tochas
-            if (en.contains("animado")) {
-                const auto& a = en["animado"];
-                reg.emplace<Animado>(e, a[0].get<std::string>(), a[1].get<int>(), a[2].get<float>());
-            }
-            // 1.22: rente ao chão (o píer); "anda": [largura, altura] em tiles a partir do tile, que ficam passáveis (até na água)
-            if (en.value("chao", false)) {
-                reg.get<Posicao>(e).v = glm::vec2(t * LADO);
-                reg.emplace<NoChao>(e);
-                if (en.contains("anda"))
-                    for (int y = t.y; y < t.y + en["anda"][1].get<int>(); ++y)
-                        for (int x = t.x; x < t.x + en["anda"][0].get<int>(); ++x)
-                            if (mapa.dentro(x, y)) mapa.em(x, y).solido = false;
-            }
-        }
+        montarObjetos(j);
         // Fase 13: a faixa da Muralha Leste (e o chão logo atrás dela) fica sem árvores nem pedras
         if (const BuildingData* m = muralha()) limpar(m->tile - glm::ivec2(1, 0), {2, 7});
         // Fase 15: a horta do herdeiro também
@@ -400,6 +363,68 @@ bool World::carregarDeTexto(const GameData& dados, const std::string& texto, con
     criarCanteiros();
     marcar("chegada", "", true);  // a primeira página das Crônicas
     return true;
+}
+
+// Tira objetos (árvores, rochas...) que estejam em cima de uma área reservada
+void World::limparArea(glm::ivec2 t0, glm::ivec2 tam) {
+    std::vector<entt::entity> remover;
+    for (auto [e, p, id] : reg.view<const Posicao, const IdMundo>().each()) {
+        const glm::ivec2 t{static_cast<int>(p.v.x) / LADO, static_cast<int>(p.v.y) / LADO};
+        if (t.x >= t0.x && t.y >= t0.y && t.x < t0.x + tam.x && t.y < t0.y + tam.y) remover.push_back(e);
+    }
+    reg.destroy(remover.begin(), remover.end());
+}
+
+void World::montarObjetos(const nlohmann::json& j) {
+    for (const auto& d : j.value("decoracoes", nlohmann::json::array())) {
+        const glm::ivec2 tile{d.at("tile")[0].get<int>(), d.at("tile")[1].get<int>()};
+        const glm::ivec2 base{d.at("base")[0].get<int>(), d.at("base")[1].get<int>()};
+        limparArea(tile, base);
+        const auto e = reg.create();
+        reg.emplace<Posicao>(e, glm::vec2{(tile.x + base.x * 0.5f) * LADO, static_cast<float>((tile.y + base.y) * LADO)});
+        reg.emplace<Visual>(e, d.at("sprite").get<std::string>());
+        reg.emplace<Colisor>(e, glm::vec2{base.x * LADO * 0.5f, base.y * LADO * 0.5f}, glm::vec2{0.0f, -base.y * LADO * 0.5f});
+        reg.emplace<Decoracao>(e, base);
+        if (d.contains("luz")) {  // 1.40: "luz_em" é o lugar dela, em px a partir do meio da base
+            const auto &l = d["luz"], em = d.value("luz_em", nlohmann::json::array({0, -14}));
+            reg.emplace<Luz>(e, glm::vec3{l[0].get<float>(), l[1].get<float>(), l[2].get<float>()}, l[3].get<float>(), glm::vec2{em[0].get<float>(), em[1].get<float>()});
+        }
+        if (d.contains("dono")) {  // 1.24: a casa de um morador, com as janelas que acendem
+            JanelasDeCasa jc{d.at("dono").get<std::string>(), {}};
+            for (const auto& p : d.value("janelas", nlohmann::json::array())) jc.janelas.push_back({p[0].get<float>(), p[1].get<float>()});
+            reg.emplace<JanelasDeCasa>(e, std::move(jc));
+        }
+    }
+    // Enfeites das eras: aparecem quando a transformação chega até eles
+    // 1.23: "miudezas" são enfeites também (capim, flores, cogumelos, troncos...), numa lista à parte
+    for (const char* lista : {"enfeites", "miudezas"})
+    for (const auto& en : j.value(lista, nlohmann::json::array())) {
+        const glm::ivec2 t{en.at("tile")[0].get<int>(), en.at("tile")[1].get<int>()};
+        limparArea(t, {1, 1});
+        const auto e = reg.create();
+        reg.emplace<Posicao>(e, baseTile(t.x, t.y));
+        reg.emplace<Visual>(e, en.at("sprite").get<std::string>());
+        reg.emplace<Enfeite>(e, en.value("era", 1), en.value("festival", false), en.value("marco", "")).eraMax = en.value("ate_era", 99);
+        if (en.contains("luz")) {
+            const auto& l = en["luz"];
+            reg.emplace<Luz>(e, glm::vec3{l[0].get<float>(), l[1].get<float>(), l[2].get<float>()}, l[3].get<float>(),
+                             glm::vec2{0.0f, -12.0f});
+        }
+        // 1.22: quadros de animação ("animado": [base, quadros, fps]), como as tochas
+        if (en.contains("animado")) {
+            const auto& a = en["animado"];
+            reg.emplace<Animado>(e, a[0].get<std::string>(), a[1].get<int>(), a[2].get<float>());
+        }
+        // 1.22: rente ao chão (o píer); "anda": [largura, altura] em tiles a partir do tile, que ficam passáveis (até na água)
+        if (en.value("chao", false)) {
+            reg.get<Posicao>(e).v = glm::vec2(t * LADO);
+            reg.emplace<NoChao>(e);
+            if (en.contains("anda"))
+                for (int y = t.y; y < t.y + en["anda"][1].get<int>(); ++y)
+                    for (int x = t.x; x < t.x + en["anda"][0].get<int>(); ++x)
+                        if (mapa.dentro(x, y)) mapa.em(x, y).solido = false;
+        }
+    }
 }
 
 entt::entity World::criarEntidadeConstrucao(const BuildingData& b) {
@@ -569,14 +594,14 @@ void World::criarObjeto(char c, int x, int y) {
         const auto e = novo("arvore");
         reg.emplace<Visual>(e, arvores_.empty() ? std::format("arvore_morta_{}", h % 3) : arvores_[h % arvores_.size()]);
         reg.emplace<Colisor>(e, glm::vec2{4, 3}, glm::vec2{0, -2});
-        reg.emplace<Coletavel>(e, "arvore", "madeira", 3, 3, 3, false, "toco", glm::vec2{4, 3}, reg.get<Visual>(e).sprite);
+        if (!semColeta_) reg.emplace<Coletavel>(e, "arvore", "madeira", 3, 3, 3, false, "toco", glm::vec2{4, 3}, reg.get<Visual>(e).sprite);
         break;
     }
     case 'R': {  // rocha
         const auto e = novo("rocha");
         reg.emplace<Visual>(e, std::format("rocha_{}", h % 2));
         reg.emplace<Colisor>(e, glm::vec2{6, 4}, glm::vec2{0, -4});
-        reg.emplace<Coletavel>(e, "rocha", "pedra", 4, 4, 2, false, "", glm::vec2{0}, reg.get<Visual>(e).sprite);
+        if (!semColeta_) reg.emplace<Coletavel>(e, "rocha", "pedra", 4, 4, 2, false, "", glm::vec2{0}, reg.get<Visual>(e).sprite);
         break;
     }
     case 'C': {  // baú esquecido
@@ -777,6 +802,13 @@ AlvoInteracao World::procurarAlvo() const {
         if (it.acao == "altar") rotulo = "Coração da Floresta";
         else if (it.acao == "entulho") rotulo = std::format("Escorar a passagem ({} madeira)", MADEIRA_ENTULHO);
         else if (it.acao == "cozinha") rotulo = "Cozinhar";
+        else if (it.acao == "bencao") {  // 1.40: o lugar, e o que ele dá (ou por que ainda não)
+            if (!terraAtual()) continue;
+            const LugarTerraDef& l = terraAtual()->lugar;
+            const std::string falta = podeReceberBencao();
+            rotulo = std::format("{} ({})", l.nome, falta.empty() ? l.efeito([this](const std::string& r) { return dados().nomeRecurso(r); }) : falta);
+            alcance = 26.0f;
+        }
         else if (it.acao == "canteiro") rotulo = rotuloCanteiro(reg.get<Canteiro>(e).indice), alcance = 13.0f;
         else if (it.acao == "animal") {
             const Animal& a = reg.get<Animal>(e);
@@ -814,6 +846,14 @@ AlvoInteracao World::procurarAlvo() const {
             melhorDist = dist - 8.0f;
             melhor = {e, TipoInteracao::Receber, "Receber o emissário", p.v + glm::vec2(0, -6)};
         }
+    // 1.40: na terra de um povo, quem lidera e quem passa
+    for (auto [e, p, l] : reg.view<const Posicao, const LiderPovo>().each())
+        if (const float dist = glm::distance(ponto, p.v + glm::vec2(0, -6)); dist <= 22.0f && dist - 10.0f < melhorDist) {
+            melhorDist = dist - 10.0f;
+            melhor = {e, TipoInteracao::Liderar, "Falar com " + dados().faccoes.faccao(l.povo)->lider, p.v + glm::vec2(0, -6)};
+        }
+    for (auto [e, p, v] : reg.view<const Posicao, const Vizinho>().each())
+        if (!v.dormindo && v.falando <= 0.0f) considerar(e, p.v + glm::vec2(0, -6), 14.0f, TipoInteracao::Vizinhar, "Puxar conversa");
     // Fase 15: nada por perto e água logo à frente: dá para pescar
     if (melhor.tipo == TipoInteracao::Nenhuma) {
         const glm::ivec2 t{static_cast<int>(ponto.x) / LADO, static_cast<int>(ponto.y) / LADO};
@@ -897,6 +937,7 @@ void World::executar(const AlvoInteracao& a) {
         else if (acao == "cozinha") eventos_.push_back({EventoJogo::Tipo::AbrirCozinha, a.ponto});
         else if (acao == "canteiro") usarCanteiro(reg.get<Canteiro>(a.entidade).indice);
         else if (acao == "animal") fazerCarinho(a.entidade);
+        else if (acao == "bencao") receberBencao();
         break;
     }
     case TipoInteracao::Pescar: iniciarPesca(a.ponto); break;
@@ -914,11 +955,12 @@ void World::executar(const AlvoInteracao& a) {
         auto& mv = reg.get<Movimento>(a.entidade);
         mv.caminho.clear();
         mv.andando = false;
-        const glm::vec2 v = jogador.pos - reg.get<Posicao>(a.entidade).v;
-        mv.dir = std::abs(v.x) > std::abs(v.y) ? (v.x < 0 ? Direcao::Esquerda : Direcao::Direita) : v.y < 0 ? Direcao::Cima : Direcao::Baixo;
+        mv.dir = olharPara(jogador.pos - reg.get<Posicao>(a.entidade).v);
         eventos_.push_back({EventoJogo::Tipo::AbrirAudiencia, a.ponto, diplomacia.visita.povo});
         break;
     }
+    case TipoInteracao::Liderar: eventos_.push_back({EventoJogo::Tipo::AbrirAudiencia, a.ponto, reg.get<LiderPovo>(a.entidade).povo, "lider"}); break;  // 1.40
+    case TipoInteracao::Vizinhar: falarComVizinho(a.entidade); break;
     case TipoInteracao::Nenhuma: break;
     }
 }
@@ -1013,6 +1055,7 @@ void World::passo(float dt, const EntradaMundo& in) {
         atualizarSentinelas(dt);  // 1.25
         atualizarEmissario(dt);   // 1.39
     }
+    atualizarVizinhos(dt);  // 1.40
     atualizarInimigos(dt, obst);
     atualizarProjeteis(dt);  // 1.16: tiros de quem ataca de longe
     atualizarBrasas(dt);     // 1.16: o chão em brasa do Golem
@@ -1091,6 +1134,7 @@ void World::verificarSaidas() {
         if (!s.requer.empty() && !marcos.contains(s.requer)) continue;  // passagem ainda fechada
         if (t.x >= s.tile.x && t.y >= s.tile.y && t.x < s.tile.x + s.tam.x && t.y < s.tile.y + s.tam.y) {
             const Saida copia = s;  // entrarRegiao troca a região (e a lista de saídas)
+            passarNaEstrada(copia.minutos);
             entrarRegiao(copia.destino, copia.chegada, copia.dir);
             return;
         }
@@ -1110,7 +1154,7 @@ int World::eraNoTile(glm::ivec2 t) const {
     if (!noVilarejo()) {
         // Fora do vilarejo a terra segue amaldiçoada, a não ser que tenha sido transformada
         const TransformacaoRegiao* tr = transformacao(regiaoAtual);
-        if (!tr) return 0;
+        if (!tr) return infoAtual().era;
         const auto it = estadoRegioes.find(regiaoAtual);
         // Abandonada de novo, a cor vai embora antes das criaturas voltarem
         return it != estadoRegioes.end() && it->second.corrupcao >= tr->voltamAcima ? std::min(tr->era, 1) : tr->era;

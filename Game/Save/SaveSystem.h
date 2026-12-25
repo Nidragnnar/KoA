@@ -34,7 +34,8 @@ namespace koa {
 // v19: o chamado do reinado (calling.json); v20: o destino dos irmãos e a disputa pela coroa (family.json)
 // v21: o número da dinastia, a herança e as casas anteriores (family.json)
 // v22: a diplomacia: o conflito, a visita e os presentes (factions.json)
-constexpr int VERSAO_SAVE = 22;
+// v23: as visitas à terra dos povos: a última história e a última bênção de cada um (factions.json)
+constexpr int VERSAO_SAVE = 23;
 
 struct EstadoConstrucao {
     std::string id, def;

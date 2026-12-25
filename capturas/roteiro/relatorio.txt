@@ -203,7 +203,7 @@ captura: 10_carregado
 [OK] casa continua no nível 2 após carregar
 [OK] 9 árvores/rochas esgotadas restauradas
 [OK] dia restaurado do save (dia 2)
-[OK] andou pelo píer até a água (y = 37)
+[OK] andou pelo píer até a água (y = 36)
 captura: 10b_pier
 captura: 11_morador_andando
 [OK] Bram anda sozinho na troca de rotina (49 px)
@@ -609,6 +609,31 @@ captura: 147_mapa_guerra
 [OK] a noite de luta pende para os elfos (32)
 captura: 148_manha_do_conflito
 captura: 149_familia_povos
+[OK] o mapa oferece a viagem ao Bosque Branco (1.40)
+captura: 150_mapa_viagem
+[OK] E parte, e a estrada leva uma hora
+captura: 151_bosque_chegada
+[OK] a Rainha espera diante do salão
+captura: 152_bosque_lider
+[OK] E abre a conversa com quem lidera
+captura: 153_conversa_lider
+[OK] a história aproxima os dois povos
+captura: 154_historia
+[OK] e a conversa continua
+captura: 154b_conversa_continua
+[OK] até a despedida
+captura: 155_bosque_lugar
+[OK] a árvore cura quem é amigo
+[OK] a viagem até Vale do Lobo
+captura: 156_terra_tribos
+[OK] a viagem até Pedra-Funda
+captura: 157_terra_anoes
+[OK] a viagem até Observatório
+captura: 158_terra_ordem
+[OK] a viagem até Santuário
+captura: 159_terra_culto
+[OK] a saída de baixo leva de volta a Valdren
+captura: 160_volta_a_valdren
 [OK] com três chamados o eco se cala e o livro da família se abre (1.38)
 captura: 131_livro_capa
 captura: 132_livro_fundador

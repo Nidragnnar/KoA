@@ -52,6 +52,11 @@
     "evento:meteoros": "Estrelas riscaram o céu de Valdren numa chuva de meteoros.",
     "estrela_caida": "{O herdeiro|A herdeira} recolheu uma estrela caída. Ainda estava morna.",
 
+    "visitou:terra_elfos": "{O herdeiro|A herdeira} entrou no Bosque Branco e foi {recebido|recebida} pela Rainha Aelwen, como nos tempos do avô.",
+    "visitou:terra_tribos": "{O herdeiro|A herdeira} subiu ao Vale do Lobo e sentou-se à fogueira dos sete clãs.",
+    "visitou:terra_anoes": "{O herdeiro|A herdeira} atravessou a serra a pé e viu de perto o portão de Pedra-Funda.",
+    "visitou:terra_ordem": "{O herdeiro|A herdeira} foi ao Observatório da Ordem, onde os cristais flutuam e ninguém dorme cedo.",
+    "visitou:terra_culto": "{O herdeiro|A herdeira} entrou no Santuário das Cinzas sem escolta, e saiu de lá em silêncio.",
     "visitou:minas": "Ao sul da floresta, {o herdeiro|a herdeira} desceu às Minas Abandonadas. Lá embaixo, algo enorme respirava.",
     "minas_abertas": "A passagem desabada para as minas foi escorada com madeira nova. O caminho para o subsolo estava aberto.",
     "primeiro_cristal": "{O herdeiro|A herdeira} arrancou o primeiro cristal das minas. Brilhava como se lembrasse do sol.",

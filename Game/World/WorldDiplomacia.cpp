@@ -20,16 +20,6 @@ std::string porExtenso(const GameData& d, const Custo& c) {
     return t;
 }
 
-// "a Rainha Aelwen" no começo da frase vira "A Rainha Aelwen"
-std::string frases(std::string t) {
-    bool comeco = true;
-    for (char& c : t) {
-        if (comeco && c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
-        if (c != ' ') comeco = c == '.' || c == '!' || c == '?';
-    }
-    return t;
-}
-
 Custo vezes(const Custo& c, float k) {
     Custo r;
     for (const auto& [id, q] : c)
@@ -78,9 +68,16 @@ void World::apoiarNoConflito(const std::string& povoId, float ganho, float magoa
     diplomacia.conflito.apoio = povoId;
 }
 
-std::string World::podeAgirNoPovo(const std::string& acao, const std::string& povoId) const {
+// 1.40: em pessoa, na terra deles, a paz custa menos
+Custo World::custoNoPovo(const std::string& acao, bool pessoal) const {
+    const DadosDiplomacia& d = dados().diplomacia;
+    return acao == "presente" ? d.presente : acao == "suprimentos" ? d.suprimentos : acao != "mediar" ? Custo{} : pessoal ? vezes(d.mediar, d.mediarPessoal) : d.mediar;
+}
+
+std::string World::podeAgirNoPovo(const std::string& acao, const std::string& povoId, bool pessoal) const {
     const DadosDiplomacia& d = dados().diplomacia;
     if (!povoConhecido(povoId)) return "Ninguém com esse nome.";
+    if (acao == "visitar") return podeViajar(povoId);
     if (acao == "presente") {
         if (relacaoCom(povoId) >= 100.0f) return "Não há como gostarem mais de Valdren.";
         if (const auto it = diplomacia.presenteDia.find(povoId); it != diplomacia.presenteDia.end())
@@ -96,14 +93,15 @@ std::string World::podeAgirNoPovo(const std::string& acao, const std::string& po
     if (acao == "mediar") {
         for (const std::string& p : {povoId, rival})
             if (relacaoCom(p) < d.requerMediar) return std::format("Pede relação {:.0f} com os dois ({}: {:.0f}).", d.requerMediar, dados().faccoes.faccao(p)->lar, relacaoCom(p));
-        return inventario.tem(d.mediar) ? "" : "Faltam recursos.";
+        return inventario.tem(custoNoPovo(acao, pessoal)) ? "" : "Faltam recursos.";
     }
     return "Ordem desconhecida.";
 }
 
-bool World::agirNoPovo(const std::string& acao, const std::string& povoId) {
+bool World::agirNoPovo(const std::string& acao, const std::string& povoId, bool pessoal) {
+    if (acao == "visitar") return viajar(povoId);
     auto aviso = [&](const std::string& cor, const std::string& t) { eventos_.push_back({EventoJogo::Tipo::Aviso, jogador.pos, cor, "", 0, t}); };
-    if (const std::string falta = podeAgirNoPovo(acao, povoId); !falta.empty()) {
+    if (const std::string falta = podeAgirNoPovo(acao, povoId, pessoal); !falta.empty()) {
         aviso("", falta);
         return false;
     }
@@ -112,14 +110,15 @@ bool World::agirNoPovo(const std::string& acao, const std::string& povoId) {
     if (acao == "presente") {
         inventario.pagar(d.presente);
         diplomacia.presenteDia[povoId] = relogio.dia;
-        mudarRelacao(povoId, d.ganhoPresente);
-        aviso("bom", std::format("{} {} o presente (+{:.0f} de relação).", f.inicio(), f.singular() ? "recebeu" : "receberam", d.ganhoPresente));
+        const float ganho = pessoal ? d.presentePessoal : d.ganhoPresente;
+        mudarRelacao(povoId, ganho);
+        aviso("bom", std::format("{} {} o presente (+{:.0f} de relação).", f.inicio(), f.singular() ? "recebeu" : "receberam", ganho));
     } else if (acao == "suprimentos") {
         inventario.pagar(d.suprimentos);
         enviarSuprimentos(povoId);
         aviso("bom", std::format("Os suprimentos partiram: {} {} com mais força.", f.comArtigo(), f.singular() ? "luta" : "lutam"));
     } else {
-        inventario.pagar(d.mediar);
+        inventario.pagar(custoNoPovo(acao, pessoal));
         const std::string rival = rivalNoConflito(povoId);
         mudarRelacao(povoId, d.relacaoMediar);
         mudarRelacao(rival, d.relacaoMediar);

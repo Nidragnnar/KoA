@@ -136,7 +136,8 @@ bool SaveSystem::salvar(const DadosSave& d, const std::string& slot, std::string
                                             {"apoio", dip.conflito.apoio}, {"suprimentos", dip.conflito.suprimentosDia}}},
                               {"ultimo_conflito", dip.ultimoConflito}, {"proximo_conflito", dip.proximoConflito},
                               {"visita", {{"povo", dip.visita.povo}, {"motivo", dip.visita.motivo}, {"dia", dip.visita.dia}, {"ouvida", dip.visita.ouvida}}},
-                              {"proxima_visita", dip.proximaVisita}, {"ultima_visita", dip.ultimaVisita}, {"presentes", dip.presenteDia}};
+                              {"proxima_visita", dip.proximaVisita}, {"ultima_visita", dip.ultimaVisita}, {"presentes", dip.presenteDia},
+                              {"conversas", dip.conversaDia}, {"bencaos", dip.bencaoDia}};  // v23
 
     json encs = json::array();
     for (const EncomendaFeita& e : d.mercado.encomendas) encs.push_back({{"id", e.id}, {"dia", e.dia}});
@@ -320,6 +321,7 @@ json SaveSystem::migrar(json tudo, int deVersao) {
     if (deVersao < 20) deVersao = 20;  // v19 não tinha o destino dos irmãos: sem os campos, todos esperam um, sem mágoa
     if (deVersao < 21) deVersao = 21;  // v20 não sabia de dinastias: sem os campos, é a primeira, sem herança
     if (deVersao < 22) deVersao = 22;  // v21 não tinha a diplomacia: sem os campos, todos em paz e nenhuma visita marcada
+    if (deVersao < 23) deVersao = 23;  // v22 não tinha as visitas: sem os campos, nenhuma história ouvida nem bênção recebida
     tudo["metadata"]["versao_formato"] = deVersao;
     return tudo;
 }
@@ -459,6 +461,8 @@ std::optional<DadosSave> SaveSystem::lerPasta(const std::filesystem::path& dir, 
         d.diplomacia.proximaVisita = std::max(0, jdip.value("proxima_visita", 0));
         d.diplomacia.ultimaVisita = jdip.value("ultima_visita", std::map<std::string, int>{});
         d.diplomacia.presenteDia = jdip.value("presentes", std::map<std::string, int>{});
+        d.diplomacia.conversaDia = jdip.value("conversas", std::map<std::string, int>{});
+        d.diplomacia.bencaoDia = jdip.value("bencaos", std::map<std::string, int>{});
         if (jfac.contains("reputacao")) {
             const json& jr = jfac["reputacao"];
             d.reputacao = {jr.value("justica", 0.0f), jr.value("generosidade", 0.0f), jr.value("devocao", 0.0f)};

@@ -2481,10 +2481,114 @@ void Roteiro::noMundo(WorldScene& cena) {
             }
             return;
         }
-        case 67: {  // 1.38: o livro da família e a nova dinastia (o último passo troca de cena e de partida)
+        case 67: {  // 1.40: a viagem pelo mapa e as cinco terras, a pé
+            if (cena.decisaoAberta() && quadro_ % 5 == 0) in.simularToque(SDL_SCANCODE_ESCAPE);
+            static const char* const TERRAS[] = {"tribos", "anoes", "ordem", "culto"};
+            if (quadro_ == 1) {
+                for (const char* r : {"madeira", "pedra", "ouro", "comida"}) w.inventario.definir(r, 900);
+                w.marcar(ctx_.dados.mundo.requer, "", true);
+                w.chamado.id.clear();
+                w.hordaDia = 0;
+                w.diplomacia = {};
+                w.diplomacia.proximaVisita = 9999;
+                for (const char* p : {"elfos", "tribos", "anoes", "ordem", "culto"}) w.mudarRelacao(p, 30.0f - w.relacaoCom(p));
+                w.marcos.erase("conheceu:elfos");
+                w.relogio.minutos = 9 * 60;
+                espera_ = 0;
+            }
+            if (quadro_ > 1 && quadro_ < 8) return;
+            if (quadro_ == 8 && (!cena.pilha().empty() || !cena.cartao().empty())) {
+                in.simularToque(SDL_SCANCODE_ESCAPE);
+                if (++espera_ < 4000) quadro_ = 6;
+                return;
+            }
+            if (quadro_ == 10) in.simularToque(SDL_SCANCODE_R);
+            if (quadro_ == 18) in.simularClique(ke::BotaoMouse::Esquerdo, {80, 66});  // o Bosque Branco
+            if (quadro_ == 22) in.simularToque(SDL_SCANCODE_S);                       // do presente para a viagem
+            if (quadro_ == 28) {
+                in.simularMouse({-1, -1});
+                verificar(cena.painelRegioesAberto() && cena.lugarNoMapa() == "povo:elfos", "o mapa oferece a viagem ao Bosque Branco (1.40)");
+                capturar("150_mapa_viagem");
+            }
+            if (quadro_ == 30) in.simularToque(SDL_SCANCODE_E);
+            if (quadro_ == 38) verificar(w.regiaoAtual == "terra_elfos" && !cena.painelRegioesAberto() && w.relogio.minutos >= 10 * 60, "E parte, e a estrada leva uma hora");
+            if (quadro_ == 170) capturar("151_bosque_chegada");
+            if (quadro_ == 172 && w.terraAtual()) {
+                const glm::ivec2 l = w.terraAtual()->lider;
+                w.jogador.pos = {l.x * 16.0f + 8, l.y * 16.0f + 30};
+                w.jogador.dir = Direcao::Cima;
+            }
+            if (quadro_ == 230) {
+                verificar(w.alvo().tipo == TipoInteracao::Liderar, "a Rainha espera diante do salão");
+                capturar("152_bosque_lider");
+            }
+            if (quadro_ == 232) in.simularToque(SDL_SCANCODE_E);
+            if (quadro_ == 242) {
+                verificar(cena.aberto(Painel::Audiencia), "E abre a conversa com quem lidera");
+                capturar("153_conversa_lider");
+                in.simularToque(SDL_SCANCODE_E);  // a primeira: ouvir uma história
+            }
+            if (quadro_ == 252) {
+                verificar(w.relacaoCom("elfos") == 30.0f + ctx_.dados.diplomacia.ganhoConversa, "a história aproxima os dois povos");
+                capturar("154_historia");
+                in.simularToque(SDL_SCANCODE_E);
+            }
+            if (quadro_ == 262) {
+                verificar(cena.aberto(Painel::Audiencia), "e a conversa continua");
+                capturar("154b_conversa_continua");
+            }
+            if (quadro_ == 263 || quadro_ == 265) in.simularToque(SDL_SCANCODE_S);  // do presente até despedir-se, passando pelo tratado
+            if (quadro_ == 267) in.simularToque(SDL_SCANCODE_E);
+            if (quadro_ == 274) in.simularToque(SDL_SCANCODE_E);
+            if (quadro_ == 284) {
+                verificar(!cena.aberto(Painel::Audiencia), "até a despedida");
+                const LugarTerraDef& l = w.terraAtual()->lugar;
+                w.jogador.pos = {l.tile.x * 16.0f + 8, l.tile.y * 16.0f + 26};
+                w.jogador.dir = Direcao::Cima;
+                w.jogador.vida = 10;
+            }
+            if (quadro_ == 340) capturar("155_bosque_lugar");
+            if (quadro_ == 342) in.simularToque(SDL_SCANCODE_E);
+            if (quadro_ == 352) verificar(w.jogador.vida == w.jogador.vidaMax && w.diplomacia.bencaoDia.contains("elfos"), "a árvore cura quem é amigo");
+            // As outras quatro: 150 quadros cada uma (a chegada, o povo falando)
+            if (quadro_ >= 360 && quadro_ < 960) {
+                const int k = (quadro_ - 360) / 150, q = (quadro_ - 360) % 150;
+                const std::string povo = TERRAS[k];
+                if (q == 0) {
+                    w.entrarRegiao("vilarejo", {60, 18}, Direcao::Esquerda);
+                    w.relogio.minutos = povo == "culto" ? 17.9f * 60 : 11 * 60;
+                    verificar(w.viajar(povo), "a viagem até " + ctx_.dados.faccoes.faccao(povo)->lar);
+                    const glm::ivec2 l = w.terraAtual()->lider;
+                    w.jogador.pos = {l.x * 16.0f + 8, l.y * 16.0f + 46};
+                }
+                if (q == 134) {
+                    float melhor = 1e9f;
+                    entt::entity quem = entt::null;
+                    for (auto [e, p, v] : w.reg.view<const Posicao, const Vizinho>().each())
+                        if (const float d = glm::distance(p.v, w.jogador.pos); d < melhor) melhor = d, quem = e;
+                    if (quem != entt::null) w.falarComVizinho(quem);
+                }
+                if (q == 145) capturar(std::format("{}_terra_{}", 156 + k, povo));
+            }
+            if (quadro_ == 962) {
+                w.jogador.pos = {21 * 16.0f + 8, 28 * 16.0f};
+                in.simularSegurar(SDL_SCANCODE_S, true);
+            }
+            if (quadro_ == 1060) {
+                in.limparSimulacao();
+                verificar(w.noVilarejo(), "a saída de baixo leva de volta a Valdren");
+                capturar("160_volta_a_valdren");
+                w.diplomacia = {};
+                w.diplomacia.proximaVisita = 9999;
+                w.relogio.minutos = 10 * 60;
+                proxima();
+            }
+            return;
+        }
+        case 68: {  // 1.38: o livro da família e a nova dinastia (o último passo troca de cena e de partida)
             if (cena.decisaoAberta() && quadro_ % 5 == 0) in.simularToque(SDL_SCANCODE_ESCAPE);
             if (quadro_ == 1) {
-                if (!w.coroaEterna()) {  // a etapa sozinha (-Etapa 67)
+                if (!w.coroaEterna()) {  // a etapa sozinha (-Etapa 68)
                     w.marcar("final:aprisionar", "", true), w.marcar("era:coroa_eterna", "Coroa da Chama", true);
                     w.reino.eraForcada = 3;
                     quadro_ = -500;
@@ -2572,7 +2676,7 @@ void Roteiro::noMundo(WorldScene& cena) {
             if (quadro_ == 210) proxima();
             return;
         }
-        case 68:
+        case 69:
             w.reino.eraForcada = 0;
             w.reino.eraVisual = 0.0f;
             terminar();

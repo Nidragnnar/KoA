@@ -31,7 +31,7 @@ add_library(KingdomGame STATIC
     World/WorldLinhagem.cpp
     World/WorldMundo.cpp
     World/WorldGuarda.cpp
-    World/WorldChamado.cpp World/WorldIrmaos.cpp World/WorldDinastia.cpp World/WorldDiplomacia.cpp
+    World/WorldChamado.cpp World/WorldIrmaos.cpp World/WorldDinastia.cpp World/WorldDiplomacia.cpp World/WorldVisitas.cpp World/Terras.cpp
     World/Regioes.cpp
     Save/SaveSystem.cpp
     Render/Animacao.cpp

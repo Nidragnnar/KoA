@@ -57,6 +57,20 @@ struct Emissario {
     bool saindo = false;
 };
 
+// 1.40: na terra de um povo: quem lidera (parado, espera a visita) e quem anda por lá
+struct LiderPovo {
+    std::string povo;
+};
+struct Vizinho {
+    std::string povo;
+    int tom = 0;            // a cor da roupa (0 a 2)
+    float espera = 1.0f;    // segundos parado antes de andar de novo
+    float falando = 0.0f;   // segundos que o balão ainda fica no ar
+    std::string fala{};
+    int conversas = 0;
+    bool dormindo = false;  // de noite se recolhe
+};
+
 struct IdMundo {
     std::string id;
 };

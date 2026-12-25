@@ -19,7 +19,7 @@ class World;
 class Roteiro {
 public:
     bool noChamado() const { return etapa_ == 64; }  // só nela a escolha do chamado se abre sozinha
-    bool noLivro() const { return etapa_ == 67; }  // 1.38: e só nesta o livro da família
+    bool noLivro() const { return etapa_ == 68; }  // 1.38: e só nesta o livro da família
     Roteiro(Contexto& ctx, std::filesystem::path pastaCapturas) : ctx_(ctx), pasta_(std::move(pastaCapturas)) {}
 
     void naTitulo(TitleScene& t);

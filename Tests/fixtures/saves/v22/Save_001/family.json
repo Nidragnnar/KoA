@@ -1,0 +1,39 @@
+{
+  "anos_saltados": 0,
+  "atual": 1,
+  "dinastia": {
+    "antes": [],
+    "numero": 1,
+    "reliquia": ""
+  },
+  "disputa": 0,
+  "inicio_reinado": 1,
+  "membros": [
+    {
+      "adulto": true,
+      "conjuge": 0,
+      "desde": 0,
+      "destino": "",
+      "faccao": "",
+      "ferido": false,
+      "genitor": 0,
+      "id": 1,
+      "magoa": 0.0,
+      "nasceu": 0,
+      "nome": "Aren",
+      "npc": "",
+      "outro_genitor": 0,
+      "proximo": 0,
+      "reinado": 1,
+      "reinou": 1,
+      "tracos": [
+        "valente"
+      ],
+      "tutor": "",
+      "vivo": true
+    }
+  ],
+  "proximo_id": 2,
+  "proximo_nascimento": 0,
+  "reinado": 1
+}

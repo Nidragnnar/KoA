@@ -1,0 +1,79 @@
+{
+  "nome": "Bosque Branco",
+  "mapa": "terra_elfos.txt",
+  "era": 2,
+  "escuridao_min": 0.12,
+  "ambiente": [0.62, 0.82, 0.78],
+  "arvores": ["povo_elfos_arvore", "povo_elfos_arvore", "povo_elfos_arvore", "outono_0", "pinheiro_0"],
+  "saidas": [
+    {"tile": [20, 29], "tam": [4, 1], "destino": "vilarejo", "chegada": [60, 18], "dir": "esquerda", "minutos": 60}
+  ],
+  "decoracoes": [
+    {"sprite": "povo_elfos_salao", "tile": [20, 8], "base": [4, 2], "luz": [0.55, 1.0, 0.7, 46], "luz_em": [0, -24]},
+    {"sprite": "povo_elfos_casa", "tile": [9, 11], "base": [3, 2], "luz": [1.0, 0.72, 0.4, 34], "luz_em": [0, -14]},
+    {"sprite": "povo_elfos_casa", "tile": [32, 11], "base": [3, 2], "luz": [1.0, 0.72, 0.4, 34], "luz_em": [0, -14]},
+    {"sprite": "povo_elfos_casa", "tile": [7, 18], "base": [3, 2], "luz": [1.0, 0.72, 0.4, 34], "luz_em": [0, -14]},
+    {"sprite": "povo_elfos_casa", "tile": [34, 17], "base": [3, 2], "luz": [1.0, 0.72, 0.4, 34], "luz_em": [0, -14]},
+    {"sprite": "povo_elfos_arvore", "tile": [13, 25], "base": [1, 1], "luz": [0.75, 0.9, 1.0, 64], "luz_em": [0, -34]},
+    {"sprite": "povo_elfos_poste", "tile": [17, 11], "base": [1, 1], "luz": [0.55, 1.0, 0.7, 46], "luz_em": [4, -28]},
+    {"sprite": "povo_elfos_poste", "tile": [27, 11], "base": [1, 1], "luz": [0.55, 1.0, 0.7, 46], "luz_em": [4, -28]},
+    {"sprite": "povo_elfos_poste", "tile": [19, 17], "base": [1, 1], "luz": [0.55, 1.0, 0.7, 46], "luz_em": [4, -28]},
+    {"sprite": "povo_elfos_poste", "tile": [24, 22], "base": [1, 1], "luz": [0.55, 1.0, 0.7, 46], "luz_em": [4, -28]},
+    {"sprite": "povo_elfos_poste", "tile": [19, 25], "base": [1, 1], "luz": [0.55, 1.0, 0.7, 46], "luz_em": [4, -28]},
+    {"sprite": "povo_elfos_poste", "tile": [29, 18], "base": [1, 1], "luz": [0.55, 1.0, 0.7, 46], "luz_em": [4, -28]}
+  ],
+  "miudezas": [
+    {"sprite": "flores_0", "tile": [12, 26], "era": 0},
+    {"sprite": "flores_0", "tile": [15, 25], "era": 0},
+    {"sprite": "flores_0", "tile": [11, 24], "era": 0},
+    {"sprite": "flores_0", "tile": [25, 16], "era": 0},
+    {"sprite": "flores_0", "tile": [18, 16], "era": 0},
+    {"sprite": "flores_0", "tile": [30, 14], "era": 0},
+    {"sprite": "flores_1", "tile": [14, 26], "era": 0},
+    {"sprite": "flores_1", "tile": [12, 23], "era": 0},
+    {"sprite": "flores_1", "tile": [16, 18], "era": 0},
+    {"sprite": "flores_1", "tile": [28, 22], "era": 0},
+    {"sprite": "flores_1", "tile": [8, 15], "era": 0},
+    {"sprite": "flores_1", "tile": [35, 14], "era": 0},
+    {"sprite": "cogumelos", "tile": [6, 23], "era": 0},
+    {"sprite": "cogumelos", "tile": [37, 20], "era": 0},
+    {"sprite": "cogumelos", "tile": [26, 25], "era": 0},
+    {"sprite": "capim_0", "tile": [30, 26], "era": 0},
+    {"sprite": "capim_0", "tile": [36, 22], "era": 0},
+    {"sprite": "capim_0", "tile": [29, 22], "era": 0},
+    {"sprite": "banco", "tile": [17, 15], "era": 0},
+    {"sprite": "banco", "tile": [26, 15], "era": 0}
+  ],
+  "terra": {
+    "povo": "elfos",
+    "viagem": 60,
+    "chegada": [21, 27],
+    "lider": [21, 12],
+    "gente": 6,
+    "pontos": [[18, 14], [25, 14], [21, 18], [11, 14], [33, 14], [9, 21], [35, 20], [15, 21], [27, 21], [14, 24], [21, 24]],
+    "lideranca": {
+      "primeira": "Então é este o rosto de Valdren. Seu avô pedia licença antes de cortar uma árvore. Você pediu antes de entrar. É um começo.",
+      "guerra": "O bosque está em armas. {causa} Se veio falar de paz, fale depressa. Se veio escolher um lado, escolha bem.",
+      "frio": "As árvores ficaram em silêncio quando você passou. Diga o que quer e não encoste em nada.",
+      "neutro": "Valdren outra vez. O bosque ainda está decidindo o que acha de você. Eu também.",
+      "amigo": "As folhas viraram quando você entrou: é assim que elas sorriem. Sente, {herdeiro|herdeira}. Aqui ninguém tem pressa.",
+      "volta": "Há mais alguma coisa que o vento não me contou?",
+      "presente": "Trazido pelas próprias mãos, e não por uma carroça. O bosque nota a diferença.",
+      "tratado": "Que as raízes segurem o que a tinta não segura.",
+      "mediar": "Você veio até aqui para dizer isso olhando para mim. Está bem. Os arcos descem.",
+      "adeus": "Vá pela trilha, e não por cima das flores."
+    },
+    "historias": [
+      "Na noite da Queda, o fogo chegou à beira do bosque e parou. Dizem que foi a chuva. Foi a minha mãe. Ela é aquela árvore branca que fica sozinha, lá embaixo.",
+      "A primeira coroa de Valdren foi feita aqui, de galho e flor. Murchou em três dias. O rei disse que era a melhor lição que já tinha usado na cabeça.",
+      "Plantamos uma árvore para cada criança de Valdren que não voltou. Quando o vento sopra do leste, elas ainda respondem pelo nome."
+    ],
+    "lugar": {"tile": [13, 25], "nome": "A Árvore da Rainha Mãe", "texto": "A casca é morna. O cansaço sai pelos dedos e não volta.", "cura": true, "felicidade": 2},
+    "falas": {
+      "guerra": ["Fique longe da borda do bosque. Há flechas nas duas direções.", "Meu irmão está na trilha com os arqueiros. Não durmo há três noites.", "A Rainha não canta desde que isso começou."],
+      "frio": ["Não toque nas árvores.", "Valdren cheira a serragem.", "Ouvi falar de você. As árvores falam baixo, mas falam."],
+      "neutro": ["Você pisa pesado, mas pisa com cuidado.", "O lago é fundo. Os peixes daqui são mais velhos que a sua coroa.", "As luzes dos postes são vaga-lumes. Eles ficam porque querem.", "Faz cem anos que ninguém de Valdren passa por aqui. Ou foram duzentos?"],
+      "amigo": ["{Herdeiro|Herdeira} de Valdren! A Rainha perguntou por você.", "Guardei mel do outono passado. Leve um pouco quando for.", "Minha filha quer ver o seu castelo. Diz que é uma árvore de pedra.", "Hoje o bosque está de bom humor. Aproveite."]
+    }
+  }
+}

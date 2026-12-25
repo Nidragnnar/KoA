@@ -4,6 +4,10 @@ O que cada versão trouxe, da mais nova para a mais antiga. **Contém revelaçõ
 
 As fases 9 a 21 fazem parte do plano da 2.0, em [VISAO_2.0.md](VISAO_2.0.md).
 
+## 1.40
+
+A 1.40 abriu a terra dos cinco povos: pelo mapa das Terras se viaja até o Bosque Branco, o Vale do Lobo, Pedra-Funda, o Observatório ou o Santuário das Cinzas, e lá se anda a pé. Quem lidera recebe, conta histórias, aceita presentes, assina tratados e ouve propostas de paz; o povo comenta como vê Valdren; e cada terra tem um lugar que dá uma bênção aos amigos.
+
 ## 1.39
 
 A 1.39 trouxe dois povos novos, os elfos do Bosque Branco e as tribos do norte, com tratados, missões e casamentos. Os cinco povos agora brigam entre si no mapa das Terras: dá para mandar presentes, suprimentos ou uma esquadra, e até mediar a paz. A cada poucos dias, um emissário vem à praça falar com quem reina.

@@ -83,6 +83,14 @@ bool lerDiplomacia(const nlohmann::json& j, DadosDiplomacia& d, std::string* err
                                      .felicidade = o.value("felicidade", 0.0f), .seguranca = o.value("seguranca", 0)});
             d.motivos.push_back(std::move(mv));
         }
+        const auto& t = j.at("terras");
+        d.partidaAte = t.value("partida_ate", d.partidaAte);
+        d.relacaoVisita = t.value("relacao_minima", d.relacaoVisita);
+        d.ganhoConversa = t.value("conversa", d.ganhoConversa);
+        d.presentePessoal = t.value("presente", d.presentePessoal);
+        d.mediarPessoal = t.value("mediar", d.mediarPessoal);
+        d.requerBencao = t.at("bencao").value("requer", d.requerBencao);
+        d.intervaloBencao = t.at("bencao").value("intervalo", d.intervaloBencao);
     } catch (const std::exception& e) {
         if (erro) *erro = std::string("diplomacia.json: ") + e.what();
         return false;

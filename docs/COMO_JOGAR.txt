@@ -1,5 +1,5 @@
 KINGDOM OF ASHES: THE LAST CROWN
-Versão 1.39
+Versão 1.40
 ==========
 
 Você é o último herdeiro de uma linhagem real. Depois de anos de exílio,
@@ -137,6 +137,10 @@ QUANDO O REINO CRESCER
   Terras (R) .... o mapa das regiões, das aldeias e das caravanas, com os
                   pedidos de ajuda. Espadas cruzadas marcam dois povos em
                   guerra: ajude um lado, faça a paz ou fique de fora.
+                  Com a estrada leste limpa, dali também se viaja até a
+                  terra de cada povo, antes das 18 horas. Lá, fale com quem
+                  lidera e procure o lugar especial de cada uma. Para
+                  voltar, saia por baixo.
   Guarda (U) .... precisa do Quartel Real, uma ala do castelo. Depois, dê
                   as ordens pelo mapa das Terras.
   Família (Y) ... case com quem tem 7 corações de amizade (ou com um

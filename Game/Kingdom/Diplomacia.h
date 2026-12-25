@@ -55,6 +55,12 @@ struct DadosDiplomacia {
     float ignorar = 2.0f;
     glm::ivec2 entrada{0}, lugar{0};
     std::vector<MotivoVisita> motivos;
+    // 1.40: a visita à terra deles
+    int partidaAte = 1080;         // a última hora para partir, em minutos
+    float relacaoVisita = -50.0f;  // daqui para baixo não abrem a porta
+    float ganhoConversa = 3.0f, presentePessoal = 10.0f, mediarPessoal = 0.5f;
+    float requerBencao = 10.0f;
+    int intervaloBencao = 7;
 
     const ConflitoDef* conflito(const std::string& id) const;
     const MotivoVisita* motivo(const std::string& id) const;
@@ -85,6 +91,8 @@ struct EstadoDiplomacia {
     int proximaVisita = 0;
     std::map<std::string, int> ultimaVisita;   // povo → o dia em que veio
     std::map<std::string, int> presenteDia;    // povo → o dia do último presente
+    std::map<std::string, int> conversaDia;    // 1.40: povo → o dia da última história de quem lidera
+    std::map<std::string, int> bencaoDia;      // 1.40: povo → o dia da última bênção
 };
 
 }

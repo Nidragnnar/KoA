@@ -1,0 +1,13 @@
+{
+  "esquadras": [
+    {
+      "id": 1,
+      "nivel": 2,
+      "nome": "Lobos de Valdren",
+      "posto": "reserva",
+      "soldados": 8,
+      "tipo": "lanceiros"
+    }
+  ],
+  "proxima": 2
+}

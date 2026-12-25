@@ -7,7 +7,7 @@
     "f": "cerca quebrada", "B": "arbusto", "W": "poço", "F": "fogueira", "P": "ponto inicial do herdeiro"
   },
   "arvores": ["arvore_morta_0", "arvore_morta_0", "arvore_morta_0", "arvore_morta_1", "arvore_morta_1", "arvore_morta_2", "pinheiro_0", "pinheiro_0", "pinheiro_1", "outono_0"],
-  "regioes": ["floresta", "cripta", "minas", "pantano", "torre"],
+  "regioes": ["floresta", "cripta", "minas", "pantano", "torre", "terra_elfos", "terra_tribos", "terra_anoes", "terra_ordem", "terra_culto"],
   "saidas": [
     { "tile": [63, 17], "tam": [1, 5], "destino": "floresta", "chegada": [3, 17], "dir": "direita" }
   ],

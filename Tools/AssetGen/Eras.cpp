@@ -164,6 +164,92 @@ std::vector<std::pair<std::string, Img>> gerarEras(const std::vector<std::pair<s
     return novos;
 }
 
+// ---------- 1.40: a terra dos povos ----------
+
+namespace {
+
+// Neve no chão: o relevo do tile original vira sombra azulada; na terra batida, a neve só cobre em parte
+Img nevar(const Img& o, float cobre) {
+    Img t = o;
+    float media = 0.0f;
+    for (const Cor c : o.p) media += paraHsv(c & 255, (c >> 8) & 255, (c >> 16) & 255).v;
+    media /= static_cast<float>(std::max<size_t>(1, o.p.size()));
+    for (Cor& c : t.p) {
+        const Hsv h = paraHsv(c & 255, (c >> 8) & 255, (c >> 16) & 255);
+        const float rel = std::clamp((h.v - media) * 1.5f, -0.16f, 0.12f);
+        const Cor neve = deHsv({214.0f, 0.10f - rel * 0.35f, 0.80f + rel}, 255);
+        // na terra, os altos (mais claros) guardam mais neve do que os buracos
+        c = misturar(c, neve, std::clamp(cobre + (cobre < 1.0f ? rel * 2.2f : 0.0f), 0.0f, 1.0f));
+    }
+    return t;
+}
+
+// Neve por cima de plantas e pedras: o que está virado para o céu (o alto de cada galho) fica branco
+Img nevarObjeto(const Img& o, int camada) {
+    Img t = o;
+    for (int x = 0; x < o.w; ++x)
+        for (int y = 0; y < o.h; ++y) {
+            const Cor c = o.em(x, y);
+            if (alfaDe(c) < 200) continue;
+            const Hsv h = paraHsv(c & 255, (c >> 8) & 255, (c >> 16) & 255);
+            if (h.v < 0.10f) continue;  // o contorno fica
+            int ate = 0;  // quantos pixels até o alto deste galho: ar ou o contorno escuro
+            while (ate <= camada) {
+                const Cor a = o.em(x, y - ate - 1);
+                if (alfaDe(a) < 60 || paraHsv(a & 255, (a >> 8) & 255, (a >> 16) & 255).v < h.v * 0.55f) break;
+                ++ate;
+            }
+            const bool tronco = h.h < 50.0f && h.s > 0.25f;
+            if (ate < camada && !tronco) t.px(x, y, deHsv({212.0f, 0.06f + 0.05f * ate / camada, 0.95f - 0.16f * ate / camada}, alfaDe(c)));
+        }
+    return t;
+}
+
+// O relevo da lama vira rocha: cinza-azulada, com os sulcos mais fundos (a serra de Pedra-Funda, que não é de tijolo)
+Img empedrar(const Img& o) {
+    Img t = o;
+    float media = 0.0f;
+    for (const Cor c : o.p) media += paraHsv(c & 255, (c >> 8) & 255, (c >> 16) & 255).v;
+    media /= static_cast<float>(std::max<size_t>(1, o.p.size()));
+    for (Cor& c : t.p) {
+        const float v = paraHsv(c & 255, (c >> 8) & 255, (c >> 16) & 255).v;
+        c = deHsv({218.0f, 0.12f, std::clamp(0.27f + (v - media) * 1.6f, 0.08f, 0.6f)}, 255);
+    }
+    return t;
+}
+
+// Pano claro vira pano queimado: quase preto, com um resto de vermelho
+Img queimar(const Img& o) {
+    Img t = o;
+    for (Cor& c : t.p) {
+        if (alfaDe(c) == 0) continue;
+        Hsv h = paraHsv(c & 255, (c >> 8) & 255, (c >> 16) & 255);
+        const bool neve = h.s < 0.16f && h.v > 0.6f;
+        const bool faixa = (h.h < 22.0f || h.h > 340.0f) && h.s > 0.45f;
+        if (faixa) h = {356.0f, 0.72f, h.v * 0.72f};
+        else h = {8.0f, neve ? 0.05f : 0.16f, h.v * (neve ? 0.35f : 0.36f)};
+        c = deHsv(h, alfaDe(c));
+    }
+    return t;
+}
+
+}
+
+std::vector<std::pair<std::string, Img>> gerarTerrasDosPovos(const std::vector<std::pair<std::string, Img>>& base) {
+    std::vector<std::pair<std::string, Img>> novos;
+    for (const auto& [nome, img] : base) {
+        if (nome.starts_with("terreno_0_")) novos.emplace_back("norte_" + nome, nevar(img, 1.0f));
+        else if (nome.starts_with("terreno_1_") || nome.starts_with("terreno_2_")) {
+            if (nome[8] == '2') novos.emplace_back("serra_terreno_5" + nome.substr(9), empedrar(img));
+            novos.emplace_back("norte_" + nome, nevar(img, 0.45f));
+        }
+        else if (nome == "pinheiro_0" || nome == "pinheiro_1") novos.emplace_back("norte_" + nome, nevarObjeto(img, 2 * img.densidade));
+        else if (nome == "rocha_0" || nome == "rocha_1" || nome == "tronco_caido" || nome == "lenha") novos.emplace_back("norte_" + nome, nevarObjeto(img, 2 * img.densidade));
+        else if (nome == "povo_tribos_tenda") novos.emplace_back("povo_culto_tenda", queimar(img));
+    }
+    return novos;
+}
+
 // ---------- 1.21: bordas irregulares entre chãos ----------
 
 namespace {

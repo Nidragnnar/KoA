@@ -13,8 +13,8 @@
     "espera_min": 1.5, "espera_max": 4.0, "janela": 0.8,
     "peixes": [
       { "id": "peixe_dourado", "chance": 0.08, "regioes": ["vilarejo", "floresta", "minas"] },
-      { "id": "truta", "chance": 0.5, "regioes": ["floresta"], "estacoes": ["primavera", "verao", "outono"] },
-      { "id": "peixe", "chance": 1.0, "regioes": ["vilarejo", "floresta", "minas"] }
+      { "id": "truta", "chance": 0.5, "regioes": ["floresta", "terra_elfos", "terra_tribos"], "estacoes": ["primavera", "verao", "outono"] },
+      { "id": "peixe", "chance": 1.0, "regioes": ["vilarejo", "floresta", "minas", "terra_elfos", "terra_tribos"] }
     ]
   },
   "animais": {

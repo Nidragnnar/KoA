@@ -5,6 +5,7 @@
 
 #include "Game/UI/Hud.h"
 #include "Game/App/Contexto.h"
+#include "Game/Exploration/Components.h"
 
 namespace koa {
 
@@ -157,7 +158,24 @@ void Hud::painelVizinhos(ke::Renderer2D& r, const World& w, const std::string& p
     rodapeTeclas(r, "A/D ou clique povo   W/S escolher   E confirmar   T ou Esc fechar", p.y + s.y - 10);
 }
 
-// O emissário na praça: o rosto à esquerda, o que ele diz e as respostas à direita. Depois de escolher, a resposta dele
+// Um balão por cima de quem fala, sem sair da tela
+void Hud::baloes(ke::Renderer2D& r, const World& w, glm::vec2 canto, glm::vec2 vista) {
+    for (auto [e, p, v] : w.reg.view<const Posicao, const Vizinho>().each()) {
+        if (v.falando <= 0.0f || v.fala.empty()) continue;
+        const auto ls = quebrarLinhas(f_, v.fala, 150);
+        float larg = 0.0f;
+        for (const auto& l : ls) larg = std::max(larg, static_cast<float>(f_.largura(l)));
+        const glm::vec2 s{larg + 12, ls.size() * 11.0f + 7};
+        const glm::vec2 o = glm::floor(glm::clamp(p.v - glm::vec2(s.x / 2, 34 + s.y), canto + 4.0f, canto + vista - s - 4.0f));
+        r.retangulo(o, s, {0.09f, 0.07f, 0.06f, 0.92f});
+        r.contorno(o, s, cor::borda);
+        const glm::vec2 bico{std::clamp(std::floor(p.v.x), o.x + 6, o.x + s.x - 8), o.y + s.y};
+        for (int i = 0; i < 4; ++i) r.retangulo(bico + glm::vec2(i - 3, i), {7.0f - 2 * i, 1}, {0.09f, 0.07f, 0.06f, 0.92f});
+        for (size_t i = 0; i < ls.size(); ++i) f_.desenhar(r, ls[i], o + glm::vec2(6, 4 + i * 11.0f), cor::texto);
+    }
+}
+
+// O emissário na praça (ou, na terra dele, quem lidera): o rosto à esquerda, o que ele diz e as respostas à direita. Depois de escolher, a resposta dele
 void Hud::painelAudiencia(ke::Renderer2D& r, const World& w, const Audiencia& a, const std::string& resposta, int sel, float tempo) {
     r.retangulo({0, 0}, {640, 360}, {0.03f, 0.02f, 0.02f, 0.5f});
     const bool fim = !resposta.empty() || a.respondida;
@@ -178,7 +196,7 @@ void Hud::painelAudiencia(ke::Renderer2D& r, const World& w, const Audiencia& a,
     const float x = p.x + 176;
     float y = p.y + 16;
     f_.desenhar(r, a.nome, {x, y}, cor::ouro);
-    if (f) f_.desenhar(r, "Veio de longe: " + f->lar, {x, y + 12}, cor::apagado);
+    if (f) f_.desenhar(r, (a.lider ? f->nome : "Veio de longe: " + f->lar), {x, y + 12}, cor::apagado);
     y += 32;
     for (const auto& l : fala) f_.desenhar(r, l, {x, y}, cor::texto), y += 12;
     y += 10;
@@ -197,7 +215,7 @@ void Hud::painelAudiencia(ke::Renderer2D& r, const World& w, const Audiencia& a,
             f_.desenhar(r, caber(f_, pode ? o.efeito : o.falta, static_cast<int>(x + LARG - cx)), {cx, y + 13}, pode ? cor::apagado : cor::ruim);
             y += 34;
         }
-    rodapeTeclas(r, fim ? "E ou clique fechar" : "W/S ou mouse escolher   E ou clique responder   Esc depois", p.y + s.y - 11);
+    rodapeTeclas(r, fim ? (a.lider ? "E ou clique continuar" : "E ou clique fechar") : "W/S ou mouse escolher   E ou clique responder   Esc " + std::string(a.lider ? "sair" : "depois"), p.y + s.y - 11);
 }
 
 }

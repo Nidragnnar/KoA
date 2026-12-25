@@ -1,0 +1,13 @@
+{
+  "arma": "espada_enferrujada",
+  "armadura": "roupa_exilio",
+  "direcao": 0,
+  "equipamentos": [
+    "espada_enferrujada",
+    "roupa_exilio"
+  ],
+  "regiao": "vilarejo",
+  "vida": 125,
+  "x": 528.0,
+  "y": 432.0
+}

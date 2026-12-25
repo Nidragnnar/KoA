@@ -86,6 +86,7 @@ public:
     // "t:<tratado>" e "m:<missão>" (ids de clique = índice nesta lista)
     std::vector<std::string> acoesVizinhos(const std::string& povo) const;  // 1.39: "p:presente", "t:<tratado>", "m:<missão>"
     void painelVizinhos(ke::Renderer2D& r, const World& w, const std::string& povo, int sel, float tempo);  // um povo de cada vez (cliques ID_LUGAR + índice)
+    void baloes(ke::Renderer2D& r, const World& w, glm::vec2 canto, glm::vec2 vista);  // 1.40: o que diz quem passa na terra dos povos (em cima do mundo)
     void painelAudiencia(ke::Renderer2D& r, const World& w, const Audiencia& a, const std::string& resposta, int sel, float tempo);
     // Fase 20: o mercado (linhas = World::bensNoMercado; ids de clique: 2k comprar, 2k+1 vender, 2000+k a linha;
     // no Corvin, abas 900/901 e as encomendas pelo índice)

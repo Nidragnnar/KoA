@@ -44,6 +44,8 @@ const TempoDef& World::tempoDoDia(int dia) const { return koa::tempoDoDia(dados(
 
 const TempoDef& World::tempoAqui() const {
     static const TempoDef limpo{"limpo", "céu limpo", ""};
+    // 1.40: no Vale do Lobo, a chuva cai como neve
+    if (const TempoDef* neve = dados().clima.tempo("neve"); neve && infoAtual().neve && tempoHoje().rega) return *neve;
     return aCeuAberto() ? tempoHoje() : limpo;  // 1.32: na Torre, que é coberta, também não chove
 }
 

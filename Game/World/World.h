@@ -19,6 +19,7 @@
 #include "Game/Player/Player.h"
 #include "Game/Save/SaveSystem.h"
 #include "Game/World/Regioes.h"
+#include "Game/World/Terras.h"
 
 namespace koa {
 
@@ -28,7 +29,7 @@ struct Enfeite;  // 1.26: Game/Exploration/Components.h
 enum Terreno : uint16_t { T_GRAMA = 0, T_TERRA, T_LAMA, T_AGUA, T_CALCADA, T_MURO, T_QTD };
 
 // Usar: altar e entulho (fase 11); Decidir: chefe rendido
-enum class TipoInteracao { Nenhuma, Cortar, Quebrar, Saquear, Construcao, Conversar, Ler, Usar, Decidir, Pescar, Habitante, Receber };
+enum class TipoInteracao { Nenhuma, Cortar, Quebrar, Saquear, Construcao, Conversar, Ler, Usar, Decidir, Pescar, Habitante, Receber, Liderar, Vizinhar };
 
 // Uma conversa pronta para a caixa de diálogo
 struct Conversa {
@@ -51,6 +52,7 @@ struct Audiencia {
     std::string povo, nome, retrato, texto;  // povo "" = não há ninguém
     bool respondida = false;
     std::vector<OpcaoAudiencia> opcoes;
+    bool lider = false;  // 1.40: é quem lidera, na terra dele; a conversa continua até a despedida
 };
 
 struct AlvoInteracao {
@@ -121,6 +123,7 @@ struct Saida {
     glm::ivec2 chegada{0};
     Direcao dir = Direcao::Baixo;
     std::string requer;  // marco para a passagem estar aberta ("" = sempre)
+    int minutos = 0;     // 1.40: quanto a estrada leva (a volta da terra dos povos)
 };
 
 struct InfoRegiao {
@@ -136,6 +139,9 @@ struct InfoRegiao {
     VidaRegiaoDef vida;             // fase 11: corrupção, segurança, prosperidade e transformações
     std::string estilo;             // 1.20: prefixo da arte própria ("pantano" usa pantano_terreno_0_0, pantano_arvore_morta_0...)
     glm::vec3 luzTochas{1.0f, 0.6f, 0.3f};  // 1.20: cor da luz das tochas (violeta na Torre do Selo)
+    int era = 0;                    // 1.40: a cara do chão e das plantas fora do vilarejo (0 = cinzas)
+    bool neve = false;              // 1.40: no Vale do Lobo cai neve o ano todo
+    TerraPovoDef terra;             // 1.40: a terra de um povo vizinho
 };
 
 // A partida em si: mapa, objetos (ECS), reino, herói e inventário. Sem janela nem OpenGL.
@@ -469,8 +475,10 @@ public:
     std::string rivalNoConflito(const std::string& povo) const;  // "" = não está em guerra
     float vantagemDe(const std::string& povo) const;             // 0 a 1; 0,5 = empate
     ResultadoLuta lutaDoConflito(float forca) const;
-    std::string podeAgirNoPovo(const std::string& acao, const std::string& povo) const;  // "presente", "suprimentos" ou "mediar"; "" = pode
-    bool agirNoPovo(const std::string& acao, const std::string& povo);
+    // "presente", "suprimentos", "mediar" ou "visitar"; "" = pode. Pessoal: na terra deles, com quem lidera (1.40)
+    Custo custoNoPovo(const std::string& acao, bool pessoal = false) const;
+    std::string podeAgirNoPovo(const std::string& acao, const std::string& povo, bool pessoal = false) const;
+    bool agirNoPovo(const std::string& acao, const std::string& povo, bool pessoal = false);
     void noiteDosConflitos(std::vector<Noticia>& noticias);
     const TratadoDef* tratadoOferecido(const std::string& povo) const;
     const MotivoVisita* motivoDaVisita(const std::string& povo) const;
@@ -479,6 +487,18 @@ public:
     Audiencia audiencia() const;
     std::string responderAudiencia(const std::string& opcao);  // o que o emissário responde ("" = não deu)
     void sincronizarEmissario();
+    // 1.40: a visita à terra dos povos (WorldVisitas.cpp)
+    const TerraPovoDef* terraAtual() const;  // nulo fora dela
+    std::string regiaoDoPovo(const std::string& povo) const;
+    std::string humorDoPovo(const std::string& povo) const;  // "guerra", "frio", "neutro" ou "amigo"
+    std::string podeViajar(const std::string& povo) const;   // "" = pode
+    bool viajar(const std::string& povo);
+    void passarNaEstrada(int minutos);
+    void falarComVizinho(entt::entity e);
+    Audiencia audienciaDoLider(bool volta = false) const;    // volta: a conversa continua depois de uma resposta
+    std::string responderAoLider(const std::string& opcao);  // "" = não deu
+    std::string podeReceberBencao() const;
+    void receberBencao();
     // Mundo vivo (1.14): aldeias vizinhas, caravanas, viajantes e a terra tomada que avança, longe do herdeiro
     EstadoMundo mundoVivo;
     void iniciarMundoVivo();
@@ -616,6 +636,11 @@ private:
     void atualizarQuedas(float dt);     // 1.32
     // 1.39
     void atualizarEmissario(float dt);
+    void povoarTerra(const TerraPovoDef& t);
+    void atualizarVizinhos(float dt);
+    int contarHistorias(const std::string& povo) const;
+    void limparArea(glm::ivec2 tile, glm::ivec2 tam);  // tira árvores, pedras e tochas de cima de um lugar reservado
+    void montarObjetos(const nlohmann::json& j);       // "decoracoes", "enfeites" e "miudezas" do json da região
     void apoiarNoConflito(const std::string& povo, float ganho, float magoa);
     void enviarSuprimentos(const std::string& povo);
     void fecharConflito(const std::string& como);
@@ -701,6 +726,7 @@ private:
     std::map<std::string, RegiaoGuardada> guardadas_;  // regiões fora de cena
     std::string prefixoIds_;        // "floresta:" ao carregar outra região (ids únicos no save)
     glm::vec3 luzTochas_{1.0f, 0.6f, 0.3f};  // 1.20: cor das tochas da região sendo carregada
+    bool semColeta_ = false;                 // 1.40: na terra dos povos não se corta nem se quebra nada
     std::vector<std::string> arvores_;       // 1.23: sprites das árvores da região sendo carregada (vazio = as três de sempre)
     std::vector<std::pair<std::string, glm::vec2>> animaisSoltos_;  // 1.25: bichos soltos do vilarejo (não produzem nem comem)
     std::vector<std::pair<glm::vec2, glm::vec2>> vigias_;           // 1.25: os dois pontos de cada ronda das sentinelas

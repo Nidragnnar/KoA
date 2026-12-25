@@ -1,0 +1,71 @@
+{
+  "nome": "Observatório",
+  "mapa": "terra_ordem.txt",
+  "era": 2,
+  "escuridao_min": 0.18,
+  "ambiente": [0.66, 0.72, 0.95],
+  "arvores": ["pinheiro_1", "pinheiro_1", "outono_0"],
+  "saidas": [
+    {"tile": [20, 29], "tam": [4, 1], "destino": "vilarejo", "chegada": [60, 18], "dir": "esquerda", "minutos": 60}
+  ],
+  "decoracoes": [
+    {"sprite": "povo_ordem_torre", "tile": [19, 8], "base": [5, 2], "luz": [0.5, 0.75, 1.0, 60], "luz_em": [0, -54]},
+    {"sprite": "moradia_n3", "tile": [8, 12], "base": [3, 2], "luz": [1.0, 0.72, 0.4, 34], "luz_em": [0, -16]},
+    {"sprite": "moradia_n3", "tile": [33, 12], "base": [3, 2], "luz": [1.0, 0.72, 0.4, 34], "luz_em": [0, -16]},
+    {"sprite": "moradia_n2", "tile": [8, 19], "base": [3, 2], "luz": [1.0, 0.72, 0.4, 34], "luz_em": [0, -16]},
+    {"sprite": "moradia_n2", "tile": [33, 19], "base": [3, 2], "luz": [1.0, 0.72, 0.4, 34], "luz_em": [0, -16]},
+    {"sprite": "povo_ordem_cristal", "tile": [15, 12], "base": [1, 1], "luz": [0.45, 0.75, 1.0, 46], "luz_em": [0, -28]},
+    {"sprite": "povo_ordem_cristal", "tile": [28, 12], "base": [1, 1], "luz": [0.45, 0.75, 1.0, 46], "luz_em": [0, -28]},
+    {"sprite": "povo_ordem_cristal", "tile": [15, 17], "base": [1, 1], "luz": [0.45, 0.75, 1.0, 46], "luz_em": [0, -28]},
+    {"sprite": "povo_ordem_cristal", "tile": [28, 17], "base": [1, 1], "luz": [0.45, 0.75, 1.0, 46], "luz_em": [0, -28]},
+    {"sprite": "povo_ordem_cristal", "tile": [19, 25], "base": [1, 1], "luz": [0.45, 0.75, 1.0, 46], "luz_em": [0, -28]},
+    {"sprite": "povo_ordem_cristal", "tile": [24, 25], "base": [1, 1], "luz": [0.45, 0.75, 1.0, 46], "luz_em": [0, -28]},
+    {"sprite": "coroa_cristal", "tile": [12, 25], "base": [1, 1], "luz": [0.6, 0.8, 1.0, 70], "luz_em": [0, -16]}
+  ],
+  "miudezas": [
+    {"sprite": "flores_1", "tile": [10, 26], "era": 0},
+    {"sprite": "flores_1", "tile": [14, 26], "era": 0},
+    {"sprite": "flores_1", "tile": [11, 24], "era": 0},
+    {"sprite": "flores_1", "tile": [31, 17], "era": 0},
+    {"sprite": "flores_1", "tile": [12, 17], "era": 0},
+    {"sprite": "banco", "tile": [18, 18], "era": 0},
+    {"sprite": "banco", "tile": [25, 18], "era": 0},
+    {"sprite": "mural", "tile": [25, 10], "era": 0},
+    {"sprite": "caixote", "tile": [12, 13], "era": 0},
+    {"sprite": "caixote", "tile": [31, 13], "era": 0},
+    {"sprite": "flores_0", "tile": [13, 24], "era": 0},
+    {"sprite": "flores_0", "tile": [36, 22], "era": 0}
+  ],
+  "terra": {
+    "povo": "ordem",
+    "viagem": 60,
+    "chegada": [21, 27],
+    "lider": [21, 11],
+    "gente": 5,
+    "pontos": [[17, 14], [26, 14], [21, 18], [11, 15], [32, 15], [11, 22], [32, 22], [16, 22], [27, 22], [21, 23], [14, 24]],
+    "lideranca": {
+      "primeira": "Pontual. Eu tinha calculado amanhã, mas aceito o erro com prazer. Bem-{vindo|vinda} ao Observatório. Não toque nas lentes.",
+      "guerra": "Peço desculpas pelo barulho: estão erguendo barreiras. {causa} Eu preferia estar lendo.",
+      "frio": "Tenho aqui um registro das decisões de Valdren. É uma leitura desconfortável. Seja breve.",
+      "neutro": "Ah, Valdren. Tenho três perguntas e meia. Mas as visitas falam primeiro.",
+      "amigo": "Que bom. Guardei a cadeira perto da janela e um chá que quase não explode. Conte tudo, em ordem.",
+      "volta": "Prossiga. Estou anotando.",
+      "presente": "Que gentileza. Vou catalogar em \"raridades\": governantes que aparecem em pessoa.",
+      "tratado": "Assinado, selado e copiado em três vias. Uma delas fica invisível, por segurança.",
+      "mediar": "Sua lógica é sólida e o chá esfriou. Aceito os termos.",
+      "adeus": "Cuidado com o terceiro degrau. Ele muda de ideia."
+    },
+    "historias": [
+      "O selo não é uma porta, é um nó. Três fios: a coroa, a Ordem e a Chama. Na noite da Queda alguém puxou o fio da coroa. Passei a vida tentando descobrir de que lado.",
+      "Maelis foi a minha melhor aluna. Saiu daqui porque eu disse que o selo aguentaria. Ela tinha razão. Se a encontrar, não conte que eu admiti. Ou conte.",
+      "Há uma estrela que só aparece daqui, e só quando Valdren tem alguém no trono. Ficou vinte anos apagada. Voltou na noite em que você chegou."
+    ],
+    "lugar": {"tile": [12, 25], "nome": "O Cristal Desperto", "texto": "O cristal acende quando você chega perto e solta duas lascas na sua palma, ainda mornas.", "ganha": {"cristal": 2}},
+    "falas": {
+      "guerra": ["Não atravesse a linha azul. A outra linha azul.", "Estudei vinte anos para isto? Para empilhar sacos de areia?", "A Arquimaga não dorme. Bem, ela nunca dormiu muito."],
+      "frio": ["Shhh.", "Valdren consta no índice, sob \"imprudências\".", "Visitas só com hora marcada."],
+      "neutro": ["Você piscou agora. Interessante.", "Não alimente o telescópio.", "Hoje o céu está atrasado sete minutos.", "Se o seu reflexo acenar primeiro, venha nos avisar."],
+      "amigo": ["Ah! O assunto da minha tese! Quer dizer... olá.", "A Arquimaga separou um chá para você. O que não explode.", "Batizei um cometa de Valdren. Ele volta em noventa anos.", "Aceita uma pergunta? E mais onze?"]
+    }
+  }
+}

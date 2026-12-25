@@ -124,7 +124,7 @@ std::vector<World::OrdemMapa> World::ordensEm(const std::string& lugar) const {
             if (mundoVivo.pedidos[k].aldeia == aldeia) v.push_back({.pedido = k});
     const std::string povoId = lugar.starts_with("povo:") ? lugar.substr(5) : "";  // 1.39
     if (!povoId.empty()) {
-        v.push_back({.acao = "presente"});
+        v.push_back({.acao = "presente"}), v.push_back({.acao = "visitar"});
         if (!rivalNoConflito(povoId).empty()) v.push_back({.acao = "suprimentos"}), v.push_back({.acao = "mediar"});
     }
     const std::vector<std::string> aqui = !povoId.empty() ? std::vector<std::string>{"guerra:" + povoId}

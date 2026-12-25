@@ -1,0 +1,40 @@
+{
+  "desvios": {},
+  "diplomacia": {
+    "conflito": {
+      "apoio": "",
+      "balanca": 0.0,
+      "fim": 8,
+      "id": "bosque",
+      "inicio": 3,
+      "suprimentos": 0
+    },
+    "presentes": {},
+    "proxima_visita": 5,
+    "proximo_conflito": 3,
+    "ultima_visita": {
+      "elfos": 3
+    },
+    "ultimo_conflito": "",
+    "visita": {
+      "dia": 3,
+      "motivo": "saudacao",
+      "ouvida": false,
+      "povo": "elfos"
+    }
+  },
+  "relacoes": {
+    "anoes": 9.859999656677246,
+    "culto": -71.56199645996094,
+    "elfos": 5.0,
+    "ordem": 64.78600311279297,
+    "tribos": 13.0
+  },
+  "reputacao": {
+    "devocao": 15.0,
+    "generosidade": 0.0,
+    "justica": 3.0
+  },
+  "suspeito": "",
+  "tratados": []
+}

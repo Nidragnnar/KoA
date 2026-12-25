@@ -1,0 +1,66 @@
+{
+  "nome": "Santuário das Cinzas",
+  "mapa": "terra_culto.txt",
+  "era": 0,
+  "escuridao_min": 0.5,
+  "ambiente": [0.62, 0.36, 0.34],
+  "luz_tochas": [1.0, 0.35, 0.2],
+  "saidas": [
+    {"tile": [20, 29], "tam": [4, 1], "destino": "vilarejo", "chegada": [60, 18], "dir": "esquerda", "minutos": 120}
+  ],
+  "decoracoes": [
+    {"sprite": "povo_culto_santuario", "tile": [19, 8], "base": [5, 2], "luz": [1.0, 0.25, 0.15, 76], "luz_em": [0, -14]},
+    {"sprite": "povo_culto_tenda", "tile": [8, 11], "base": [3, 2]},
+    {"sprite": "povo_culto_tenda", "tile": [33, 11], "base": [3, 2]},
+    {"sprite": "povo_culto_tenda", "tile": [8, 18], "base": [3, 2]},
+    {"sprite": "povo_culto_tenda", "tile": [33, 18], "base": [3, 2]},
+    {"sprite": "povo_culto_braseiro", "tile": [21, 17], "base": [1, 1], "luz": [1.0, 0.35, 0.15, 90], "luz_em": [0, -24]},
+    {"sprite": "povo_culto_braseiro", "tile": [16, 11], "base": [1, 1], "luz": [1.0, 0.3, 0.18, 60], "luz_em": [0, -24]},
+    {"sprite": "povo_culto_braseiro", "tile": [27, 11], "base": [1, 1], "luz": [1.0, 0.3, 0.18, 60], "luz_em": [0, -24]},
+    {"sprite": "povo_culto_braseiro", "tile": [18, 25], "base": [1, 1], "luz": [1.0, 0.3, 0.18, 60], "luz_em": [0, -24]},
+    {"sprite": "povo_culto_braseiro", "tile": [25, 25], "base": [1, 1], "luz": [1.0, 0.3, 0.18, 60], "luz_em": [0, -24]},
+    {"sprite": "povo_culto_braseiro", "tile": [13, 21], "base": [1, 1], "luz": [1.0, 0.3, 0.18, 60], "luz_em": [0, -24]},
+    {"sprite": "povo_culto_braseiro", "tile": [30, 21], "base": [1, 1], "luz": [1.0, 0.3, 0.18, 60], "luz_em": [0, -24]}
+  ],
+  "miudezas": [
+    {"sprite": "capim_1", "tile": [14, 17], "era": 0},
+    {"sprite": "capim_1", "tile": [29, 16], "era": 0},
+    {"sprite": "capim_1", "tile": [24, 20], "era": 0},
+    {"sprite": "caixote", "tile": [11, 13], "era": 0},
+    {"sprite": "caixote", "tile": [36, 13], "era": 0},
+    {"sprite": "barril", "tile": [7, 14], "era": 0},
+    {"sprite": "barril", "tile": [32, 20], "era": 0}
+  ],
+  "terra": {
+    "povo": "culto",
+    "viagem": 120,
+    "chegada": [21, 27],
+    "lider": [21, 12],
+    "gente": 5,
+    "pontos": [[17, 14], [26, 14], [19, 18], [11, 14], [32, 14], [12, 22], [32, 22], [24, 18], [27, 22], [21, 23], [16, 19]],
+    "lideranca": {
+      "primeira": "Você veio. Eu disse a eles que viria, um dia, com as próprias pernas. Não tenha medo do capuz. Por baixo há só um velho que perdeu a casa na mesma noite que você.",
+      "guerra": "Vieram atrás de nós com ferro. {causa} As cinzas não revidam. Mas nós, às vezes, sim.",
+      "frio": "Valdren nos olha como quem olha a sujeira na soleira. E mesmo assim, aqui está você.",
+      "neutro": "Bem-{vindo|vinda} ao que sobrou. Fale baixo: há gente rezando, e há gente que só parece estar.",
+      "amigo": "Sente perto do braseiro. Aqui ninguém pergunta o que você perdeu, porque todos perderam alguma coisa.",
+      "volta": "As brasas ainda estão acesas. Continue.",
+      "presente": "Oferenda sem medo é coisa rara. Vamos queimar só a metade.",
+      "tratado": "Está feito. A fumaça já sabe.",
+      "mediar": "Perdoar é mais difícil do que queimar. Tentaremos.",
+      "adeus": "Vá com cuidado. O escuro da estrada não é nosso."
+    },
+    "historias": [
+      "Eu era o padeiro de Valdren. Acendi o forno na madrugada da Queda e, quando olhei para trás, a cidade inteira era forno. Rezo desde então. Alguém tem que entender aquilo.",
+      "Dizem que adoramos o fogo. Não. Nós o ouvimos. Ele repete uma palavra só, e nenhum de nós concorda sobre qual é.",
+      "Já vi a Chama, uma vez, no fundo da torre. Ela não queimava. Ela procurava alguém. Talvez procure ainda."
+    ],
+    "lugar": {"tile": [21, 17], "nome": "O Braseiro das Oferendas", "texto": "Você estende a mão sobre as brasas. No meio das cinzas há moedas que o fogo não quis.", "ganha": {"ouro": 25}},
+    "falas": {
+      "guerra": ["Escondemos as crianças no santuário.", "Rezo para que errem o caminho.", "Nem as cinzas dormem hoje."],
+      "frio": ["...", "Você não devia estar aqui.", "O fogo lembra de você."],
+      "neutro": ["As cinzas caem para cima, às vezes. Repare.", "Eu tinha outro nome. Está enterrado ali.", "Não sopre as brasas. É falta de educação.", "O Pregador faz um pão muito bom. Ninguém pergunta por quê."],
+      "amigo": ["{Bendito|Bendita} seja {o herdeiro|a herdeira} que não desvia os olhos.", "Guardei um lugar perto do fogo para você.", "Sonhei com o seu castelo. Nele, as janelas estavam acesas.", "Hoje a fumaça está subindo reta. É um bom sinal."]
+    }
+  }
+}

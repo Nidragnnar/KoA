@@ -178,6 +178,7 @@ private:
     Audiencia audiencia_;                 // montada ao falar com o emissário
     std::string respostaAudiencia_;       // o que ele respondeu ("" = ainda espera)
     int selAudiencia_ = 0;
+    bool despediuSe_ = false;             // 1.40: a última resposta a quem lidera foi a despedida
     bool mercadoCorvin_ = false;  // fase 20: o painel do mercado aberto na banca do Corvin (só vende e encomenda)
     int abaMercado_ = 0, selMercado_ = 0, rolagemMercado_ = 0;
     int abaLivro_ = 0;  // a última aba do Livro aberta

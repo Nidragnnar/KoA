@@ -283,7 +283,7 @@ O plano da 2.0 está em `docs/VISAO_2.0.md`.
 - **A herança** é uma relíquia exposta que não conta em `reliquiasExpostas`. As relíquias da história (`nao_levar`) ficam.
 - **Tela** (`Game/UI/HudDinastia.cpp`): `Painel::Dinastia` abre sozinho uma vez (marco `livro_da_familia`) e depois pela Família (`h:historia`); `Painel::Heranca` tem três passos. O resumo de um espaço (`Game/Save/ResumoSave.h`) é o mesmo do título.
 - **Save v21**: `dinastia` no `family.json`; sem ela, é a primeira, sem herança.
-- **Testes**: 328 (10 novos), um save v20 nas amostras e o roteiro com a etapa 66 (67 desde a 1.39). `roteiro.ps1 -Fora` roda com a janela fora da tela, sem tirar o foco de quem usa o computador; ali o desempenho só fica anotado, porque os quadros vêm limitados a uns 33 por segundo.
+- **Testes**: 328 (10 novos), um save v20 nas amostras e o roteiro com a etapa 66 (68 desde a 1.40). `roteiro.ps1 -Fora` roda com a janela fora da tela, sem tirar o foco de quem usa o computador; ali o desempenho só fica anotado, porque os quadros vêm limitados a uns 33 por segundo.
 
 ### Os povos em conflito (versão 1.39)
 
@@ -294,6 +294,14 @@ O plano da 2.0 está em `docs/VISAO_2.0.md`.
 - **Telas** (`Game/UI/HudDiplomacia.cpp`): os Vizinhos mostram um povo de cada vez; `Painel::Audiencia` é a conversa na praça.
 - **Save v22**: `diplomacia` no `factions.json`; sem ela, todos em paz e nenhuma visita marcada. Um povo que o save não conhecia nasce com as reações aos marcos que já aconteceram.
 - **Testes**: 340 (12 novos), um save v21 nas amostras e o roteiro com a etapa 66 (o livro da família passou para a 67).
+
+### A terra dos povos (versão 1.40)
+
+- **Regiões como as outras**: `Data/World/terra_<povo>.json` e `.txt`, na lista `regioes` do vilarejo. `InfoRegiao` ganhou `era` (o visual do chão e das obras), `neve` e `terra` (`Game/World/Terras.h`: quem lidera, por onde o povo passeia, falas por humor, histórias e o lugar da bênção); `Saida` ganhou `minutos` (a estrada de volta). As casas e os objetos usam as mesmas listas `decoracoes` e `miudezas` do vilarejo, montadas por `World::montarObjetos`; `decoracoes` aceita `luz` e `luz_em`. Nada ali se colhe (`semColeta_`).
+- **As regras** (`WorldVisitas.cpp`): `podeViajar` e `viajar` (a ordem `visitar` do mapa das Terras: só de Valdren, antes das 18h, sem horda no dia e com relação acima de -50), `audienciaDoLider` e `responderAoLider` (a mesma tela do emissário, que aqui continua até a despedida), `atualizarVizinhos` e `falarComVizinho` (o balão, desenhado por `Hud::baloes`) e `receberBencao` (relação 10, uma vez a cada 7 dias). Os números ficam em `terras`, no `diplomacia.json`.
+- **Arte**: nada importado. `gerarTerrasDosPovos` (AssetGen) tira da arte que já existia o chão, os pinheiros e as pedras com neve (`norte_*`), a rocha da serra (`serra_terreno_5_*`) e a tenda do Culto. A altura do atlas agora cresce de 64 em 64 px, em vez de dobrar.
+- **Save v23**: `conversas` e `bencaos` em `diplomacia` (factions.json); sem eles, nenhuma história ouvida nem bênção recebida.
+- **Testes**: 353 (13 novos; um deles anda da chegada até cada lugar das cinco terras), um save v22 nas amostras e o roteiro com a etapa 67 (o livro da família passou para a 68).
 
 ## Desvios (e por quê)
 

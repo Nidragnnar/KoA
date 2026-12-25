@@ -214,7 +214,16 @@ Dois povos novos e uma diplomacia que acontece no mapa (`Data/Kingdom/diplomacia
 - **Conflitos**: um de cada vez, entre dois povos, por seis noites. A balança anda sozinha e com o que Valdren faz: mandar suprimentos, mandar uma esquadra lutar por um lado ou mediar a paz. Quem perde se lembra de quem ajudou o outro, e a aldeia dele empobrece.
 - **Presentes**: ouro e comida por relação, uma vez por semana para cada povo.
 - **Emissários**: a cada quatro dias alguém vem à praça se apresentar, pedir ajuda, oferecer um tratado, trazer um presente ou ameaçar. Quem não é recebido vai embora sentido.
-- Falta: visitar a terra de cada povo a pé (1.40).
+
+### A terra dos povos (feito, versão 1.40)
+Cinco mapas pequenos, um para cada povo, aonde se vai pelo mapa das Terras e se anda a pé.
+- **A viagem**: só de Valdren, antes das 18 horas, sem horda no dia e com relação acima de -50. Leva de uma a duas horas, na ida e na volta.
+- **Quem lidera**: conta uma história por dia (+3 de relação; são três por povo), recebe o presente da semana em mãos (+10, em vez de +6), assina o tratado que oferece e aceita mediar a paz por metade do preço.
+- **O povo**: anda, fala conforme a relação (ou a guerra) e se recolhe às 21 horas.
+- **O lugar de cada terra**: uma bênção a cada sete dias, só para amigos (relação 10): vida cheia, dano, defesa, cristais ou ouro.
+- Nada se colhe nem se ataca na terra alheia.
+- Fica para depois: missões que levem até lá, e a terra mudar com a paz ou com a guerra.
+
 ### Depois do plano da auditoria (para decidir mais tarde)
 - Todos os itens da auditoria estão feitos. A arte própria do que usava sprites emprestados ficou pronta (criaturas novas na 1.19; pântano, torre e Coroa Eterna na 1.20). As facções novas (elfos e tribos do norte) vieram na 1.39. Escoltar e guardar com a Guarda a partir do mapa ficou pronto na 1.34.
 ### Depois da 2.0 (para decidir mais tarde)

@@ -413,6 +413,14 @@ void WorldScene::entradaDecisao() {
 void WorldScene::entradaAudiencia() {
     ke::Input& in = ctx_.app.input();
     const bool ok = in.pressionou(SDL_SCANCODE_E) || in.pressionou(SDL_SCANCODE_RETURN) || in.pressionou(SDL_SCANCODE_SPACE);
+    // 1.40: com quem lidera, a conversa continua depois de cada resposta, até a despedida
+    if (audiencia_.lider && !respostaAudiencia_.empty() && !despediuSe_ && (ok || in.clicou(ke::BotaoMouse::Esquerdo))) {
+        audiencia_ = mundo_.audienciaDoLider(true);
+        respostaAudiencia_.clear();
+        const auto livre = std::ranges::find_if(audiencia_.opcoes, [](const OpcaoAudiencia& o) { return o.falta.empty(); });
+        selAudiencia_ = static_cast<int>(livre == audiencia_.opcoes.end() ? 0 : livre - audiencia_.opcoes.begin());  // a primeira que ainda dá
+        return;
+    }
     if (!respostaAudiencia_.empty() || audiencia_.respondida || audiencia_.opcoes.empty()) {
         if (ok || in.pressionou(SDL_SCANCODE_ESCAPE) || in.clicou(ke::BotaoMouse::Esquerdo)) fechar(Painel::Audiencia);
         return;
@@ -425,7 +433,10 @@ void WorldScene::entradaAudiencia() {
     if (in.pressionou(SDL_SCANCODE_W) || in.pressionou(SDL_SCANCODE_UP)) selAudiencia_ = (selAudiencia_ + n - 1) % n;
     if (in.pressionou(SDL_SCANCODE_S) || in.pressionou(SDL_SCANCODE_DOWN)) selAudiencia_ = (selAudiencia_ + 1) % n;
     const bool clique = listaComMouse(in, hud_.cliques, selAudiencia_, n);
-    if (ok || clique) respostaAudiencia_ = mundo_.responderAudiencia(audiencia_.opcoes[selAudiencia_].id);
+    if (!ok && !clique) return;
+    const std::string id = audiencia_.opcoes[selAudiencia_].id;
+    respostaAudiencia_ = audiencia_.lider ? mundo_.responderAoLider(id) : mundo_.responderAudiencia(id);
+    despediuSe_ = id == "adeus";
 }
 
 void WorldScene::entradaEscolha() {
@@ -1259,7 +1270,8 @@ void WorldScene::tratarEventos() {
             break;
         // ---------- Fase 18: o povo com nome ----------
         case EventoJogo::Tipo::AbrirAudiencia:  // 1.39
-            if (audiencia_ = mundo_.audiencia(); !audiencia_.povo.empty()) {
+            if (audiencia_ = e.recurso == "lider" ? mundo_.audienciaDoLider() : mundo_.audiencia(); !audiencia_.povo.empty()) {
+                despediuSe_ = false;
                 respostaAudiencia_.clear();
                 selAudiencia_ = 0;
                 abrir(Painel::Audiencia);
@@ -1480,7 +1492,7 @@ void WorldScene::tratarEventos() {
 void WorldScene::efeitosAmbiente(float dt) {
     std::uniform_real_distribution<float> u(0.0f, 1.0f);
     // Cinzas caindo na era sombria; no inverno, neve
-    const bool inverno = mundo_.relogio.estacao() == Estacao::Inverno;
+    const bool inverno = mundo_.relogio.estacao() == Estacao::Inverno || mundo_.infoAtual().neve;  // 1.40: no Vale do Lobo, sempre
     const float taxa = inverno ? 30.0f : 12.0f * std::max(0.0f, 1.0f - mundo_.reino.eraVisual);
     tempoCinzas_ += dt * taxa;
     while (tempoCinzas_ >= 1.0f) {
@@ -1696,6 +1708,8 @@ void WorldScene::atualizar(double dtD) {
     ctx_.app.audio().definirAmbiente(reg == "cripta"   ? ke::Ambiente::Cripta
                                      : reg == "minas"  ? ke::Ambiente::Minas
                                      : reg == "floresta" ? (mundo_.transformacao("floresta") ? ke::Ambiente::FlorestaEncantada : ke::Ambiente::Floresta)
+                                     : reg == "terra_elfos" ? ke::Ambiente::FlorestaEncantada
+                                     : reg == "terra_culto" ? ke::Ambiente::Cripta
                                                          : ke::Ambiente::Vilarejo);
 
     if (transicao_ >= 0.0f) {
@@ -1816,6 +1830,7 @@ void WorldScene::renderizar(float) {
 
 
         rend_.desenharAlvo(r, f, mundo_, tempo_);
+        hud_.baloes(r, mundo_, cam_.canto(), cam_.vista);  // 1.40
     std::string motivoObra;
     bool obraValida = false;
     if (!colocando_.empty()) {
@@ -2182,7 +2197,7 @@ void WorldScene::entradaRegioes() {
     if (in.pressionou(SDL_SCANCODE_S) || in.pressionou(SDL_SCANCODE_DOWN)) selRegioes_ = (selRegioes_ + 1) % n;
     const bool clique = listaComMouse(in, hud_.cliques, selRegioes_, n);
     if (in.pressionou(SDL_SCANCODE_E) || in.pressionou(SDL_SCANCODE_RETURN) || in.pressionou(SDL_SCANCODE_SPACE) || clique)
-        mundo_.cumprirOrdem(ordens[selRegioes_], lugarTerras_);
+        if (mundo_.cumprirOrdem(ordens[selRegioes_], lugarTerras_) && ordens[selRegioes_].acao == "visitar") fechar(Painel::Regioes);  // 1.40: já está lá
 }
 
 // 1.15: a Guarda Real. E troca o posto, treina, reforça, dispensa (com confirmação) ou forma uma esquadra
